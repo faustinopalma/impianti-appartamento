@@ -5,7 +5,7 @@
 export function renderRoomView(stepKey, ctx) {
   const {
     season, isWinter, isSummer, isPeak, supT, retT,
-    esc, line, jDot, pill, ctaBtn, wrapNode, wrapDrill, rotor, finalizeSvg
+    esc, line, makeGrad, jDot, pill, ctaBtn, wrapNode, wrapDrill, rotor, finalizeSvg
   } = ctx;
 
   const W = 1560, H = 880;
@@ -60,11 +60,11 @@ export function renderRoomView(stepKey, ctx) {
     return s;
   };
 
-  // Genera serpentina planare singola tra collettore superiore ySup e collettore inferiore yRet senza alcun incrocio
+  // Genera serpentina planare singola tra collettore superiore ySup e collettore inferiore yRet con cambio di colore progressivo lungo la lunghezza!
   const addFloorLoop = (idPrefix, x0, x1, ySup, yRet, active, label, loopGroupSup, loopGroupRet) => {
     const yA = ySup + 22, yB = ySup + 54, yC = ySup + 86, yD = ySup + 118;
     pipes += line(`${idPrefix}-in`, [[x0, ySup], [x0, yA], [x1 - 18, yA], [x1 - 18, yB], [x0 + 18, yB], [x0 + 18, yC], [x1, yC], [x1, yD], [x0 + 34, yD], [x0 + 34, yRet]],
-      supT, retT, { groupId: loopGroupSup || `${idPrefix}-g`, thin: true, animated: active, dim: !active, marker: false });
+      supT, retT, { groupId: loopGroupSup || `${idPrefix}-g`, thin: true, animated: active, dim: !active, marker: false, exchangeIdx: [1, 8] });
     if (loopGroupRet && loopGroupRet !== loopGroupSup) {
       dots += jDot(x0, ySup, active ? supT : 'border-strong');
       dots += jDot(x0 + 34, yRet, active ? retT : 'border-strong');
@@ -378,8 +378,8 @@ export function renderRoomView(stepKey, ctx) {
       const supCol = hd.on ? (isWinter ? 'danger' : 'link') : 'border-strong';
       const retCol = hd.on ? (isWinter ? 'link' : 'warning') : 'border-strong';
       const loopOp = hd.on ? '.88' : '.34';
-      colInner += `<path d="M${hx - 12} ${yBarBot + 11} V${cY + cH - 36} Q${hx - 12} ${cY + cH - 18} ${hx + 1} ${cY + cH - 18}" fill="none" stroke="var(--cp-${supCol})" stroke-width="5.2" stroke-linecap="round" opacity="${loopOp}"/>`;
-      colInner += `<path d="M${hx + 1} ${cY + cH - 18} Q${hx + 14} ${cY + cH - 18} ${hx + 14} ${cY + cH - 36} V${yBarTop + 11}" fill="none" stroke="var(--cp-${retCol})" stroke-width="5.2" stroke-linecap="round" opacity="${loopOp}"/>`;
+      const uStroke = supCol === retCol ? `var(--cp-${supCol})` : makeGrad([hx - 12, cY + cH - 18], [hx + 14, cY + cH - 18], supCol, retCol);
+      colInner += `<path d="M${hx - 12} ${yBarBot + 11} V${cY + cH - 36} Q${hx - 12} ${cY + cH - 18} ${hx + 1} ${cY + cH - 18} Q${hx + 14} ${cY + cH - 18} ${hx + 14} ${cY + cH - 36} V${yBarTop + 11}" fill="none" stroke="${uStroke}" stroke-width="5.2" stroke-linecap="round" opacity="${loopOp}"/>`;
       // Etichetta stanza + uscita PLC
       colInner += `<rect x="${hx - 48}" y="${yBarTop + 26}" width="96" height="36" rx="6" fill="var(--cp-surface)" stroke="var(--cp-border)" stroke-width="1.2"/>`;
       colInner += `<text class="svg-label svg-temp" x="${hx}" y="${yBarTop + 42}" font-size="10" text-anchor="middle">${esc(hd.out)}</text>`;
@@ -490,7 +490,7 @@ export function renderRoomView(stepKey, ctx) {
     zones += `<text class="zone-caption" x="780" y="74" text-anchor="middle">Veletta Sopra-Porta (da Disimpegno h. 2,40 m) · Circuito Aria Chiuso con RNW 411</text>`;
     nodes += portBox(64, 92, 184, 96, 'loc_disimpegno_p13', '⇄ RNW 411 P13', 'Mandata M160 + Ripresa', 'RNW13');
     pipes += line('c1-duct', [[248, 120], [336, 120]], isPeak ? 'link' : 'success', isPeak ? 'link' : 'success', { kind: 'air', thin: true, dim: isWinter, marker: false });
-    pipes += line('c1-air-loop', [[524, 120], [748, 120], [748, 182], [248, 182]], 'warning', 'warning', { kind: 'air', thin: true, dim: isWinter, marker: isSummer });
+    pipes += line('c1-air-loop', [[524, 120], [748, 120], [748, 182], [248, 182]], isPeak ? 'link' : 'success', 'warning', { kind: 'air', thin: true, dim: isWinter, marker: isSummer });
     nodes += wrapNode('deumidificatore_rnw', isPeak ? 1 : 0, 'RNW13', 'Bocchetta M160 (300×150 mm, 160 m³/h) sopra porta Camera 1',
       airGrille(336, 98, 188, 44, 'M160 · 300×150 (160 m³/h)', isWinter ? 'Inverno: deumidificatore fermo' : (isPeak ? 'Aria fresca ~16 °C → ripresa' : 'Aria secca → ripresa sotto-porta'), isWinter ? 'border-strong' : 'success', 'above')
     );
@@ -741,8 +741,8 @@ export function renderRoomView(stepKey, ctx) {
       const sCol = hd.on ? (isWinter ? 'danger' : 'link') : 'border-strong';
       const rCol = hd.on ? (isWinter ? 'link' : 'warning') : 'border-strong';
       const lOp = hd.on ? '.88' : '.34';
-      c14 += `<path d="M${hx - 12} ${yBot14 + 11} V${mY + mH - 36} Q${hx - 12} ${mY + mH - 18} ${hx} ${mY + mH - 18}" fill="none" stroke="var(--cp-${sCol})" stroke-width="5.2" stroke-linecap="round" opacity="${lOp}"/>`;
-      c14 += `<path d="M${hx} ${mY + mH - 18} Q${hx + 12} ${mY + mH - 18} ${hx + 12} ${mY + mH - 36} V${yTop14 + 11}" fill="none" stroke="var(--cp-${rCol})" stroke-width="5.2" stroke-linecap="round" opacity="${lOp}"/>`;
+      const uSt14 = sCol === rCol ? `var(--cp-${sCol})` : makeGrad([hx - 12, mY + mH - 18], [hx + 12, mY + mH - 18], sCol, rCol);
+      c14 += `<path d="M${hx - 12} ${yBot14 + 11} V${mY + mH - 36} Q${hx - 12} ${mY + mH - 18} ${hx} ${mY + mH - 18} Q${hx + 12} ${mY + mH - 18} ${hx + 12} ${mY + mH - 36} V${yTop14 + 11}" fill="none" stroke="${uSt14}" stroke-width="5.2" stroke-linecap="round" opacity="${lOp}"/>`;
       c14 += `<rect x="${hx - 50}" y="${yTop14 + 26}" width="100" height="36" rx="6" fill="var(--cp-surface)" stroke="var(--cp-border)" stroke-width="1.2"/>`;
       c14 += `<text class="svg-label svg-temp" x="${hx}" y="${yTop14 + 42}" font-size="10" text-anchor="middle">${esc(hd.out)}</text>`;
       c14 += `<text class="svg-label svg-sub" x="${hx}" y="${yTop14 + 56}" font-size="9.4" text-anchor="middle">${esc(hd.sub)}</text>`;
@@ -841,7 +841,7 @@ export function renderRoomView(stepKey, ctx) {
     zones += `<text class="zone-caption" x="780" y="74" text-anchor="middle">Veletta Ingresso · Circuito Aria Chiuso M170 (300×150 mm) ⇄ Deumidificatori P14</text>`;
     nodes += portBox(64, 92, 184, 96, 'loc_vano_p14', '⇄ 2 × RNW 411 P14', 'Mandata M170 + Ripresa', 'RNW14-1 RNW14-2');
     pipes += line('c3-duct', [[248, 120], [336, 120]], isPeak ? 'link' : 'success', isPeak ? 'link' : 'success', { kind: 'air', thin: true, dim: isWinter, marker: false });
-    pipes += line('c3-air-loop', [[524, 120], [748, 120], [748, 182], [248, 182]], 'warning', 'warning', { kind: 'air', thin: true, dim: isWinter, marker: isSummer });
+    pipes += line('c3-air-loop', [[524, 120], [748, 120], [748, 182], [248, 182]], isPeak ? 'link' : 'success', 'warning', { kind: 'air', thin: true, dim: isWinter, marker: isSummer });
     nodes += wrapNode('deumidificatore_rnw', isPeak ? 1 : 0, 'RNW14-1 RNW14-2', 'Bocchetta M170 (300×150 mm, 170 m³/h) sopra ingresso Camera 3',
       airGrille(336, 98, 188, 44, 'M170 · 300×150 (170 m³/h)', isWinter ? 'Inverno: ferma' : (isPeak ? 'Doppio stadio RNW1+RNW2 → ripresa' : 'Aria secca RNW1 → ripresa'), isWinter ? 'border-strong' : 'success', 'above')
     );

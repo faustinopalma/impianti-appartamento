@@ -72,6 +72,74 @@ export function renderApartmentMap(stepKey, season = 'summer', prefix = 'map', p
     return `url(#${id})`;
   };
 
+  const makeStopGrad = (p1, p2, stopStart, stopEnd) => {
+    if (stopStart === stopEnd || (Math.abs(p2[0] - p1[0]) < 0.1 && Math.abs(p2[1] - p1[1]) < 0.1)) return stopStart;
+    const id = `${prefix}-g-${++gradSeq}`;
+    defs.push(`<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${p1[0].toFixed(1)}" y1="${p1[1].toFixed(1)}" x2="${p2[0].toFixed(1)}" y2="${p2[1].toFixed(1)}"><stop offset="0%" stop-color="${stopStart}"/><stop offset="100%" stop-color="${stopEnd}"/></linearGradient>`);
+    return `url(#${id})`;
+  };
+
+  const mixToneCss = (fromT, toT, u) => {
+    const pct = Math.round((1 - Math.max(0, Math.min(1, u))) * 100);
+    if (pct >= 100 || fromT === toT) return `var(--cp-${fromT})`;
+    if (pct <= 0) return `var(--cp-${toT})`;
+    return `color-mix(in srgb, var(--cp-${fromT}) ${pct}%, var(--cp-${toT}))`;
+  };
+
+  const buildRoundedPieces = (pts, maxR = 8) => {
+    const m = pts.length - 1;
+    if (m < 1) return { dFull: '', pieces: [], vertS: [0], totalLen: 0 };
+    const enterPt = new Array(pts.length);
+    const exitPt = new Array(pts.length);
+    const rad = new Array(pts.length).fill(0);
+    exitPt[0] = pts[0];
+    enterPt[m] = pts[m];
+    for (let i = 1; i < m; i++) {
+      const prev = pts[i - 1], curr = pts[i], next = pts[i + 1];
+      const dx1 = curr[0] - prev[0], dy1 = curr[1] - prev[1], l1 = Math.hypot(dx1, dy1);
+      const dx2 = next[0] - curr[0], dy2 = next[1] - curr[1], l2 = Math.hypot(dx2, dy2);
+      const u1x = l1 ? dx1 / l1 : 0, u1y = l1 ? dy1 / l1 : 0;
+      const u2x = l2 ? dx2 / l2 : 0, u2y = l2 ? dy2 / l2 : 0;
+      const r = Math.min(maxR, l1 / 2.5, l2 / 2.5);
+      if (r > 1.4 && (Math.abs(u1x - u2x) > 1e-3 || Math.abs(u1y - u2y) > 1e-3)) {
+        enterPt[i] = [curr[0] - u1x * r, curr[1] - u1y * r];
+        exitPt[i] = [curr[0] + u2x * r, curr[1] + u2y * r];
+        rad[i] = r;
+      } else {
+        enterPt[i] = curr;
+        exitPt[i] = curr;
+      }
+    }
+    const pieces = [];
+    const vertS = new Array(pts.length).fill(0);
+    let s = 0;
+    let dFull = `M${pts[0][0]} ${pts[0][1]}`;
+    for (let seg = 0; seg < m; seg++) {
+      const a = exitPt[seg], b = enterPt[seg + 1];
+      const l = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      const cmdL = `L${b[0]} ${b[1]}`;
+      dFull += cmdL;
+      if (l > 0.05) {
+        pieces.push({ p1: a, p2: b, cmd: cmdL, d: `M${a[0]} ${a[1]}${cmdL}`, s0: s, s1: s + l });
+        s += l;
+      }
+      if (seg + 1 < m && rad[seg + 1] > 0) {
+        const v = seg + 1;
+        const c = pts[v], qEnd = exitPt[v];
+        const arcLen = Math.hypot(qEnd[0] - b[0], qEnd[1] - b[1]) * 1.11;
+        vertS[v] = s + arcLen * 0.5;
+        const cmdQ = `Q${c[0]} ${c[1]} ${qEnd[0]} ${qEnd[1]}`;
+        dFull += cmdQ;
+        pieces.push({ p1: b, p2: qEnd, cmd: cmdQ, d: `M${b[0]} ${b[1]}${cmdQ}`, s0: s, s1: s + arcLen });
+        s += arcLen;
+      } else {
+        vertS[seg + 1] = s;
+      }
+    }
+    vertS[m] = s;
+    return { dFull, pieces, vertS, totalLen: s };
+  };
+
   const recordedPolylines = [];
 
   function assertZeroCrossings(polylines, mapName) {
@@ -120,27 +188,71 @@ export function renderApartmentMap(stepKey, season = 'summer', prefix = 'map', p
   };
 
   const line = (id, pts, fromT, toT = fromT, opts = {}) => {
-    const { thin = false, animated = true, speed = 52, marker = true, dim = false, kind = 'water', groupId = id } = opts;
+    const { thin = false, animated = true, speed = 52, marker = true, dim = false, kind = 'water', groupId = id, exchangeIdx = null } = opts;
     recordedPolylines.push({ id, groupId, kind, pts });
-    const d = roundPath(pts);
+    const isProgressive = !dim && fromT !== toT && pts.length >= 2;
+    const geom = isProgressive ? buildRoundedPieces(pts, 8) : null;
+    const d = geom ? geom.dFull : roundPath(pts);
+    const ex0 = exchangeIdx ? Math.max(0, exchangeIdx[0]) : 0;
+    const ex1 = exchangeIdx ? Math.min(pts.length - 1, exchangeIdx[1]) : pts.length - 1;
+    const sStart = geom ? geom.vertS[ex0] : 0;
+    const sEnd = geom ? Math.max(sStart + 1e-3, geom.vertS[ex1]) : 1;
+    const t0Attr = geom ? ` data-grad-t0="${(sStart / Math.max(1e-3, geom.totalLen)).toFixed(4)}" data-grad-t1="${(sEnd / Math.max(1e-3, geom.totalLen)).toFixed(4)}"` : '';
     const stroke = dim ? 'var(--cp-border-strong)' : (fromT === toT ? `var(--cp-${fromT})` : makeGrad(pts[0], pts.at(-1), fromT, toT));
     const anim = (animated && !dim)
-      ? ` data-flow-path="1" data-edge-id="${esc(id)}" data-edge-group="${esc(groupId)}" data-fluid-kind="${kind}" data-speed="${speed}" data-temp-start="${fromT}" data-temp-end="${toT}"`
+      ? ` data-flow-path="1" data-edge-id="${esc(id)}" data-edge-group="${esc(groupId)}" data-fluid-kind="${kind}" data-speed="${speed}" data-temp-start="${fromT}" data-temp-end="${toT}"${t0Attr}`
       : ` data-edge-id="${esc(id)}" data-edge-group="${esc(groupId)}"`;
     const mEnd = (marker && !dim) ? ` marker-end="url(#${prefix}-arr-${toT})"` : '';
     const op = dim ? '.28' : '1';
     const layerCls = (kind === 'bus' || kind === 'power') ? 'layer-elec' : 'layer-hyd';
+
+    const renderProgressiveStrokes = (mkCorePath) => {
+      const pre = geom.pieces.filter(pc => pc.s1 <= sStart + 0.05);
+      const mid = geom.pieces.filter(pc => pc.s1 > sStart + 0.05 && pc.s0 < sEnd - 0.05);
+      const post = geom.pieces.filter(pc => pc.s0 >= sEnd - 0.05);
+      let out = '';
+      if (pre.length) {
+        const dPre = `M${pre[0].p1[0]} ${pre[0].p1[1]}${pre.map(p => p.cmd).join('')}`;
+        out += mkCorePath(dPre, `var(--cp-${fromT})`, '');
+      }
+      mid.forEach((pc, idx) => {
+        const u0 = (pc.s0 - sStart) / (sEnd - sStart);
+        const u1 = (pc.s1 - sStart) / (sEnd - sStart);
+        const st = makeStopGrad(pc.p1, pc.p2, mixToneCss(fromT, toT, u0), mixToneCss(fromT, toT, u1));
+        const isFinal = post.length === 0 && idx === mid.length - 1;
+        out += mkCorePath(pc.d, st, isFinal ? mEnd : '');
+      });
+      if (post.length) {
+        const dPost = `M${post[0].p1[0]} ${post[0].p1[1]}${post.map(p => p.cmd).join('')}`;
+        out += mkCorePath(dPost, `var(--cp-${toT})`, mEnd);
+      }
+      return out;
+    };
+
     if (kind === 'bus' || kind === 'power') {
       const dash = kind === 'bus' ? ' stroke-dasharray="6 4"' : '';
       return `<g class="${layerCls}" opacity="${op}"><path d="${d}" fill="none" stroke="${stroke}" stroke-width="${thin ? 2.2 : 2.8}" stroke-linecap="round" stroke-linejoin="round"${dash}${anim}${mEnd}/></g>`;
     }
     if (kind === 'air') {
+      if (isProgressive) {
+        const sw = thin ? 2.8 : 3.4;
+        const core = renderProgressiveStrokes((segD, segStroke, segMarker) =>
+          `<path d="${segD}" fill="none" stroke="${segStroke}" stroke-width="${sw}" stroke-dasharray="9 5" stroke-linecap="round" stroke-linejoin="round"${segMarker}/>`
+        );
+        return `<g class="${layerCls}" opacity="${op}"><path d="${d}" fill="none" stroke="var(--cp-border-strong)" stroke-width="${thin ? 9.5 : 12}" stroke-linecap="round" stroke-linejoin="round" opacity=".28"/><path d="${d}" fill="none" stroke="var(--cp-surface)" stroke-width="${thin ? 6.2 : 8}" stroke-linecap="round" stroke-linejoin="round" opacity=".82"/><path d="${d}" fill="none" stroke="var(--cp-${fromT})" stroke-width="1.6" stroke-opacity=".02"${anim}/>${core}</g>`;
+      }
       return `<g class="${layerCls}" opacity="${op}"><path d="${d}" fill="none" stroke="var(--cp-border-strong)" stroke-width="${thin ? 9.5 : 12}" stroke-linecap="round" stroke-linejoin="round" opacity=".28"/><path d="${d}" fill="none" stroke="var(--cp-surface)" stroke-width="${thin ? 6.2 : 8}" stroke-linecap="round" stroke-linejoin="round" opacity=".82"/><path d="${d}" fill="none" stroke="${stroke}" stroke-width="${thin ? 2.8 : 3.4}" stroke-dasharray="9 5" stroke-linecap="round"${anim}${mEnd}/></g>`;
     }
     if (kind === 'condensate') {
       return `<g class="${layerCls}" opacity="${op}"><path d="${d}" fill="none" stroke="var(--cp-border-strong)" stroke-width="4.6" stroke-linecap="round" opacity=".4"/><path d="${d}" fill="none" stroke="var(--cp-link)" stroke-width="2.3" stroke-dasharray="3 6" stroke-linecap="round"${anim}${mEnd}/></g>`;
     }
     const cls = thin ? ' thin' : '';
+    if (isProgressive) {
+      const core = renderProgressiveStrokes((segD, segStroke, segMarker) =>
+        `<path d="${segD}" class="pipe-core${cls}" style="stroke:${segStroke}"${segMarker}/>`
+      );
+      return `<g class="${layerCls}" opacity="${op}"><path d="${d}" class="pipe-casing${cls}"/><path d="${d}" fill="none" stroke="var(--cp-${fromT})" stroke-width="2" stroke-linecap="round"${anim}/>${core}<path d="${d}" class="pipe-sheen"/></g>`;
+    }
     return `<g class="${layerCls}" opacity="${op}"><path d="${d}" class="pipe-casing${cls}"/><path d="${d}" class="pipe-core${cls}" style="stroke:${stroke}"${anim}${mEnd}/><path d="${d}" class="pipe-sheen"/></g>`;
   };
 
@@ -177,7 +289,7 @@ export function renderApartmentMap(stepKey, season = 'summer', prefix = 'map', p
   if (stepKey.startsWith('loc_')) {
     const roomSvg = renderRoomView(stepKey, {
       season, isWinter, isSummer, isPeak, supT, retT,
-      esc, line, jDot, pill, ctaBtn, wrapNode, wrapDrill, rotor, finalizeSvg
+      esc, line, makeGrad, jDot, pill, ctaBtn, wrapNode, wrapDrill, rotor, finalizeSvg
     });
     if (roomSvg) return roomSvg;
   }
@@ -584,18 +696,27 @@ export function renderApartmentMap(stepKey, season = 'summer', prefix = 'map', p
     );
     pipes += line(`${cfg.id}-epj-plc`, [[234, 730], [234, 704]], 'accent', 'accent', { kind: 'bus', thin: true, marker: true });
 
-    // ---- 3 ANELLI D'ACQUA CHIUSI E NITIDI DAL COLLETTORE RBM ALLE 3 STANZE (0.00 INCROCI!) ----
-    // Stanza 1 (y=80..312): Mandata entra a y=204, serpentina visibile sul pavimento, Ritorno esce in alto a y=174 -> x=462 -> Collettore
-    pipes += line(`${cfg.id}-r1-sup`, [[424, 272], [488, 272], [488, 204], [842, 204], [842, 232], [574, 232], [574, 260], [842, 260], [842, 288], [864, 288]], supT, supT, { groupId: `${cfg.id}-w1`, thin: true, marker: false });
-    pipes += line(`${cfg.id}-r1-ret`, [[864, 288], [864, 174], [462, 174], [462, 250], [424, 250]], retT, retT, { groupId: `${cfg.id}-w1`, thin: true, marker: true });
+    // ---- 3 ANELLI D'ACQUA CHIUSI CON TRANSIZIONE TERMICA PROGRESSIVA NELLA SERPENTINA (0.00 INCROCI!) ----
+    // Stanza 1 (y=80..312): Mandata (supT) entra in soletta a x=568, scambia calore progressivamente lungo tutta la serpentina fino a (864,284) e rientra sul Ritorno (retT) del Collettore
+    pipes += line(`${cfg.id}-r1-loop`, [
+      [424, 272], [488, 272], [488, 204], [568, 204],
+      [842, 204], [842, 232], [574, 232], [574, 260], [842, 260], [842, 284], [864, 284],
+      [864, 174], [462, 174], [462, 250], [424, 250]
+    ], supT, retT, { groupId: `${cfg.id}-w1`, thin: true, marker: true, exchangeIdx: [3, 10] });
 
-    // Stanza 2 (y=340..572): Mandata dritta a y=462, serpentina visibile, Ritorno dritto a y=432 -> Collettore
-    pipes += line(`${cfg.id}-r2-sup`, [[424, 462], [842, 462], [842, 490], [574, 490], [574, 518], [842, 518], [842, 548], [864, 548]], supT, supT, { groupId: `${cfg.id}-w2`, thin: true, marker: false });
-    pipes += line(`${cfg.id}-r2-ret`, [[864, 548], [864, 432], [424, 432]], retT, retT, { groupId: `${cfg.id}-w2`, thin: true, marker: true });
+    // Stanza 2 (y=340..572): Mandata dritta a y=462, cambio di colore progressivo lungo la serpentina, Ritorno dritto a y=432 -> Collettore
+    pipes += line(`${cfg.id}-r2-loop`, [
+      [424, 462], [568, 462],
+      [842, 462], [842, 490], [574, 490], [574, 518], [842, 518], [842, 544], [864, 544],
+      [864, 432], [424, 432]
+    ], supT, retT, { groupId: `${cfg.id}-w2`, thin: true, marker: true, exchangeIdx: [1, 8] });
 
-    // Stanza 3 Bagno (y=600..832): attivo in inverno, spento e grigio in estate!
-    pipes += line(`${cfg.id}-r3-sup`, [[424, 480], [488, 480], [488, 696], [842, 696], [842, 734], [574, 734], [574, 772], [842, 772]], supT, supT, { groupId: `${cfg.id}-w3`, thin: true, animated: isWinter, dim: !isWinter, marker: false });
-    pipes += line(`${cfg.id}-r3-ret`, [[842, 772], [842, 810], [462, 810], [462, 500], [424, 500]], retT, retT, { groupId: `${cfg.id}-w3`, thin: true, animated: isWinter, dim: !isWinter, marker: isWinter });
+    // Stanza 3 Bagno (y=600..832): attivo con transizione progressiva in inverno, spento e grigio in estate!
+    pipes += line(`${cfg.id}-r3-loop`, [
+      [424, 480], [488, 480], [488, 696], [568, 696],
+      [842, 696], [842, 734], [574, 734], [574, 772], [842, 772], [842, 804],
+      [462, 804], [462, 500], [424, 500]
+    ], supT, retT, { groupId: `${cfg.id}-w3`, thin: true, animated: isWinter, dim: !isWinter, marker: isWinter, exchangeIdx: [3, 9] });
 
     // Schede bocchette aria / sifone sul lato destro interno delle 3 stanze
     cfg.rooms.forEach((rm, idx) => {
@@ -1085,7 +1206,9 @@ export function createFlowAnimator() {
           }
         }
         const defSpd = isElec ? 64 : (kind === 'condensate' ? 38 : 52);
-        tracks.push({ kind, refPhase, len, lut, count, items, speed: customSpeed || defSpd, fromT, toT });
+        const t0 = path.hasAttribute('data-grad-t0') ? Number(path.getAttribute('data-grad-t0')) : 0;
+        const t1 = path.hasAttribute('data-grad-t1') ? Number(path.getAttribute('data-grad-t1')) : 1;
+        tracks.push({ kind, refPhase, len, lut, count, items, speed: customSpeed || defSpd, fromT, toT, t0, t1 });
       }
 
       for (const path of svg.querySelectorAll('[data-thermal-path="1"]')) {
@@ -1145,10 +1268,18 @@ export function createFlowAnimator() {
       }
       for (const it of tr.items) {
         const d = (it.phase + offset * tr.speed) % tr.len;
-        const fIdx = (d / tr.len) * tr.count;
+        const r = d / tr.len;
+        const fIdx = r * tr.count;
         const i0 = Math.min(tr.count, Math.floor(fIdx));
         const pt = tr.lut[i0];
-        const col = toneVar(d / tr.len < 0.5 ? tr.fromT : tr.toT);
+        let col = toneVar(tr.fromT);
+        if (tr.fromT !== tr.toT) {
+          const u = Math.max(0, Math.min(1, (r - tr.t0) / Math.max(0.001, tr.t1 - tr.t0)));
+          const pct = Math.round((1 - u) * 100);
+          col = pct >= 99 ? toneVar(tr.fromT) : (pct <= 1 ? toneVar(tr.toT) : `color-mix(in srgb, ${toneVar(tr.fromT)} ${pct}%, ${toneVar(tr.toT)})`);
+        }
+        const fade = Math.min(1, d / 10, (tr.len - d) / 10);
+        it.g.setAttribute('opacity', fade.toFixed(2));
         it.g.setAttribute('transform', `translate(${pt.x.toFixed(1)} ${pt.y.toFixed(1)}) rotate(${pt.a.toFixed(1)})`);
         if (tr.kind === 'ref') {
           it.vap.style.display = tr.refPhase === 'vapour' ? '' : 'none';
@@ -1157,7 +1288,7 @@ export function createFlowAnimator() {
           it.c1.style.stroke = col; it.c2.style.stroke = col;
           it.liq.style.fill = col;
           for (const c of it.mix.children) c.style.stroke = col;
-        } else if (tr.kind === 'water') {
+        } else if (tr.kind === 'water' || tr.kind === 'air') {
           it.pill.style.stroke = col;
         }
       }

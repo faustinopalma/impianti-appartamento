@@ -15,6 +15,70 @@ export function renderComponentCutaway(machineId, modeIdx = 0, activePart = 0, s
     return `url(#${id})`;
   };
 
+  const makeStopGrad = (p1, p2, s0, s1) => {
+    if (s0 === s1 || (Math.abs(p2[0] - p1[0]) < 0.1 && Math.abs(p2[1] - p1[1]) < 0.1)) return s0;
+    const id = `${pfx}-g-${++gradSeq}`;
+    defs.push(`<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${p1[0].toFixed(1)}" y1="${p1[1].toFixed(1)}" x2="${p2[0].toFixed(1)}" y2="${p2[1].toFixed(1)}">` +
+      `<stop offset="0%" stop-color="${s0}"/><stop offset="100%" stop-color="${s1}"/></linearGradient>`);
+    return `url(#${id})`;
+  };
+
+  const mixToneCss = (fromT, toT, u) => {
+    const pct = Math.round((1 - Math.max(0, Math.min(1, u))) * 100);
+    if (pct >= 100 || fromT === toT) return `var(--cp-${fromT})`;
+    if (pct <= 0) return `var(--cp-${toT})`;
+    return `color-mix(in srgb, var(--cp-${fromT}) ${pct}%, var(--cp-${toT}))`;
+  };
+
+  const buildRoundedPieces = (pts, maxR = 10) => {
+    const m = pts.length - 1;
+    if (m < 1) return { dFull: '', pieces: [], vertS: [0], totalLen: 0 };
+    const enterPt = new Array(pts.length), exitPt = new Array(pts.length), rad = new Array(pts.length).fill(0);
+    exitPt[0] = pts[0];
+    enterPt[m] = pts[m];
+    for (let i = 1; i < m; i++) {
+      const prev = pts[i - 1], curr = pts[i], next = pts[i + 1];
+      const dx1 = curr[0] - prev[0], dy1 = curr[1] - prev[1], l1 = Math.hypot(dx1, dy1);
+      const dx2 = next[0] - curr[0], dy2 = next[1] - curr[1], l2 = Math.hypot(dx2, dy2);
+      const u1x = l1 ? dx1 / l1 : 0, u1y = l1 ? dy1 / l1 : 0;
+      const u2x = l2 ? dx2 / l2 : 0, u2y = l2 ? dy2 / l2 : 0;
+      const r = Math.min(maxR, l1 / 2.4, l2 / 2.4);
+      if (r > 1.5 && (Math.abs(u1x - u2x) > 1e-3 || Math.abs(u1y - u2y) > 1e-3)) {
+        enterPt[i] = [curr[0] - u1x * r, curr[1] - u1y * r];
+        exitPt[i] = [curr[0] + u2x * r, curr[1] + u2y * r];
+        rad[i] = r;
+      } else {
+        enterPt[i] = curr;
+        exitPt[i] = curr;
+      }
+    }
+    const pieces = [], vertS = new Array(pts.length).fill(0);
+    let s = 0, dFull = `M${pts[0][0]} ${pts[0][1]}`;
+    for (let seg = 0; seg < m; seg++) {
+      const a = exitPt[seg], b = enterPt[seg + 1];
+      const l = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      const cmdL = `L${b[0]} ${b[1]}`;
+      dFull += cmdL;
+      if (l > 0.05) {
+        pieces.push({ p1: a, p2: b, cmd: cmdL, d: `M${a[0]} ${a[1]}${cmdL}`, s0: s, s1: s + l });
+        s += l;
+      }
+      if (seg + 1 < m && rad[seg + 1] > 0) {
+        const v = seg + 1, c = pts[v], qEnd = exitPt[v];
+        const arcLen = Math.hypot(qEnd[0] - b[0], qEnd[1] - b[1]) * 1.11;
+        vertS[v] = s + arcLen * 0.5;
+        const cmdQ = `Q${c[0]} ${c[1]} ${qEnd[0]} ${qEnd[1]}`;
+        dFull += cmdQ;
+        pieces.push({ p1: b, p2: qEnd, cmd: cmdQ, d: `M${b[0]} ${b[1]}${cmdQ}`, s0: s, s1: s + arcLen });
+        s += arcLen;
+      } else {
+        vertS[seg + 1] = s;
+      }
+    }
+    vertS[m] = s;
+    return { dFull, pieces, vertS, totalLen: s };
+  };
+
   const roundPath = pts => {
     if (pts.length < 2) return '';
     let out = `M${pts[0][0]} ${pts[0][1]}`;
@@ -39,11 +103,18 @@ export function renderComponentCutaway(machineId, modeIdx = 0, activePart = 0, s
   };
 
   const pipe = (pts, fromT, toT = fromT, opts = {}) => {
-    const { thin = false, animated = true, speed = 54, marker = false, dim = false, kind = 'water', phase = 'vapour' } = opts;
-    const d = roundPath(pts);
+    const { thin = false, animated = true, speed = 54, marker = false, dim = false, kind = 'water', phase = 'vapour', exchangeIdx = null } = opts;
+    const isProg = !dim && fromT !== toT && pts.length >= 2 && kind === 'water';
+    const geom = isProg ? buildRoundedPieces(pts, 10) : null;
+    const d = geom ? geom.dFull : roundPath(pts);
+    const ex0 = exchangeIdx ? Math.max(0, exchangeIdx[0]) : 0;
+    const ex1 = exchangeIdx ? Math.min(pts.length - 1, exchangeIdx[1]) : pts.length - 1;
+    const sStart = geom ? geom.vertS[ex0] : 0;
+    const sEnd = geom ? Math.max(sStart + 1e-3, geom.vertS[ex1]) : 1;
+    const tAttr = geom ? ` data-grad-t0="${(sStart / Math.max(1e-3, geom.totalLen)).toFixed(4)}" data-grad-t1="${(sEnd / Math.max(1e-3, geom.totalLen)).toFixed(4)}"` : '';
     const stroke = dim ? 'var(--cp-border-strong)' : (fromT === toT ? `var(--cp-${fromT})` : makeGrad(pts[0][0], pts[0][1], pts.at(-1)[0], pts.at(-1)[1], fromT, toT));
     const cls = thin ? ' thin' : '';
-    const anim = (animated && !dim) ? ` data-flow-path="1" data-fluid-kind="${kind}" data-ref-phase="${phase}" data-speed="${speed}" data-temp-start="${fromT}" data-temp-end="${toT}"` : '';
+    const anim = (animated && !dim) ? ` data-flow-path="1" data-fluid-kind="${kind}" data-ref-phase="${phase}" data-speed="${speed}" data-temp-start="${fromT}" data-temp-end="${toT}"${tAttr}` : '';
     const mEnd = (marker && !dim) ? ` marker-end="url(#${pfx}-arr-${toT})"` : '';
     if (kind === 'ref') {
       return `<g opacity="${dim ? '.32' : '1'}"><path d="${d}" class="ref-casing${cls}"/><path d="${d}" class="ref-channel${cls}"/><path d="${d}" class="ref-core ${phase}" style="stroke:${stroke}"${anim}${mEnd}/></g>`;
@@ -57,6 +128,20 @@ export function renderComponentCutaway(machineId, modeIdx = 0, activePart = 0, s
     }
     if (kind === 'condensate') {
       return `<g opacity="${dim ? '.3' : '1'}"><path d="${d}" fill="none" stroke="var(--cp-border-strong)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" opacity=".45"/><path d="${d}" fill="none" stroke="var(--cp-link)" stroke-width="2.6" stroke-dasharray="3 6" stroke-linecap="round"${anim}/></g>`;
+    }
+    if (isProg) {
+      const pre = geom.pieces.filter(pc => pc.s1 <= sStart + 0.05);
+      const mid = geom.pieces.filter(pc => pc.s1 > sStart + 0.05 && pc.s0 < sEnd - 0.05);
+      const post = geom.pieces.filter(pc => pc.s0 >= sEnd - 0.05);
+      let core = '';
+      if (pre.length) core += `<path d="M${pre[0].p1[0]} ${pre[0].p1[1]}${pre.map(p => p.cmd).join('')}" class="pipe-core${cls}" style="stroke:var(--cp-${fromT})"/>`;
+      mid.forEach((pc, idx) => {
+        const u0 = (pc.s0 - sStart) / (sEnd - sStart), u1 = (pc.s1 - sStart) / (sEnd - sStart);
+        const st = makeStopGrad(pc.p1, pc.p2, mixToneCss(fromT, toT, u0), mixToneCss(fromT, toT, u1));
+        core += `<path d="${pc.d}" class="pipe-core${cls}" style="stroke:${st}"${post.length === 0 && idx === mid.length - 1 ? mEnd : ''}/>`;
+      });
+      if (post.length) core += `<path d="M${post[0].p1[0]} ${post[0].p1[1]}${post.map(p => p.cmd).join('')}" class="pipe-core${cls}" style="stroke:var(--cp-${toT})"${mEnd}/>`;
+      return `<g opacity="1"><path d="${d}" class="pipe-casing${cls}"/><path d="${d}" fill="none" stroke="var(--cp-${fromT})" stroke-width="2" stroke-linecap="round"${anim}/>${core}<path d="${d}" class="pipe-sheen"/></g>`;
     }
     return `<g opacity="${dim ? '.32' : '1'}"><path d="${d}" class="pipe-casing${cls}"/><path d="${d}" class="pipe-core${cls}" style="stroke:${stroke}"${anim}${mEnd}/><path d="${d}" class="pipe-sheen"/></g>`;
   };
@@ -428,8 +513,7 @@ export function renderComponentCutaway(machineId, modeIdx = 0, activePart = 0, s
         body += `<line x1="${cx - 10}" y1="170" x2="${cx - 10}" y2="438" stroke="var(--cp-link)" stroke-width="6" opacity="${active ? '.85' : '.32'}"/>`;
         body += `<line x1="${cx + 10}" y1="360" x2="${cx + 10}" y2="438" stroke="var(--cp-link)" stroke-width="6" opacity="${active ? '.85' : '.32'}"/>`;
         if (active) {
-          body += pipe([[cx + 10, 360], [cx + 10, 434]], flowT, flowT, { thin: true, speed: 46 });
-          body += pipe([[cx - 10, 434], [cx - 10, 170]], isSummer ? 'warning' : 'link', isSummer ? 'warning' : 'link', { thin: true, speed: 46 });
+          body += pipe([[cx + 10, 360], [cx + 10, 434], [cx - 10, 434], [cx - 10, 170]], flowT, isSummer ? 'warning' : 'link', { thin: true, speed: 46, exchangeIdx: [1, 2] });
         }
         // Testina bianca RBM in alto
         body += `<rect class="machine-card" x="${cx - 24}" y="74" width="48" height="54" rx="7"/>`;
@@ -511,13 +595,13 @@ export function renderComponentCutaway(machineId, modeIdx = 0, activePart = 0, s
     body += `<rect class="machine-sub" x="64" y="234" width="752" height="118" rx="6"/>`;
     body += `<text class="svg-label svg-sub" x="440" y="256" font-size="12" text-anchor="middle">Massetto termoconduttivo (accumula energia e smorza il comando On/Off delle testine)</text>`;
 
-    // Serpentina a chiocciola vista in sezione/prospettiva
+    // Serpentina a chiocciola vista in sezione/prospettiva con transizione progressiva lungo l'intero percorso
     const coil = [[44, 286], [156, 286], [732, 286], [732, 322], [156, 322], [44, 322]];
-    body += pipe(coil, inT, outT, { speed: 48, marker: true });
-    for (const tx of [200, 320, 440, 560, 680]) {
-      body += `<circle cx="${tx}" cy="286" r="10" fill="var(--cp-${inT})" stroke="var(--cp-surface)" stroke-width="2.2"/>`;
-      body += `<circle cx="${tx + 56}" cy="322" r="10" fill="var(--cp-${outT})" stroke="var(--cp-surface)" stroke-width="2.2"/>`;
-    }
+    body += pipe(coil, inT, outT, { speed: 48, marker: true, exchangeIdx: [1, 4] });
+    [200, 320, 440, 560, 680].forEach((tx, idx) => {
+      body += `<circle cx="${tx}" cy="286" r="10" style="fill:${mixToneCss(inT, outT, 0.06 + idx * 0.09)}" stroke="var(--cp-surface)" stroke-width="2.2"/>`;
+      body += `<circle cx="${tx + 56}" cy="322" r="10" style="fill:${mixToneCss(inT, outT, 0.94 - idx * 0.09)}" stroke="var(--cp-surface)" stroke-width="2.2"/>`;
+    });
 
     // Pannello isolante bugnato Kilma Super Strong + Solaio
     body += `<rect class="plate-pack" x="64" y="352" width="752" height="52" rx="8"/>`;
@@ -588,12 +672,13 @@ export function renderComponentCutaway(machineId, modeIdx = 0, activePart = 0, s
     body += impeller(654, 188, 34, fanRpm);
     body += `<text class="svg-label svg-temp" x="654" y="254" font-size="11.5" text-anchor="middle">${isInt ? 'Tap 2 · 300 m³/h' : 'Tap 5 · 200 m³/h'}</text>`;
 
-    // Circuito Acqua dal Cavedio (15 °C o >24 °C in mode 2)
+    // Circuito Acqua dal Cavedio con serpentine visibili a cambio di colore progressivo dentro Pre H₂O e Post H₂O
     const wTone = isWarmWater ? 'danger' : 'link';
-    body += pipe([[182, 16], [182, 108]], wTone, wTone, { thin: true, animated: true });
-    body += pipe([[182, 268], [182, 396], [64, 396]], isWarmWater ? 'danger' : 'warning', isWarmWater ? 'danger' : 'warning', { thin: true, marker: true });
-    body += pipe([[182, 54], [524, 54], [524, 108]], wTone, wTone, { thin: true, animated: isInt, dim: !isInt });
-    body += pipe([[524, 268], [524, 396], [182, 396]], 'warning', 'warning', { thin: true, animated: isInt, dim: !isInt });
+    const wOutTone = isWarmWater ? 'danger' : 'warning';
+    body += pipe([[182, 16], [182, 120], [198, 120], [198, 164], [166, 164], [166, 208], [198, 208], [198, 252], [182, 252], [182, 396], [64, 396]],
+      wTone, wOutTone, { thin: true, animated: true, marker: true, exchangeIdx: [1, 8] });
+    body += pipe([[182, 54], [524, 54], [524, 120], [540, 120], [540, 164], [508, 164], [508, 208], [540, 208], [540, 252], [524, 252], [524, 396], [182, 396]],
+      wTone, 'warning', { thin: true, animated: isInt, dim: !isInt, exchangeIdx: [2, 9] });
     body += `<text class="svg-label svg-temp" x="276" y="34" font-size="12" text-anchor="middle">${isWarmWater ? '⚠ Acqua 25,5 °C (>24 °C: blocco comp.!)' : (isInt ? 'Acqua ~15 °C · 2650 W tot.' : 'Acqua ~15 °C · ~240 l/h (1350 W)')}</text>`;
 
     // 5) Scarico condensa Ø14 con Sifone ad U verso PP32

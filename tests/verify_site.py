@@ -128,6 +128,17 @@ PIPE_VISIBILITY_CHECK_JS = r"""
       issues.push(`Tracciato invisibile ${p.getAttribute('data-edge-id')} (stroke=${cs.stroke}, width=${sw})`);
     }
   }
+  const diag = svg.getAttribute('data-diagram') || '';
+  if (['piano13', 'piano14', 'loc_sala', 'loc_camera1', 'loc_studio', 'loc_camera3'].includes(diag)) {
+    const progPaths = [...svg.querySelectorAll('[data-grad-t0]')];
+    if (progPaths.length < 2) {
+      issues.push(`Transizione progressiva mancante in ${diag} (trovati ${progPaths.length} [data-grad-t0])`);
+    }
+    const gradCount = svg.querySelectorAll('defs linearGradient').length;
+    if (gradCount < 6) {
+      issues.push(`Gradienti progressivi insufficienti in ${diag} (${gradCount})`);
+    }
+  }
   return { ok: issues.length === 0, issues };
 }
 """
