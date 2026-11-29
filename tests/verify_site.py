@@ -46,6 +46,62 @@ OVERLAP_CHECK_JS = r"""
 }
 """
 
+VOID_ENDPOINT_CHECK_JS = r"""
+() => {
+  const svg = document.querySelector('#viewport svg.vector-map');
+  if (!svg) return { ok: false, dangling: ['SVG assente'] };
+  const sRect = svg.getBoundingClientRect();
+  const vb = svg.getAttribute('viewBox').trim().split(/[\s,]+/).map(Number);
+  const scale = Math.min(sRect.width / vb[2], sRect.height / vb[3]);
+  const offX = (sRect.width - vb[2] * scale) / 2;
+  const offY = (sRect.height - vb[3] * scale) / 2;
+  const toSvg = r => ({
+    x0: (r.left - sRect.left - offX) / scale,
+    y0: (r.top - sRect.top - offY) / scale,
+    x1: (r.right - sRect.left - offX) / scale,
+    y1: (r.bottom - sRect.top - offY) / scale
+  });
+
+  // Tutti i box terminali / componenti validi (esclusi i grandi contenitori di zona / stanza!)
+  const boxes = [...svg.querySelectorAll('rect:not(.zone-box):not(.arch-room):not(.callout-box), circle, polygon')]
+    .map(el => toSvg(el.getBoundingClientRect()))
+    .filter(b => (b.x1 - b.x0) > 4 && (b.x1 - b.x0) < 1380 && (b.y1 - b.y0) < 620);
+
+  const paths = [...svg.querySelectorAll('[data-edge-id]')];
+  const allPts = [];
+  for (const p of paths) {
+    const id = p.getAttribute('data-edge-id');
+    const len = p.getTotalLength();
+    const samples = [];
+    for (let d = 0; d <= len; d += Math.max(4, len / 40)) samples.push(p.getPointAtLength(d));
+    samples.push(p.getPointAtLength(len));
+    allPts.push({ id, start: p.getPointAtLength(0), end: p.getPointAtLength(len), samples });
+  }
+
+  const hitsAnchor = (pt, selfId) => {
+    // 1. Tocca o cade dentro un componente / morsetto / collettore / bocchetta (tolleranza 12u)
+    for (const b of boxes) {
+      if (pt.x >= b.x0 - 12 && pt.x <= b.x1 + 12 && pt.y >= b.y0 - 12 && pt.y <= b.y1 + 12) return true;
+    }
+    // 2. Oppure si innesta su un'altra tubazione/dorsale (giunzione a T o continuazione, tolleranza 8u)
+    for (const other of allPts) {
+      if (other.id === selfId) continue;
+      for (const s of other.samples) {
+        if (Math.hypot(pt.x - s.x, pt.y - s.y) <= 8) return true;
+      }
+    }
+    return false;
+  };
+
+  const dangling = [];
+  for (const item of allPts) {
+    if (!hitsAnchor(item.start, item.id)) dangling.push(`${item.id} START (${item.start.x.toFixed(0)},${item.start.y.toFixed(0)}) nel vuoto`);
+    if (!hitsAnchor(item.end, item.id)) dangling.push(`${item.id} END (${item.end.x.toFixed(0)},${item.end.y.toFixed(0)}) nel vuoto`);
+  }
+  return { ok: dangling.length === 0, dangling };
+}
+"""
+
 def main():
     with sync_playwright() as pw:
         browser = pw.chromium.launch(channel='msedge', headless=False)
@@ -74,6 +130,8 @@ def main():
         for step_idx, diag_id in [(0, 'insieme'), (1, 'cavedio'), (2, 'piano13'), (3, 'piano14'), (4, 'controllo')]:
             page.locator(f'#step-tab-{step_idx}').click()
             assert page.locator(f'#viewport svg[data-diagram="{diag_id}"]').count() == 1
+            end_res = page.evaluate(VOID_ENDPOINT_CHECK_JS)
+            assert end_res['ok'], f" Circuito aperto/nel vuoto in {diag_id}: {end_res['dangling']}"
             for season in ['winter', 'summer', 'peak']:
                 page.locator(f'#season-{season}').click()
                 res = page.evaluate(OVERLAP_CHECK_JS)
@@ -81,7 +139,7 @@ def main():
                 flow_items = page.locator('#viewport .flow-layer > *').count()
                 assert flow_items >= 2, f'Animazione flussi assente in {diag_id} ({season})'
 
-        # 2a-bis. Verifica Zoom Semantico sui singoli locali reali (P13 + P14): clic sulla pianta -> vista locale dedicata -> ritorno alla pianta!
+        # 2a-bis. Verifica Zoom Semantico sui singoli locali reali (P13 + P14): clic sulla pianta -> vista locale dedicata -> zero linee nel vuoto -> ritorno!
         for tab_idx, floor_id, room_ids in [
             (2, 'piano13', ['loc_sala', 'loc_disimpegno_p13', 'loc_bagno1', 'loc_camera1']),
             (3, 'piano14', ['loc_studio', 'loc_vano_p14', 'loc_bagno2', 'loc_camera3'])
@@ -94,6 +152,8 @@ def main():
                 assert page.locator(f'#viewport svg[data-diagram="{rid}"]').count() == 1, f'Mancata apertura vista locale {rid}'
                 assert page.locator(f'#step-tab-{tab_idx}').get_attribute('aria-pressed') == 'true', 'Il tab del piano deve restare attivo dentro il locale'
                 assert page.locator(f'#room-subbar button[data-drill-step="{rid}"]').get_attribute('aria-pressed') == 'true'
+                end_res = page.evaluate(VOID_ENDPOINT_CHECK_JS)
+                assert end_res['ok'], f"Circuito aperto/nel vuoto nel locale {rid}: {end_res['dangling']}"
                 for season in ['winter', 'summer', 'peak']:
                     page.locator(f'#season-{season}').click()
                     res = page.evaluate(OVERLAP_CHECK_JS)

@@ -188,17 +188,22 @@ export function renderApartmentMap(stepKey, season = 'summer', prefix = 'map', p
     const W = 1520, H = 860;
     let zones = '', pipes = '', nodes = '', dots = '';
 
-    // Blocco esterno sinistro: Rete Centralizzata Condominiale
+    // Blocco esterno sinistro: Circuito Chiuso Rete Centralizzata Condominiale
     zones += `<rect class="zone-box" x="28" y="108" width="212" height="464" rx="18"/>`;
     zones += `<text class="zone-caption" x="134" y="136" text-anchor="middle">Rete Condominiale</text>`;
-    nodes += `<g><rect class="machine-sub" x="44" y="176" width="180" height="96" rx="12"/>` +
-      `<text class="svg-label svg-title" x="134" y="206" font-size="13.5" text-anchor="middle">Mandata Primaria</text>` +
-      `<text class="svg-label svg-temp" x="134" y="230" font-size="12" text-anchor="middle">${isWinter ? 'Calda ~43,0 °C' : 'Fredda ~14,0 °C'}</text>` +
-      `<text class="svg-label svg-sub" x="134" y="252" font-size="10.8" text-anchor="middle">Dalla centrale termica</text></g>`;
-    nodes += `<g><rect class="machine-sub" x="44" y="408" width="180" height="96" rx="12"/>` +
-      `<text class="svg-label svg-title" x="134" y="438" font-size="13.5" text-anchor="middle">Ritorno Unico</text>` +
-      `<text class="svg-label svg-temp" x="134" y="462" font-size="12" text-anchor="middle">${isWinter ? 'Tiepido ~31 °C' : 'Tiepido ~20 °C'}</text>` +
-      `<text class="svg-label svg-sub" x="134" y="484" font-size="10.8" text-anchor="middle">Contabilizzato da ELF 2</text></g>`;
+    nodes += `<g><rect class="machine-sub" x="44" y="176" width="180" height="92" rx="12"/>` +
+      `<text class="svg-label svg-title" x="134" y="204" font-size="13.5" text-anchor="middle">Mandata Primaria</text>` +
+      `<text class="svg-label svg-temp" x="134" y="228" font-size="12" text-anchor="middle">${isWinter ? 'Calda ~43,0 °C' : 'Fredda ~14,0 °C'}</text>` +
+      `<text class="svg-label svg-sub" x="134" y="250" font-size="10.8" text-anchor="middle">Dalla centrale termica</text></g>`;
+    nodes += `<g><rect class="machine-sub" x="52" y="302" width="164" height="76" rx="10"/>` +
+      `<text class="svg-label svg-title" x="134" y="332" font-size="12" text-anchor="middle">Centrale Condominiale</text>` +
+      `<text class="svg-label svg-sub" x="134" y="354" font-size="10.2" text-anchor="middle">${isWinter ? 'Rigenerazione calore' : 'Gruppo frigo centrale'}</text></g>`;
+    nodes += `<g><rect class="machine-sub" x="44" y="412" width="180" height="92" rx="12"/>` +
+      `<text class="svg-label svg-title" x="134" y="440" font-size="13.5" text-anchor="middle">Ritorno Unico</text>` +
+      `<text class="svg-label svg-temp" x="134" y="464" font-size="12" text-anchor="middle">${isWinter ? 'Tiepido ~31 °C' : 'Tiepido ~20 °C'}</text>` +
+      `<text class="svg-label svg-sub" x="134" y="486" font-size="10.8" text-anchor="middle">Contabilizzato da ELF 2</text></g>`;
+    pipes += line('ov-cond-up1', [[134, 412], [134, 378]], retT, retT, { thin: true, marker: true });
+    pipes += line('ov-cond-up2', [[134, 302], [134, 268]], supT, supT, { thin: true, marker: true });
 
     // Collegamenti tra i 5 blocchi (100% privi di incroci!)
     pipes += line('ov-pri-in', [[224, 224], [304, 224]], supT, supT, { marker: true });
@@ -349,22 +354,22 @@ export function renderApartmentMap(stepKey, season = 'summer', prefix = 'map', p
     // 1. Tubazioni idrauliche (0.00 incroci, corrispondenza 1:1 con le foto del cavedio!)
     pipes += line('cav-pri-in', [[1208, 126], [456, 126]], supT, supT, { groupId: 'cav-pri', marker: true });
     pipes += line('cav-pri-deum', [[456, 126], [188, 126], [188, 354]], 'link', 'link', { groupId: 'cav-pri', dim: isWinter, marker: isSummer });
-    pipes += line('cav-deum-out', [[188, 466], [188, 756]], 'link', 'link', { dim: isWinter, marker: isSummer });
+    pipes += line('cav-deum-out', [[188, 466], [188, 744]], 'link', 'link', { dim: isWinter, marker: isSummer });
     pipes += line('cav-pri-sauter', [[456, 126], [456, 246]], supT, supT, { groupId: 'cav-pri', marker: true });
     dots += jDot(456, 126, supT);
 
     pipes += line('cav-sauter-taco', [[456, 368], [456, 444]], supT, supT, { marker: true });
-    pipes += line('cav-taco-out', [[456, 598], [456, 756]], supT, supT, { marker: true });
+    pipes += line('cav-taco-out', [[456, 598], [456, 744]], supT, supT, { marker: true });
 
-    // Tubo 3: Ritorno Pannelli sale da (716, 756) fino al T di divisione (716, 308):
+    // Tubo 3: Ritorno Pannelli sale da (716, 744) fino al T di divisione (716, 308):
     // - a sinistra: PONTE DI RIMESCOLAMENTO dentro la porta laterale B di SAUTER!
     // - in alto/destra: quota non ricircolata che si unisce al Tubo 4 (Ritorno Deumidificatore) ed entra in Apator ELF 2!
-    pipes += line('cav-ret-pan-up', [[716, 756], [716, 308]], retT, retT, { groupId: 'cav-ret', marker: false });
+    pipes += line('cav-ret-pan-up', [[716, 744], [716, 308]], retT, retT, { groupId: 'cav-ret', marker: false });
     pipes += line('cav-remix', [[716, 308], [552, 308]], retT, retT, { groupId: 'cav-ret', thin: true, speed: 36, marker: true });
     pipes += line('cav-ret-pan-net', [[716, 308], [716, 196], [948, 196], [948, 392]], retT, retT, { groupId: 'cav-ret', marker: false });
     dots += jDot(716, 308, retT);
 
-    pipes += line('cav-ret-deum-up', [[948, 756], [948, 392]], 'warning', 'warning', { groupId: 'cav-ret', thin: true, dim: isWinter, marker: false });
+    pipes += line('cav-ret-deum-up', [[948, 744], [948, 392]], 'warning', 'warning', { groupId: 'cav-ret', thin: true, dim: isWinter, marker: false });
     pipes += line('cav-elf-in', [[948, 392], [992, 392]], retT, retT, { groupId: 'cav-ret', marker: true });
     pipes += line('cav-elf-out', [[1152, 392], [1208, 392]], retT, retT, { marker: true });
     dots += jDot(948, 392, retT);
@@ -398,6 +403,12 @@ export function renderApartmentMap(stepKey, season = 'summer', prefix = 'map', p
       `<text class="svg-label svg-sub" x="1346" y="417" font-size="10.6" text-anchor="middle">Portata uscente = portata prelevata · ⚙</text>`
     );
 
+    // Chiusura circuito primario condominiale a destra (Ritorno -> Centrale Condominiale -> Entrata)
+    nodes += `<g><rect class="machine-sub" x="1226" y="216" width="240" height="88" rx="12"/>` +
+      `<text class="svg-label svg-title" x="1346" y="248" font-size="12.6" text-anchor="middle">⇄ Centrale Condominiale</text>` +
+      `<text class="svg-label svg-sub" x="1346" y="270" font-size="10.4" text-anchor="middle">Chiusura anello primario edificio</text></g>`;
+    pipes += line('cav-cond-loop1', [[1346, 344], [1346, 304]], retT, retT, { thin: true, marker: true });
+    pipes += line('cav-cond-loop2', [[1346, 216], [1346, 174]], supT, supT, { thin: true, marker: true });
     // Acqua Sanitaria (fredda + calda): rappresentata esattamente in basso a destra come nella foto ma evidentemente NON IN SCOPE
     zones += `<g class="out-of-scope"><rect x="1208" y="548" width="276" height="182" rx="14" fill="var(--cp-surface-soft)" stroke="var(--cp-border-strong)" stroke-width="1.6" stroke-dasharray="6 4"/>` +
       `<circle cx="1264" cy="642" r="32" fill="var(--cp-surface)" stroke="var(--cp-link)" stroke-width="5"/>` +
@@ -460,25 +471,39 @@ export function renderApartmentMap(stepKey, season = 'summer', prefix = 'map', p
       pill(1072, 430, '⚙ Spaccato', 10)
     );
 
-    // 4 valvole a farfalla rosse inferiori + cartellini bianchi verticali nell'esatto ordine reale della foto!
+    // 4 valvole a farfalla rosse inferiori + chiusura visiva dei DUE circuiti d'appartamento (①→④ esterno e ②→③ interno: 0 incroci!)
     const bottomPorts = [
-      { cx: 188, target: 'loc_disimpegno_p13', num: '① MANDATA DEUMIDIF.', val: isWinter ? 'Chiusa (0 L/h)' : 'Fredda pura ~14 °C', dest: '🔍 Apri Nicchia RNW P13 ▸' },
-      { cx: 456, target: 'loc_disimpegno_p13', num: '② MANDATA PANNELLI', val: isWinter ? 'Miscelata 38,6 °C' : 'Temperata 19,0 °C', dest: '🔍 Apri Collettore P13 ▸' },
-      { cx: 716, target: 'loc_vano_p14', num: '③ RITORNO PANNELLI', val: isWinter ? 'Da pavimenti ~31 °C' : 'Da pavimenti ~22 °C', dest: '🔍 Apri Collettore P14 ▸' },
-      { cx: 948, target: 'loc_vano_p14', num: '④ RITORNO DEUMIDIF.', val: isWinter ? 'Fermo in inverno' : 'Da batterie ~18,5 °C', dest: '🔍 Apri 2×RNW P14 ▸' }
+      { cx: 188, target: 'loc_disimpegno_p13', num: '① MANDATA DEUMIDIF.', val: isWinter ? 'Chiusa (0 L/h)' : 'Fredda pura ~14 °C', dest: '🔍 Nicchia RNW P13 ▸' },
+      { cx: 456, target: 'loc_disimpegno_p13', num: '② MANDATA PANNELLI', val: isWinter ? 'Miscelata 38,6 °C' : 'Temperata 19,0 °C', dest: '🔍 Collettore P13 ▸' },
+      { cx: 716, target: 'loc_vano_p14', num: '③ RITORNO PANNELLI', val: isWinter ? 'Da pavimenti ~31 °C' : 'Da pavimenti ~22 °C', dest: '🔍 Collettore P14 ▸' },
+      { cx: 948, target: 'loc_vano_p14', num: '④ RITORNO DEUMIDIF.', val: isWinter ? 'Fermo in inverno' : 'Da batterie ~18,5 °C', dest: '🔍 2×RNW P14 ▸' }
     ];
     for (const bp of bottomPorts) {
-      // Raccordo ottone + maniglia a farfalla rossa verticale + etichetta adesiva bianca sul fondo lamiera
       zones += `<rect x="${bp.cx - 14}" y="684" width="28" height="36" rx="4" fill="var(--cp-warning)" fill-opacity=".45" stroke="var(--cp-border-strong)" stroke-width="1.4"/>`;
       zones += `<rect x="${bp.cx - 6}" y="688" width="12" height="34" rx="4" fill="var(--cp-danger)"/>`;
       zones += `<rect x="${bp.cx + 22}" y="668" width="26" height="54" rx="3" fill="var(--cp-surface)" stroke="var(--cp-border)" stroke-width="1"/>`;
       nodes += wrapDrill(bp.target, 'MOD', `${bp.num} — ${bp.dest}`,
-        `<rect class="drill-frame" x="${bp.cx - 104}" y="756" width="208" height="96" rx="12"/>` +
-        `<text class="svg-label svg-title" x="${bp.cx}" y="781" font-size="12.2" text-anchor="middle">${esc(bp.num)}</text>` +
-        `<text class="svg-label svg-temp" x="${bp.cx}" y="802" font-size="11" text-anchor="middle">${esc(bp.val)}</text>` +
-        pill(bp.cx, 830, bp.dest, 9.8)
+        `<rect class="drill-frame" x="${bp.cx - 102}" y="744" width="204" height="72" rx="11"/>` +
+        `<text class="svg-label svg-title" x="${bp.cx}" y="766" font-size="11.6" text-anchor="middle">${esc(bp.num)}</text>` +
+        `<text class="svg-label svg-temp" x="${bp.cx}" y="784" font-size="10.4" text-anchor="middle">${esc(bp.val)}</text>` +
+        pill(bp.cx, 803, bp.dest, 9.2)
       );
     }
+    // Chiusura circuito interno ② -> [12 Anelli Pavimento P13+P14] -> ③ (y=835)
+    nodes += wrapDrill('piano13', 'COL13 COL14', 'Circuito chiuso dei 12 anelli a pavimento di Piano 13 e Piano 14',
+      `<rect class="drill-frame" x="496" y="823" width="180" height="22" rx="11"/>` +
+      `<text class="svg-label svg-temp" x="586" y="838" font-size="9.5" text-anchor="middle">12 Anelli Pavimento P13+P14</text>`
+    );
+    pipes += line('cav-loop-pan-in', [[456, 816], [456, 834], [496, 834]], supT, supT, { thin: true, marker: true });
+    pipes += line('cav-loop-pan-out', [[676, 834], [716, 834], [716, 816]], retT, retT, { thin: true, marker: true });
+
+    // Chiusura circuito esterno ① -> [3 Batterie Deumidificatori P13+P14] -> ④ (y=863)
+    nodes += wrapDrill('piano14', 'RNW13 RNW14-1 RNW14-2', 'Circuito chiuso delle 3 batterie ad acqua dei deumidificatori P13 e P14',
+      `<rect class="drill-frame" x="468" y="851" width="236" height="22" rx="11"/>` +
+      `<text class="svg-label svg-temp" x="586" y="866" font-size="9.5" text-anchor="middle">3 Batterie Deumidificatori P13+P14</text>`
+    );
+    pipes += line('cav-loop-deum-in', [[188, 816], [188, 862], [468, 862]], 'link', 'link', { thin: true, dim: isWinter, animated: isSummer, marker: isSummer });
+    pipes += line('cav-loop-deum-out', [[704, 862], [948, 862], [948, 816]], 'warning', 'warning', { thin: true, dim: isWinter, animated: isSummer, marker: isSummer });
 
     return finalizeSvg(W, H, 'cavedio', season, zones, pipes, nodes, dots);
   }
@@ -524,38 +549,34 @@ export function renderApartmentMap(stepKey, season = 'summer', prefix = 'map', p
     zones += `<rect x="536" y="750" width="1052" height="118" rx="10" fill="var(--cp-surface-soft)" stroke="var(--cp-border-strong)" stroke-width="2" stroke-dasharray="8 5"/>`;
     zones += `<text class="zone-caption" x="1062" y="816" text-anchor="middle">BALCONE ESTERNO CONTINUO · Porte-finestre da Soggiorno/Cucina (245×240) e Camera 1 (140×240)</text>`;
 
-    // ---- STANZA 1 CLICCABILE: SALA / SOGGIORNO + ANGOLO COTTURA + RIPOSTIGLIO (forma a L reale!) ----
+    // ---- STANZA 1 CLICCABILE: SALA / SOGGIORNO + ANGOLO COTTURA + RIPOSTIGLIO (forma a L reale, senza scala rappresentata!) ----
     nodes += wrapDrill('loc_sala', 'Z13 EPJ PLC13 QE-A', 'Clicca per aprire la VISTA REALE DEDICATA di Sala, Angolo Cottura e Ripostiglio',
       `<path class="arch-room" d="M212 232 H536 V64 H836 V232 H852 V736 H212 Z"/>` +
-      `<text class="svg-label svg-title" x="330" y="346" font-size="14.5" text-anchor="middle">SOGGIORNO / SALA (29,1 m²)</text>` +
-      `<text class="svg-label svg-sub" x="330" y="366" font-size="10.6" text-anchor="middle">Doppia altezza h. 5,80 m · 4 anelli «S» (OUT 8)</text>` +
-      // Linea tratteggiata proiezione soppalco + Scala a chiocciola reale (cx=448, cy=636)
-      `<line x1="448" y1="236" x2="448" y2="732" stroke="var(--cp-border-strong)" stroke-width="1.6" stroke-dasharray="6 5"/>` +
-      `<text class="svg-label svg-sub" x="438" y="476" font-size="9.8" text-anchor="end">← Proiezione Soppalco</text>` +
-      `<circle cx="448" cy="634" r="64" fill="var(--cp-bg-elevated)" stroke="var(--cp-border-strong)" stroke-width="2.2"/>` +
-      Array.from({ length: 10 }, (_, a) => `<line x1="448" y1="634" x2="${(448 + Math.cos(a * Math.PI / 5) * 62).toFixed(1)}" y2="${(634 + Math.sin(a * Math.PI / 5) * 62).toFixed(1)}" stroke="var(--cp-border-strong)" stroke-width="1.3"/>`).join('') +
-      `<circle cx="448" cy="634" r="7" fill="var(--cp-text)"/>` +
-      `<text class="svg-label svg-temp" x="448" y="716" font-size="10" text-anchor="middle">Scala a P14</text>` +
+      `<text class="svg-label svg-title" x="330" y="352" font-size="14.5" text-anchor="middle">SOGGIORNO / SALA (29,1 m²)</text>` +
+      `<text class="svg-label svg-sub" x="330" y="372" font-size="10.6" text-anchor="middle">Doppia altezza h. 5,80 m · 4 anelli «S» (OUT 8)</text>` +
+      // Linea tratteggiata proiezione soppalco (nessuna scala a chiocciola!)
+      `<line x1="448" y1="236" x2="448" y2="504" stroke="var(--cp-border-strong)" stroke-width="1.5" stroke-dasharray="6 5"/>` +
+      `<text class="svg-label svg-sub" x="438" y="458" font-size="9.8" text-anchor="end">← Proiezione Soppalco</text>` +
       // Ripostiglio 1 in alto (536..836, 64..228)
       `<line x1="536" y1="226" x2="774" y2="226" stroke="var(--cp-border-strong)" stroke-width="2"/>` +
       `<text class="svg-label svg-title" x="686" y="88" font-size="12" text-anchor="middle">RIPOSTIGLIO 1 (1,7 m²)</text>` +
       // Blocco Angolo Cottura (addossato a parete Bagno 1) + Bocchette M170 / M220
-      `<rect x="652" y="376" width="188" height="58" rx="5" fill="var(--cp-bg-elevated)" stroke="var(--cp-border-strong)" stroke-width="1.5"/>` +
-      `<circle cx="682" cy="396" r="6" fill="none" stroke="var(--cp-text)" stroke-width="1.5"/><circle cx="702" cy="396" r="6" fill="none" stroke="var(--cp-text)" stroke-width="1.5"/>` +
-      `<rect x="742" y="386" width="44" height="26" rx="3" fill="none" stroke="var(--cp-border-strong)" stroke-width="1.4"/>` +
-      `<text class="svg-label svg-sub" x="746" y="427" font-size="9.8" text-anchor="middle">Angolo Cottura (h. 2,40 m)</text>` +
-      `<rect x="574" y="266" width="96" height="26" rx="5" fill="var(--cp-surface-soft)" stroke="var(--cp-success)" stroke-width="1.5"/>` +
-      `<text class="svg-label svg-temp" x="622" y="283" font-size="9.6" text-anchor="middle">M170 300×150</text>` +
-      `<rect x="706" y="266" width="96" height="26" rx="5" fill="var(--cp-surface-soft)" stroke="var(--cp-success)" stroke-width="1.5"/>` +
-      `<text class="svg-label svg-temp" x="754" y="283" font-size="9.6" text-anchor="middle">M220 300×150</text>` +
-      ctaBtn(668, 466, '🔍 Zoom Locale: Apri Sala & Cucina ▸', 252, 28, 11.4)
+      `<rect x="644" y="376" width="184" height="58" rx="5" fill="var(--cp-bg-elevated)" stroke="var(--cp-border-strong)" stroke-width="1.5"/>` +
+      `<circle cx="674" cy="396" r="6" fill="none" stroke="var(--cp-text)" stroke-width="1.5"/><circle cx="694" cy="396" r="6" fill="none" stroke="var(--cp-text)" stroke-width="1.5"/>` +
+      `<rect x="734" y="386" width="44" height="26" rx="3" fill="none" stroke="var(--cp-border-strong)" stroke-width="1.4"/>` +
+      `<text class="svg-label svg-sub" x="736" y="427" font-size="9.8" text-anchor="middle">Angolo Cottura (h. 2,40 m)</text>` +
+      `<rect x="574" y="256" width="96" height="24" rx="5" fill="var(--cp-surface-soft)" stroke="var(--cp-success)" stroke-width="1.5"/>` +
+      `<text class="svg-label svg-temp" x="622" y="272" font-size="9.4" text-anchor="middle">M170 300×150</text>` +
+      `<rect x="706" y="256" width="96" height="24" rx="5" fill="var(--cp-surface-soft)" stroke="var(--cp-success)" stroke-width="1.5"/>` +
+      `<text class="svg-label svg-temp" x="754" y="272" font-size="9.4" text-anchor="middle">M220 300×150</text>` +
+      ctaBtn(668, 468, '🔍 Zoom Locale: Apri Sala & Cucina ▸', 252, 28, 11.4)
     );
 
     // ---- STANZA 2 CLICCABILE: DISIMPEGNO TECNICO P13 (Nicchia RBM 7 vie + Botola RNW 411) ----
     nodes += wrapDrill('loc_disimpegno_p13', 'COL13 RNW13 RDZ', 'Clicca per aprire la VISTA REALE del Disimpegno P13 (Botola RNW + Cassetta Collettore 7 vie)',
       `<rect class="arch-room" x="860" y="64" width="292" height="300" rx="4"/>` +
       `<text class="svg-label svg-title" x="1032" y="86" font-size="12.2" text-anchor="middle">DISIMPEGNO P13 (h. 2,40)</text>` +
-      ctaBtn(1018, 344, '🔍 Apri Nicchia RBM & RNW ▸', 216, 25, 10.6)
+      ctaBtn(1010, 346, '🔍 Apri Nicchia RBM & RNW ▸', 194, 24, 10.2)
     );
 
     // ---- STANZA 3 CLICCABILE: BAGNO 1 (2,6 m², doccia 80x160, anello B1 spento in estate) ----
@@ -563,11 +584,14 @@ export function renderApartmentMap(stepKey, season = 'summer', prefix = 'map', p
       `<rect class="arch-room" x="860" y="372" width="292" height="364" rx="4"/>` +
       `<text class="svg-label svg-title" x="1016" y="398" font-size="13.8" text-anchor="middle">BAGNO 1 (2,6 m²)</text>` +
       `<text class="svg-label svg-sub" x="1016" y="416" font-size="10.2" text-anchor="middle">${isWinter ? 'OUT 9 ON · 21,5 °C' : '⊘ Pavimento OFF in estate'}</text>` +
+      `<rect x="1040" y="430" width="98" height="46" rx="7" fill="var(--cp-surface-soft)" stroke="var(--cp-link)" stroke-width="1.4"/>` +
+      `<text class="svg-label svg-temp" x="1089" y="450" font-size="9.2" text-anchor="middle">Sifone PP32</text>` +
+      `<text class="svg-label svg-sub" x="1089" y="464" font-size="8.8" text-anchor="middle">Scarico cond.</text>` +
       // Doccia 80x160 reale sul lato inferiore
       `<rect x="1038" y="544" width="102" height="178" rx="5" fill="var(--cp-bg-elevated)" stroke="var(--cp-link)" stroke-width="1.4"/>` +
       `<text class="svg-label svg-sub" x="1089" y="632" font-size="9.8" text-anchor="middle">Doccia</text>` +
       `<text class="svg-label svg-temp" x="1089" y="648" font-size="9.6" text-anchor="middle">80×160</text>` +
-      ctaBtn(1016, 498, '🔍 Zoom Locale: Bagno 1 ▸', 202, 26, 10.8)
+      ctaBtn(1016, 502, '🔍 Zoom Locale: Bagno 1 ▸', 202, 26, 10.8)
     );
 
     // ---- STANZA 4 CLICCABILE: CAMERA 1 (12,1 m², 2 anelli C1+C1 su OUT 11, bocchetta M160) ----
@@ -575,11 +599,11 @@ export function renderApartmentMap(stepKey, season = 'summer', prefix = 'map', p
       `<rect class="arch-room" x="1160" y="64" width="428" height="672" rx="4"/>` +
       `<text class="svg-label svg-title" x="1374" y="96" font-size="15" text-anchor="middle">CAMERA 1 (12,1 m²)</text>` +
       `<text class="svg-label svg-sub" x="1374" y="116" font-size="11" text-anchor="middle">h. 2,70 m · 2 anelli «C1 + C1» su OUT 11</text>` +
-      `<rect x="1216" y="132" width="114" height="28" rx="5" fill="var(--cp-surface-soft)" stroke="var(--cp-success)" stroke-width="1.5"/>` +
-      `<text class="svg-label svg-temp" x="1273" y="150" font-size="9.8" text-anchor="middle">M160 · 300×150</text>` +
-      `<rect x="1256" y="236" width="240" height="148" rx="10" fill="var(--cp-bg-elevated)" stroke="var(--cp-border)" stroke-width="1.4"/>` +
-      `<text class="svg-label svg-sub" x="1376" y="316" font-size="10.8" text-anchor="middle">Zona Letto Matrimoniale</text>` +
-      ctaBtn(1374, 414, '🔍 Zoom Locale: Apri Camera 1 ▸', 242, 28, 11.4)
+      `<rect x="1216" y="124" width="114" height="26" rx="5" fill="var(--cp-surface-soft)" stroke="var(--cp-success)" stroke-width="1.5"/>` +
+      `<text class="svg-label svg-temp" x="1273" y="141" font-size="9.6" text-anchor="middle">M160 · 300×150</text>` +
+      `<rect x="1256" y="264" width="240" height="132" rx="10" fill="var(--cp-bg-elevated)" stroke="var(--cp-border)" stroke-width="1.4"/>` +
+      `<text class="svg-label svg-sub" x="1376" y="334" font-size="10.8" text-anchor="middle">Zona Letto Matrimoniale</text>` +
+      ctaBtn(1374, 424, '🔍 Zoom Locale: Apri Camera 1 ▸', 242, 28, 11.4)
     );
 
     // ---- COMPONENTI CLICCABILI SOPRA LA PIANTA (aprono direttamente il Livello 3 · Spaccato Componente!) ----
@@ -596,22 +620,22 @@ export function renderApartmentMap(stepKey, season = 'summer', prefix = 'map', p
       pill(756, 176, '⚙ PLC P13', 9.2)
     );
     nodes += wrapNode('pannello_epj_sonde', 0, 'EPJ', 'Display Touch Unico EVCO EPJgraph a parete in Sala',
-      `<rect class="machine-card" x="242" y="218" width="176" height="78" rx="10"/>` +
-      `<text class="svg-label svg-title" x="330" y="241" font-size="11.6" text-anchor="middle">Display EPJgraph</text>` +
-      `<text class="svg-label svg-temp" x="330" y="259" font-size="10.2" text-anchor="middle">CAN · 22,4 °C · 46,8%</text>` +
-      pill(330, 281, '⚙ Display + Sonda Sala', 9)
+      `<rect class="machine-card" x="242" y="196" width="176" height="74" rx="10"/>` +
+      `<text class="svg-label svg-title" x="330" y="218" font-size="11.6" text-anchor="middle">Display EPJgraph</text>` +
+      `<text class="svg-label svg-temp" x="330" y="236" font-size="10.2" text-anchor="middle">CAN · 22,4 °C · 46,8%</text>` +
+      pill(330, 256, '⚙ Display + Sonda Sala', 9)
     );
     nodes += wrapNode('deumidificatore_rnw', isPeak ? 1 : 0, 'RNW13 RDZ', 'Botola Controsoffitto Deumidificatore RDZ RNW 411 (#1 P13)',
-      `<rect class="machine-card" x="886" y="100" width="242" height="106" rx="10"/>` +
-      `<text class="svg-label svg-title" x="1007" y="124" font-size="12" text-anchor="middle">Botola RNW 411 (#1 P13)</text>` +
-      `<text class="svg-label svg-temp" x="1007" y="144" font-size="10" text-anchor="middle">${isWinter ? 'Spento in inverno' : 'Ripresa R 300 · UR > 59%'}</text>` +
-      pill(1007, 182, '⚙ Spaccato RNW 411', 9.4)
+      `<rect class="machine-card" x="886" y="98" width="242" height="102" rx="10"/>` +
+      `<text class="svg-label svg-title" x="1007" y="122" font-size="12" text-anchor="middle">Botola RNW 411 (#1 P13)</text>` +
+      `<text class="svg-label svg-temp" x="1007" y="142" font-size="10" text-anchor="middle">${isWinter ? 'Spento in inverno' : 'Ripresa R 300 · UR > 59%'}</text>` +
+      pill(1007, 178, '⚙ Spaccato RNW 411', 9.4)
     );
     nodes += wrapNode('collettore_rbm', isWinter ? 0 : 1, 'COL13', 'Nicchia a muro C P13.2 · Collettore RBM 7 vie (S·S·S·S·B1·C1·C1)',
-      `<rect class="machine-card" x="886" y="222" width="242" height="104" rx="10"/>` +
-      `<text class="svg-label svg-title" x="1007" y="246" font-size="12" text-anchor="middle">Collettore RBM 7 Vie</text>` +
-      `<text class="svg-label svg-temp" x="1007" y="266" font-size="10" text-anchor="middle">S · S · S · S · B1 · C1 · C1</text>` +
-      pill(1007, 302, '⚙ Spaccato Collettore', 9.4)
+      `<rect class="machine-card" x="886" y="218" width="242" height="104" rx="10"/>` +
+      `<text class="svg-label svg-title" x="1007" y="242" font-size="12" text-anchor="middle">Collettore RBM 7 Vie</text>` +
+      `<text class="svg-label svg-temp" x="1007" y="262" font-size="10" text-anchor="middle">S · S · S · S · B1 · C1 · C1</text>` +
+      pill(1007, 298, '⚙ Spaccato Collettore', 9.4)
     );
     nodes += wrapNode('pannello_epj_sonde', 1, 'SND', 'Sonda 503 Bagno 1 (Modbus #2 P13)',
       `<rect class="machine-card" x="892" y="430" width="136" height="46" rx="8"/>` +
@@ -622,26 +646,40 @@ export function renderApartmentMap(stepKey, season = 'summer', prefix = 'map', p
       `<text class="svg-label svg-temp" x="1256" y="233" font-size="10" text-anchor="middle">Sonda 503 · MB#1</text>`
     );
 
-    // ---- FLUSSI IDRAULICI, ARIA, CONDENSA E BUS SULLA PIANTA (0.00 INCROCI CERTIFICATI!) ----
-    // 1. Acqua fredda diretta 14 °C dal Cavedio -> Botola RNW 411 (corsia alta y=26, scende a x=898 a sx del titolo!)
-    pipes += line('p13-cw', [[180, 148], [198, 148], [198, 26], [898, 26], [898, 100]], 'link', 'link', { dim: isWinter, marker: isSummer });
-    // 2. Canali aria da RNW 411 -> Sala/Cucina (sx) e Camera 1 (dx) + Condensa PP32 -> Bagno 1
-    pipes += line('p13-air-l', [[886, 146], [844, 146], [844, 250], [622, 250], [622, 266]], isPeak ? 'link' : 'success', isPeak ? 'link' : 'success', { groupId: 'p13-air', kind: 'air', thin: true, dim: isWinter, marker: isSummer });
-    pipes += line('p13-air-l2', [[754, 250], [754, 266]], isPeak ? 'link' : 'success', isPeak ? 'link' : 'success', { groupId: 'p13-air', kind: 'air', thin: true, dim: isWinter, marker: isSummer });
-    pipes += line('p13-air-r', [[1128, 146], [1216, 146]], isPeak ? 'link' : 'success', isPeak ? 'link' : 'success', { kind: 'air', thin: true, dim: isWinter, marker: isSummer });
-    pipes += line('p13-pp32', [[1128, 184], [1146, 184], [1146, 444], [1140, 444]], 'link', 'link', { kind: 'condensate', dim: isWinter, marker: isSummer });
+    // ---- TUTTI I CIRCUITI IDRAULICI E ARIA CHIUSI (MANDATA + RITORNO, ZERO LINEE NEL VUOTO, 0.00 INCROCI!) ----
+    // 1. Circuito chiuso Acqua Refrigerata Cavedio ⇄ RNW 411 (Mandata y=18, Ritorno y=36 annidato)
+    pipes += line('p13-cw-sup', [[180, 126], [196, 126], [196, 18], [912, 18], [912, 98]], 'link', 'link', { dim: isWinter, marker: isSummer });
+    pipes += line('p13-cw-ret', [[894, 98], [894, 36], [208, 36], [208, 146], [180, 146]], 'warning', 'warning', { thin: true, dim: isWinter, marker: isSummer });
 
-    // 3. Acqua miscelata pannelli dal Cavedio -> Collettore RBM 7 vie (dritta a y=308 sotto le bocchette!)
-    pipes += line('p13-rad-in', [[180, 308], [886, 308]], supT, supT, { marker: true });
+    // 2. Circuiti chiusi Aria RNW 411 ⇄ Sala/Cucina (sx) e RNW 411 ⇄ Camera 1 (dx) + Condensa PP32 -> Sifone Bagno 1
+    pipes += line('p13-air-l', [[886, 130], [842, 130], [842, 240], [622, 240], [622, 256]], isPeak ? 'link' : 'success', isPeak ? 'link' : 'success', { groupId: 'p13-air-sup-l', kind: 'air', thin: true, dim: isWinter, marker: isSummer });
+    pipes += line('p13-air-l2', [[754, 240], [754, 256]], isPeak ? 'link' : 'success', isPeak ? 'link' : 'success', { groupId: 'p13-air-sup-l', kind: 'air', thin: true, dim: isWinter, marker: isSummer });
+    pipes += line('p13-air-ret-l', [[802, 268], [852, 268], [852, 162], [886, 162]], 'warning', 'warning', { kind: 'air', thin: true, dim: isWinter, marker: isSummer });
 
-    // 4. Serpentine radianti sotto pavimento nei 3 ambienti (corridoi x=856 e x=872 privi di testi: 0 incroci e 0 testi toccati!)
-    pipes += line('p13-loop-sala', [[886, 322], [856, 322], [856, 514], [540, 514], [540, 558], [818, 558], [818, 616], [564, 616], [564, 686], [244, 686], [244, 520], [386, 520]], supT, retT, { thin: true, marker: true });
-    pipes += line('p13-loop-b1', [[898, 326], [898, 332], [872, 332], [872, 556], [1014, 556], [1014, 608], [886, 608], [886, 664], [1014, 664], [1014, 712], [886, 712]], supT, retT, { thin: true, animated: isWinter, dim: !isWinter, marker: isWinter });
-    pipes += line('p13-loop-c1', [[1128, 308], [1134, 308], [1134, 488], [1210, 488], [1210, 548], [1542, 548], [1542, 608], [1210, 608], [1210, 668], [1542, 668], [1542, 714], [1240, 714]], supT, retT, { thin: true, marker: true });
+    pipes += line('p13-air-r', [[1128, 132], [1216, 132]], isPeak ? 'link' : 'success', isPeak ? 'link' : 'success', { kind: 'air', thin: true, dim: isWinter, marker: isSummer });
+    pipes += line('p13-air-ret-r', [[1273, 150], [1273, 168], [1128, 168]], 'warning', 'warning', { kind: 'air', thin: true, dim: isWinter, marker: isSummer });
+    pipes += line('p13-pp32', [[1128, 186], [1146, 186], [1146, 452], [1138, 452]], 'link', 'link', { kind: 'condensate', dim: isWinter, marker: isSummer });
 
-    // 5. Cablaggio CANbus da QE-A -> PLC P13 -> Display EPJgraph in Sala (tutto sopra y=308: zero incroci!)
+    // 3. Circuito chiuso Dorsale Pannelli Cavedio ⇄ Collettore RBM 7 Vie (Ritorno y=282 + Mandata y=296)
+    pipes += line('p13-rad-ret', [[886, 282], [180, 282]], retT, retT, { thin: true, marker: true });
+    pipes += line('p13-rad-sup', [[180, 296], [886, 296]], supT, supT, { marker: true });
+
+    // 4. ANELLI RADIANTI CHIUSI IN TUTTI E 3 I LOCALI (Mandata -> Serpentina -> Ritorno al Collettore RBM!)
+    // 4a. Sala / Cucina (OUT 8): esce a (886,308)->x=834, percorre il pavimento e torna su a x=848->(886,318)
+    pipes += line('p13-sala-sup', [[886, 308], [834, 308], [834, 518], [240, 518], [240, 566], [816, 566], [816, 614], [240, 614]], supT, supT, { groupId: 'p13-z-sala', thin: true, marker: false });
+    pipes += line('p13-sala-ret', [[240, 614], [240, 662], [816, 662], [816, 708], [848, 708], [848, 318], [886, 318]], retT, retT, { groupId: 'p13-z-sala', thin: true, marker: true });
+
+    // 4b. Bagno 1 (OUT 9): esce a (906,322)->x=880, percorre il bagno e torna su a x=868->(894,322)
+    pipes += line('p13-b1-sup', [[906, 322], [906, 344], [880, 344], [880, 554], [1016, 554], [1016, 606], [896, 606]], supT, supT, { groupId: 'p13-z-b1', thin: true, animated: isWinter, dim: !isWinter, marker: false });
+    pipes += line('p13-b1-ret', [[896, 606], [896, 658], [1016, 658], [1016, 710], [868, 710], [868, 332], [894, 332], [894, 322]], retT, retT, { groupId: 'p13-z-b1', thin: true, animated: isWinter, dim: !isWinter, marker: isWinter });
+
+    // 4c. Camera 1 (OUT 11): esce a (1116,322), percorre la camera e torna lungo la parete destra x=1564 fino a (1128,308)
+    pipes += line('p13-c1-sup', [[1116, 322], [1116, 510], [1542, 510], [1542, 562], [1210, 562], [1210, 614], [1542, 614]], supT, supT, { groupId: 'p13-z-c1', thin: true, marker: false });
+    pipes += line('p13-c1-ret', [[1542, 614], [1542, 666], [1210, 666], [1210, 714], [1564, 714], [1564, 488], [1134, 488], [1134, 308], [1128, 308]], retT, retT, { groupId: 'p13-z-c1', thin: true, marker: true });
+
+    // 5. Cablaggio CANbus da QE-A -> PLC P13 -> Display EPJgraph in Sala (tutto sopra y=270: zero incroci!)
     pipes += line('p13-qea-plc', [[676, 150], [690, 150]], 'accent', 'accent', { kind: 'power', thin: true, marker: false });
-    pipes += line('p13-plc-epj', [[690, 198], [690, 208], [330, 208], [330, 218]], 'accent', 'accent', { kind: 'bus', thin: true, marker: true });
+    pipes += line('p13-plc-epj', [[690, 198], [690, 208], [418, 208]], 'accent', 'accent', { kind: 'bus', thin: true, marker: true });
 
     return finalizeSvg(W, H, 'piano13', season, zones, pipes, nodes, dots);
   }
@@ -694,20 +732,16 @@ export function renderApartmentMap(stepKey, season = 'summer', prefix = 'map', p
       pill(330, 500, '▾ Scendi in Sala P13', 9.4)
     );
 
-    // ---- STANZA 1 CLICCABILE: STUDIO / SOPPALCO e ZONA SCALA (11,3 m², OUT 4) ----
-    nodes += wrapDrill('loc_studio', 'Z14 SND', 'Clicca per aprire la VISTA REALE DEDICATA di Studio / Soppalco e Zona Scala',
+    // ---- STANZA 1 CLICCABILE: STUDIO / SOPPALCO (11,3 m², OUT 4 — nessuna scala rappresentata!) ----
+    nodes += wrapDrill('loc_studio', 'Z14 SND', 'Clicca per aprire la VISTA REALE DEDICATA di Studio / Soppalco',
       `<rect class="arch-room" x="448" y="232" width="404" height="504" rx="4"/>` +
       `<text class="svg-label svg-title" x="656" y="346" font-size="15" text-anchor="middle">SOPPALCO / STUDIO (11,3 m²)</text>` +
-      `<text class="svg-label svg-sub" x="656" y="366" font-size="10.8" text-anchor="middle">«Zona scala» · 2 anelli su OUT 4 · Set estivo 23,0 °C</text>` +
-      // Arrivo Scala a chiocciola (stesse identiche coordinate cx=448..512, cy=634 del P13!)
-      `<circle cx="512" cy="634" r="56" fill="var(--cp-bg-elevated)" stroke="var(--cp-border-strong)" stroke-width="2.2"/>` +
-      Array.from({ length: 10 }, (_, a) => `<line x1="512" y1="634" x2="${(512 + Math.cos(a * Math.PI / 5) * 54).toFixed(1)}" y2="${(634 + Math.sin(a * Math.PI / 5) * 54).toFixed(1)}" stroke="var(--cp-border-strong)" stroke-width="1.3"/>`).join('') +
-      `<circle cx="512" cy="634" r="7" fill="var(--cp-text)"/>` +
+      `<text class="svg-label svg-sub" x="656" y="366" font-size="10.8" text-anchor="middle">2 anelli su OUT 4 · Set estivo 23,0 °C</text>` +
       // 2 Bocchette M170 (300x150) sul soppalco
-      `<rect x="556" y="266" width="104" height="26" rx="5" fill="var(--cp-surface-soft)" stroke="var(--cp-success)" stroke-width="1.5"/>` +
-      `<text class="svg-label svg-temp" x="608" y="283" font-size="9.6" text-anchor="middle">M170 300×150</text>` +
-      `<rect x="692" y="266" width="104" height="26" rx="5" fill="var(--cp-surface-soft)" stroke="var(--cp-success)" stroke-width="1.5"/>` +
-      `<text class="svg-label svg-temp" x="744" y="283" font-size="9.6" text-anchor="middle">M170 300×150</text>` +
+      `<rect x="556" y="246" width="104" height="24" rx="5" fill="var(--cp-surface-soft)" stroke="var(--cp-success)" stroke-width="1.5"/>` +
+      `<text class="svg-label svg-temp" x="608" y="262" font-size="9.4" text-anchor="middle">M170 300×150</text>` +
+      `<rect x="692" y="246" width="104" height="24" rx="5" fill="var(--cp-surface-soft)" stroke="var(--cp-success)" stroke-width="1.5"/>` +
+      `<text class="svg-label svg-temp" x="744" y="262" font-size="9.4" text-anchor="middle">M170 300×150</text>` +
       ctaBtn(668, 462, '🔍 Zoom Locale: Studio / Soppalco ▸', 258, 28, 11.4)
     );
 
@@ -716,7 +750,7 @@ export function renderApartmentMap(stepKey, season = 'summer', prefix = 'map', p
       `<path class="arch-room" d="M536 64 H1152 V364 H860 V224 H536 Z"/>` +
       `<text class="svg-label svg-title" x="668" y="88" font-size="12" text-anchor="middle">VANO TECNICO (1,8 m²)</text>` +
       `<text class="svg-label svg-title" x="1032" y="88" font-size="12" text-anchor="middle">DISIMPEGNO P14 (h. 2,40)</text>` +
-      ctaBtn(1018, 344, '🔍 Apri Nicchie P14 & 2×RNW ▸', 216, 25, 10.6)
+      ctaBtn(1010, 346, '🔍 Apri Nicchie P14 & 2×RNW ▸', 194, 24, 10.2)
     );
 
     // ---- STANZA 3 CLICCABILE: BAGNO 2 (2,8 m², doccia 80x170, spento in estate) ----
@@ -724,10 +758,13 @@ export function renderApartmentMap(stepKey, season = 'summer', prefix = 'map', p
       `<rect class="arch-room" x="860" y="372" width="292" height="364" rx="4"/>` +
       `<text class="svg-label svg-title" x="1016" y="398" font-size="13.8" text-anchor="middle">BAGNO 2 (2,8 m²)</text>` +
       `<text class="svg-label svg-sub" x="1016" y="416" font-size="10.2" text-anchor="middle">${isWinter ? 'OUT 5 ON · 21,5 °C' : '⊘ Pavimento OFF in estate'}</text>` +
+      `<rect x="1040" y="430" width="98" height="46" rx="7" fill="var(--cp-surface-soft)" stroke="var(--cp-link)" stroke-width="1.4"/>` +
+      `<text class="svg-label svg-temp" x="1089" y="450" font-size="9.2" text-anchor="middle">Sifone PP32</text>` +
+      `<text class="svg-label svg-sub" x="1089" y="464" font-size="8.8" text-anchor="middle">Scarico cond.</text>` +
       `<rect x="1038" y="544" width="102" height="178" rx="5" fill="var(--cp-bg-elevated)" stroke="var(--cp-link)" stroke-width="1.4"/>` +
       `<text class="svg-label svg-sub" x="1089" y="632" font-size="9.8" text-anchor="middle">Doccia</text>` +
       `<text class="svg-label svg-temp" x="1089" y="648" font-size="9.6" text-anchor="middle">80×170</text>` +
-      ctaBtn(1016, 498, '🔍 Zoom Locale: Bagno 2 ▸', 202, 26, 10.8)
+      ctaBtn(1016, 502, '🔍 Zoom Locale: Bagno 2 ▸', 202, 26, 10.8)
     );
 
     // ---- STANZA 4 CLICCABILE: CAMERA 3 / MATRIMONIALE (16,1 m², 3 anelli su OUT 6) ----
@@ -735,11 +772,11 @@ export function renderApartmentMap(stepKey, season = 'summer', prefix = 'map', p
       `<rect class="arch-room" x="1160" y="64" width="428" height="672" rx="4"/>` +
       `<text class="svg-label svg-title" x="1374" y="96" font-size="15" text-anchor="middle">CAMERA 3 · «CAM 2» (16,1 m²)</text>` +
       `<text class="svg-label svg-sub" x="1374" y="116" font-size="11" text-anchor="middle">h. 2,70 m · 3 anelli P14-A.2-3a/b/c su OUT 6</text>` +
-      `<rect x="1216" y="132" width="114" height="28" rx="5" fill="var(--cp-surface-soft)" stroke="var(--cp-success)" stroke-width="1.5"/>` +
-      `<text class="svg-label svg-temp" x="1273" y="150" font-size="9.8" text-anchor="middle">M170 · 300×150</text>` +
-      `<rect x="1248" y="236" width="256" height="156" rx="10" fill="var(--cp-bg-elevated)" stroke="var(--cp-border)" stroke-width="1.4"/>` +
-      `<text class="svg-label svg-sub" x="1376" y="320" font-size="10.8" text-anchor="middle">Camera Matrimoniale Principale</text>` +
-      ctaBtn(1374, 414, '🔍 Zoom Locale: Apri Camera 3 ▸', 242, 28, 11.4)
+      `<rect x="1216" y="124" width="114" height="26" rx="5" fill="var(--cp-surface-soft)" stroke="var(--cp-success)" stroke-width="1.5"/>` +
+      `<text class="svg-label svg-temp" x="1273" y="141" font-size="9.6" text-anchor="middle">M170 · 300×150</text>` +
+      `<rect x="1248" y="264" width="256" height="136" rx="10" fill="var(--cp-bg-elevated)" stroke="var(--cp-border)" stroke-width="1.4"/>` +
+      `<text class="svg-label svg-sub" x="1376" y="336" font-size="10.8" text-anchor="middle">Camera Matrimoniale Principale</text>` +
+      ctaBtn(1374, 424, '🔍 Zoom Locale: Apri Camera 3 ▸', 242, 28, 11.4)
     );
 
     // ---- COMPONENTI CLICCABILI SOPRA LA PIANTA P14 ----
@@ -756,16 +793,16 @@ export function renderApartmentMap(stepKey, season = 'summer', prefix = 'map', p
       pill(776, 180, '⚙ RNW 1', 9.2)
     );
     nodes += wrapNode('deumidificatore_rnw', isPeak ? 1 : 0, 'RNW14-2 RDZ', '2° Deumidificatore RNW 2 P14 (>61% UR · 2° stadio di rinforzo)',
-      `<g opacity="${isPeak ? '1' : '.72'}"><rect class="machine-card" x="886" y="104" width="242" height="98" rx="9"/>` +
-      `<text class="svg-label svg-title" x="1007" y="128" font-size="11.6" text-anchor="middle">RNW 2 (>61% · 2° Stadio)</text>` +
-      `<text class="svg-label svg-temp" x="1007" y="148" font-size="9.8" text-anchor="middle">${isPeak ? 'RINFORZO ATTIVO!' : 'Stand-by (UR ≤ 61%)'}</text>` +
-      pill(1007, 180, '⚙ RNW 2', 9.2) + `</g>`
+      `<g opacity="${isPeak ? '1' : '.72'}"><rect class="machine-card" x="886" y="98" width="242" height="102" rx="9"/>` +
+      `<text class="svg-label svg-title" x="1007" y="122" font-size="11.6" text-anchor="middle">RNW 2 (>61% · 2° Stadio)</text>` +
+      `<text class="svg-label svg-temp" x="1007" y="142" font-size="9.8" text-anchor="middle">${isPeak ? 'RINFORZO ATTIVO!' : 'Stand-by (UR ≤ 61%)'}</text>` +
+      pill(1007, 176, '⚙ RNW 2', 9.2) + `</g>`
     );
     nodes += wrapNode('collettore_rbm', isWinter ? 0 : 1, 'COL14', 'Cassetta 14.2 · Collettore RBM 5 vie (ingressi da destra!)',
-      `<rect class="machine-card" x="886" y="222" width="242" height="104" rx="10"/>` +
-      `<text class="svg-label svg-title" x="1007" y="246" font-size="12" text-anchor="middle">Collettore «14.2» (5 Vie)</text>` +
-      `<text class="svg-label svg-temp" x="1007" y="266" font-size="9.8" text-anchor="middle">OUT4 Studio · OUT5 WC · OUT6 Cam3</text>` +
-      pill(1007, 302, '⚙ Spaccato 14.2', 9.4)
+      `<rect class="machine-card" x="886" y="218" width="242" height="104" rx="10"/>` +
+      `<text class="svg-label svg-title" x="1007" y="242" font-size="12" text-anchor="middle">Collettore «14.2» (5 Vie)</text>` +
+      `<text class="svg-label svg-temp" x="1007" y="262" font-size="9.8" text-anchor="middle">OUT4 Studio · OUT5 WC · OUT6 Cam3</text>` +
+      pill(1007, 298, '⚙ Spaccato 14.2', 9.4)
     );
     nodes += wrapNode('pannello_epj_sonde', 1, 'SND', 'Sonda 503 Studio / Soppalco (Modbus #1 P14)',
       `<rect class="machine-card" x="470" y="388" width="142" height="46" rx="8"/>` +
@@ -780,22 +817,40 @@ export function renderApartmentMap(stepKey, season = 'summer', prefix = 'map', p
       `<text class="svg-label svg-temp" x="1256" y="233" font-size="10" text-anchor="middle">Sonda 503 · MB#3</text>`
     );
 
-    // ---- FLUSSI IDRAULICI, ARIA, CONDENSA E BUS SULLA PIANTA P14 (0.00 INCROCI CERTIFICATI!) ----
-    pipes += line('p14-cw-1', [[180, 148], [198, 148], [198, 24], [818, 24], [818, 104]], 'link', 'link', { groupId: 'p14-cw', dim: isWinter, marker: isSummer });
-    pipes += line('p14-cw-2', [[818, 24], [898, 24], [898, 104]], 'link', 'link', { groupId: 'p14-cw', dim: !isPeak, animated: isPeak, marker: isPeak });
-    dots += jDot(818, 24, isWinter ? 'border-strong' : 'link');
+    // ---- TUTTI I CIRCUITI IDRAULICI E ARIA CHIUSI SULLA PIANTA P14 (0.00 INCROCI!) ----
+    // 1. Circuito chiuso Acqua Refrigerata Montanti ⇄ RNW 1 + RNW 2 (Mandata in alto y=20, Ritorno sotto y=276!)
+    pipes += line('p14-cw-1', [[180, 126], [196, 126], [196, 20], [776, 20], [776, 104]], 'link', 'link', { groupId: 'p14-cw-s', dim: isWinter, marker: isSummer });
+    pipes += line('p14-cw-2', [[776, 20], [912, 20], [912, 98]], 'link', 'link', { groupId: 'p14-cw-s', dim: !isPeak, animated: isPeak, marker: isPeak });
+    dots += jDot(776, 20, isWinter ? 'border-strong' : 'link');
 
-    pipes += line('p14-air-st', [[776, 202], [776, 248], [608, 248], [608, 266]], isPeak ? 'link' : 'success', isPeak ? 'link' : 'success', { groupId: 'p14-air', kind: 'air', thin: true, dim: isWinter, marker: isSummer });
-    pipes += line('p14-air-st2', [[744, 248], [744, 266]], isPeak ? 'link' : 'success', isPeak ? 'link' : 'success', { groupId: 'p14-air', kind: 'air', thin: true, dim: isWinter, marker: isSummer });
-    pipes += line('p14-air-c3', [[1128, 146], [1216, 146]], isPeak ? 'link' : 'success', isPeak ? 'link' : 'success', { kind: 'air', thin: true, dim: isWinter, marker: isSummer });
-    pipes += line('p14-pp32', [[1128, 184], [1146, 184], [1146, 444], [1140, 444]], 'link', 'link', { kind: 'condensate', dim: isWinter, marker: isSummer });
+    pipes += line('p14-cw-ret-2', [[886, 184], [868, 184], [868, 276], [838, 276]], 'warning', 'warning', { groupId: 'p14-cw-r', thin: true, dim: !isPeak, animated: isPeak, marker: false });
+    pipes += line('p14-cw-ret-1', [[838, 202], [838, 276], [180, 276]], 'warning', 'warning', { groupId: 'p14-cw-r', thin: true, dim: isWinter, marker: isSummer });
+    dots += jDot(838, 276, isWinter ? 'border-strong' : 'warning');
 
-    pipes += line('p14-rad-in', [[180, 308], [886, 308]], supT, supT, { marker: true });
-    pipes += line('p14-loop-st', [[886, 322], [856, 322], [856, 514], [588, 514], [588, 566], [820, 566], [820, 624], [588, 624], [588, 694], [820, 694]], supT, retT, { thin: true, marker: true });
-    pipes += line('p14-loop-b2', [[898, 326], [898, 332], [872, 332], [872, 556], [1014, 556], [1014, 608], [886, 608], [886, 664], [1014, 664], [1014, 712], [886, 712]], supT, retT, { thin: true, animated: isWinter, dim: !isWinter, marker: isWinter });
-    pipes += line('p14-loop-c3', [[1128, 308], [1134, 308], [1134, 488], [1210, 488], [1210, 548], [1542, 548], [1542, 608], [1210, 608], [1210, 668], [1542, 668], [1542, 714], [1240, 714]], supT, retT, { thin: true, marker: true });
+    // 2. Circuiti chiusi Aria RNW ⇄ Studio (M170) e Camera 3 (M170) + Condensa PP32 -> Sifone Bagno 2
+    pipes += line('p14-air-st', [[744, 202], [744, 232], [608, 232], [608, 246]], isPeak ? 'link' : 'success', isPeak ? 'link' : 'success', { groupId: 'p14-air', kind: 'air', thin: true, dim: isWinter, marker: isSummer });
+    pipes += line('p14-air-st2', [[744, 232], [744, 246]], isPeak ? 'link' : 'success', isPeak ? 'link' : 'success', { groupId: 'p14-air', kind: 'air', thin: true, dim: isWinter, marker: isSummer });
+    pipes += line('p14-air-ret-st', [[786, 246], [786, 202]], 'warning', 'warning', { kind: 'air', thin: true, dim: isWinter, marker: isSummer });
 
-    pipes += line('p14-can-bus', [[180, 214], [520, 214], [520, 152], [552, 152]], 'accent', 'accent', { kind: 'bus', thin: true, marker: true });
+    pipes += line('p14-air-c3', [[1128, 132], [1216, 132]], isPeak ? 'link' : 'success', isPeak ? 'link' : 'success', { kind: 'air', thin: true, dim: isWinter, marker: isSummer });
+    pipes += line('p14-air-ret-c3', [[1273, 150], [1273, 168], [1128, 168]], 'warning', 'warning', { kind: 'air', thin: true, dim: isWinter, marker: isSummer });
+    pipes += line('p14-pp32', [[1128, 186], [1146, 186], [1146, 452], [1138, 452]], 'link', 'link', { kind: 'condensate', dim: isWinter, marker: isSummer });
+
+    // 3. Circuito chiuso Dorsale Pannelli Montanti ⇄ Collettore «14.2» (Ritorno y=288 + Mandata y=300)
+    pipes += line('p14-rad-ret', [[886, 288], [180, 288]], retT, retT, { thin: true, marker: true });
+    pipes += line('p14-rad-sup', [[180, 300], [886, 300]], supT, supT, { marker: true });
+
+    // 4. ANELLI RADIANTI CHIUSI IN TUTTI E 3 I LOCALI DEL PIANO 14!
+    pipes += line('p14-st-sup', [[886, 308], [834, 308], [834, 518], [472, 518], [472, 566], [816, 566], [816, 614], [472, 614]], supT, supT, { groupId: 'p14-z-st', thin: true, marker: false });
+    pipes += line('p14-st-ret', [[472, 614], [472, 662], [816, 662], [816, 708], [848, 708], [848, 318], [886, 318]], retT, retT, { groupId: 'p14-z-st', thin: true, marker: true });
+
+    pipes += line('p14-b2-sup', [[906, 322], [906, 344], [880, 344], [880, 554], [1016, 554], [1016, 606], [896, 606]], supT, supT, { groupId: 'p14-z-b2', thin: true, animated: isWinter, dim: !isWinter, marker: false });
+    pipes += line('p14-b2-ret', [[896, 606], [896, 658], [1016, 658], [1016, 710], [868, 710], [868, 332], [894, 332], [894, 322]], retT, retT, { groupId: 'p14-z-b2', thin: true, animated: isWinter, dim: !isWinter, marker: isWinter });
+
+    pipes += line('p14-c3-sup', [[1116, 322], [1116, 510], [1542, 510], [1542, 562], [1210, 562], [1210, 614], [1542, 614]], supT, supT, { groupId: 'p14-z-c3', thin: true, marker: false });
+    pipes += line('p14-c3-ret', [[1542, 614], [1542, 666], [1210, 666], [1210, 714], [1564, 714], [1564, 488], [1134, 488], [1134, 308], [1128, 308]], retT, retT, { groupId: 'p14-z-c3', thin: true, marker: true });
+
+    pipes += line('p14-can-bus', [[180, 214], [524, 214], [524, 152], [552, 152]], 'accent', 'accent', { kind: 'bus', thin: true, marker: true });
 
     return finalizeSvg(W, H, 'piano14', season, zones, pipes, nodes, dots);
   }

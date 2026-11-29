@@ -1,14 +1,6 @@
 // Generatore delle 8 viste dedicate ad alta aderenza reale dei singoli locali e vani tecnici (Livello 2 · Zoom Semantico sui Locali):
-// Piano 13:
-//   - loc_sala           : Sala / Soggiorno (h. 5,80 m + scala a chiocciola) + Angolo Cottura (h. 2,40 m) + Ripostiglio 1 (QE-A e PLC 43 I/O)
-//   - loc_disimpegno_p13 : Disimpegno P13 (h. 2,40 m): Botola Controsoffitto RNW 411 + Nicchia Muro Collettore RBM 7 vie (S·S·S·S·B1·C1·C1 da sx)
-//   - loc_bagno1         : Bagno 1 (2,6 m², doccia 80×160, VMC R80, sifone PP32, scaldasalviette IRSAP, anello B1 escluso in estate)
-//   - loc_camera1        : Camera 1 (12,1 m², bocchetta M160 300×150, sonda 503 Modbus #1, 2 anelli C1+C1 su OUT 11)
-// Piano 14:
-//   - loc_studio         : Studio / Soppalco (11,3 m², arrivo scala a chiocciola su doppia altezza h. 5,80 m, 2×M170, sonda 503, 2 anelli OUT 4)
-//   - loc_vano_p14       : Vano Tecnico (1,8 m²) + Disimpegno P14: PLC 28 I/O, Collettore 14.2 (ingressi da dx!) e i 2 RNW 411 in cascata (48% / 61% UR)
-//   - loc_bagno2         : Bagno 2 (2,8 m², doccia 80×170, VMC R80 a soffitto, sifone PP32, IRSAP, anello OUT 5 escluso in estate)
-//   - loc_camera3        : Camera 3 / Matrimoniale (16,1 m², bocchetta M170 300×150, sonda 503 Modbus #3, 3 anelli OUT 6)
+// Tutti i circuiti idraulici e aeraulici sono rappresentati come ANELLI CHIUSI completi (mandata + ritorno sul rispettivo collettore/plenum),
+// senza linee che terminano nel vuoto e senza la vecchia scala a chiocciola.
 
 export function renderRoomView(stepKey, ctx) {
   const {
@@ -97,6 +89,14 @@ export function renderRoomView(stepKey, ctx) {
     return g;
   };
 
+  // Morsetto/terminale di continuità impiantistica (collega in modo chiuso ogni circuito al locale/collettore adiacente senza mai finire nel vuoto)
+  const portBox = (x, y, w, h, targetStep, title, sub, tags = '') =>
+    wrapDrill(targetStep, tags, `${title} · ${sub}`,
+      `<rect class="drill-frame" x="${x}" y="${y}" width="${w}" height="${h}" rx="10"/>` +
+      `<text class="svg-label svg-title" x="${x + w / 2}" y="${y + h / 2 - (sub ? 4 : -4)}" font-size="10.8" text-anchor="middle">${esc(title)}</text>` +
+      (sub ? `<text class="svg-label svg-sub" x="${x + w / 2}" y="${y + h / 2 + 12}" font-size="9.4" text-anchor="middle">${esc(sub)}</text>` : '')
+    );
+
   // Barra inferiore di navigazione "cammina tra i locali adiacenti"
   const navDoorBar = (backStep, backLabel, links) => {
     let b = wrapDrill(backStep, '', backLabel, ctaBtn(168, 854, backLabel, 268, 30, 11.8));
@@ -153,21 +153,21 @@ export function renderRoomView(stepKey, ctx) {
       `<text class="svg-label svg-sub" x="234" y="508" font-size="10.2" text-anchor="middle">Attacco</text>` +
       `<text class="svg-label svg-sub" x="234" y="524" font-size="10.2" text-anchor="middle">Lavatrice</text></g>`;
 
-    // 2. CENTRO: Parete Soggiorno a Doppia Altezza (h. 5,80 m) + Display EPJgraph + Scala a Chiocciola
+    // 2. CENTRO: Parete Soggiorno a Doppia Altezza (h. 5,80 m) + Display EPJgraph (nessuna scala a chiocciola)
     zones += `<rect class="zone-box" x="364" y="48" width="528" height="534" rx="16"/>`;
-    zones += `<text class="zone-caption" x="628" y="74" text-anchor="middle">Zona Soggiorno · Doppia Altezza (h. 5,80 m) e Scala Elicoidale</text>`;
+    zones += `<text class="zone-caption" x="628" y="74" text-anchor="middle">Zona Soggiorno · Volume a Doppia Altezza (h. 5,80 m)</text>`;
 
     // Affaccio soppalco P14 in alto + salita aria calda/umida per convezione
-    nodes += wrapDrill('loc_studio', 'Z14', 'Sali la scala a chiocciola: apri Vista Reale Studio / Soppalco Piano 14',
-      `<rect class="drill-frame" x="386" y="88" width="484" height="92" rx="12"/>` +
+    nodes += wrapDrill('loc_studio', 'Z14', 'Apri Vista Reale Studio / Soppalco Piano 14 soprastante',
+      `<rect class="drill-frame" x="386" y="88" width="484" height="104" rx="12"/>` +
       `<line x1="398" y1="164" x2="858" y2="164" stroke="var(--cp-border-strong)" stroke-width="3"/>` +
       Array.from({ length: 16 }, (_, i) => `<line x1="${414 + i * 28}" y1="132" x2="${414 + i * 28}" y2="164" stroke="var(--cp-border-strong)" stroke-width="1.6"/>`).join('') +
       `<text class="svg-label svg-title" x="546" y="116" font-size="12.6" text-anchor="middle">Proiezione Soppalco Piano 14 (Studio)</text>` +
-      `<text class="svg-label svg-sub" x="546" y="182" font-size="10" text-anchor="middle">Moto convettivo naturale P13 → P14 attraverso il doppio volume</text>` +
-      ctaBtn(772, 114, '▴ Sali a Studio P14', 164, 26, 11.2)
+      `<text class="svg-label svg-sub" x="628" y="182" font-size="10" text-anchor="middle">Moto convettivo naturale P13 → P14 attraverso il doppio volume h. 5,80 m</text>` +
+      ctaBtn(772, 114, '▴ Vai a Studio P14', 164, 26, 11.2)
     );
 
-    // Display Touch EVCO EPJgraph a parete (altezza uomo ~1,50 m)
+    // Display Touch EVCO EPJgraph a parete (altezza uomo ~1,50 m) + Spiegazione volume soggiorno
     nodes += wrapNode('pannello_epj_sonde', 0, 'EPJ CAN', 'Pannello Touch EVCO EPJgraph in Sala (comando P13 + P14 e sonda Sala)',
       `<rect class="machine-card" x="392" y="256" width="248" height="196" rx="14"/>` +
       `<rect x="412" y="274" width="208" height="118" rx="10" fill="var(--cp-surface-soft)" stroke="var(--cp-border-strong)" stroke-width="2"/>` +
@@ -180,46 +180,39 @@ export function renderRoomView(stepKey, ctx) {
       pill(516, 435, 'Unico display casa + Sonda Sala', 9.8)
     );
 
-    // Scala a chiocciola (elicoidale) in prospetto realistico
-    zones += `<g><rect x="666" y="204" width="204" height="360" rx="12" fill="var(--cp-bg-elevated)" stroke="var(--cp-border)" stroke-width="1.4"/>` +
-      `<line x1="768" y1="214" x2="768" y2="554" stroke="var(--cp-border-strong)" stroke-width="7" stroke-linecap="round"/>` +
-      Array.from({ length: 11 }, (_, s) => {
-        const sy = 534 - s * 30;
-        const dir = s % 2 === 0 ? -1 : 1;
-        const sx = 768 + dir * 74;
-        return `<path d="M768 ${sy} L${sx} ${sy - 8} L${sx} ${sy + 6} L768 ${sy + 8} Z" fill="var(--cp-surface)" stroke="var(--cp-border-strong)" stroke-width="1.5"/>` +
-          `<line x1="${sx}" y1="${sy - 32}" x2="${sx}" y2="${sy + 6}" stroke="var(--cp-border-strong)" stroke-width="1.3"/>`;
-      }).join('') +
-      `<circle cx="768" cy="496" r="54" fill="none" stroke="var(--cp-border-strong)" stroke-width="1.4" stroke-dasharray="5 4"/>` +
-      `<text class="svg-label svg-sub" x="768" y="548" font-size="10.4" text-anchor="middle">Scala elicoidale P13 ↔ P14</text></g>`;
+    zones += `<rect class="callout-box" x="660" y="256" width="212" height="196" rx="12"/>` +
+      `<text class="svg-label svg-title" x="766" y="286" font-size="12" text-anchor="middle">Regia Unica in Sala</text>` +
+      `<text class="svg-label svg-sub" x="766" y="312" font-size="10.2" text-anchor="middle">Dal display EPJgraph leggi</text>` +
+      `<text class="svg-label svg-sub" x="766" y="330" font-size="10.2" text-anchor="middle">e imposti sia il Piano 13</text>` +
+      `<text class="svg-label svg-sub" x="766" y="348" font-size="10.2" text-anchor="middle">sia il Piano 14 via CANbus.</text>` +
+      `<text class="svg-label svg-temp" x="766" y="384" font-size="10.2" text-anchor="middle">4 anelli «S» in parallelo</text>` +
+      `<text class="svg-label svg-sub" x="766" y="404" font-size="10" text-anchor="middle">su un solo relè (OUT 8)</text>`;
 
     // Cavi alimentazione/CANbus da QE-A -> PLC -> Display EPJgraph (zero incroci!)
     pipes += line('sala-pwr', [[194, 246], [194, 282]], 'accent', 'accent', { kind: 'power', thin: true, marker: true });
     pipes += line('sala-can', [[326, 354], [392, 354]], 'accent', 'accent', { kind: 'bus', thin: true, marker: true });
 
-    // 3. DX: Controsoffitto h. 2,40 m con Bocchette M170 + M220 + Angolo Cottura + Porta-Finestra Balcone
+    // 3. DX: Controsoffitto h. 2,40 m con CIRCUITO ARIA CHIUSO (RNW Disimpegno -> M170/M220 -> Ripresa -> RNW Disimpegno)
     zones += `<rect class="zone-box" x="908" y="48" width="612" height="534" rx="16"/>`;
     zones += `<text class="zone-caption" x="1214" y="74" text-anchor="middle">Angolo Cottura (h. 2,40 m) e Vetrata Balcone (245×240)</text>`;
 
-    // Veletta controsoffitto h. 2,40 m con canale dal Disimpegno P13 e le 2 bocchette reali 300x150
-    zones += `<rect x="926" y="88" width="576" height="128" rx="12" fill="var(--cp-surface-soft)" stroke="var(--cp-border-strong)" stroke-width="1.6"/>`;
-    zones += `<text class="svg-label svg-sub" x="944" y="108" font-size="10.4">Controsoffitto ribassato h. 2,40 m · Canali da Deumidificatore P13 (Disimpegno)</text>`;
-    pipes += line('sala-duct-main', [[1520, 118], [1004, 118]], 'success', 'success', { kind: 'air', groupId: 'sala-air', dim: isWinter, marker: false });
-    pipes += line('sala-duct-m170', [[1004, 118], [1004, 134]], 'success', 'success', { kind: 'air', groupId: 'sala-air', thin: true, dim: isWinter, marker: false });
-    pipes += line('sala-duct-m220', [[1218, 118], [1218, 134]], 'success', 'success', { kind: 'air', groupId: 'sala-air', thin: true, dim: isWinter, marker: false });
-    if (isSummer) {
-      pipes += line('sala-jet-1', [[1004, 214], [1004, 266]], isPeak ? 'link' : 'success', isPeak ? 'link' : 'success', { kind: 'air', thin: true, marker: true });
-      pipes += line('sala-jet-2', [[1218, 214], [1218, 266]], isPeak ? 'link' : 'success', isPeak ? 'link' : 'success', { kind: 'air', thin: true, marker: true });
-    }
+    zones += `<rect x="926" y="88" width="576" height="196" rx="12" fill="var(--cp-surface-soft)" stroke="var(--cp-border-strong)" stroke-width="1.6"/>`;
+    zones += `<text class="svg-label svg-sub" x="944" y="108" font-size="10.2">Circuito chiuso aria: Plenum RNW 411 → Bocchette M170/M220 → Ripresa verso Disimpegno</text>`;
+
+    nodes += portBox(1322, 118, 168, 136, 'loc_disimpegno_p13', '⇄ RNW 411 P13', 'Mandata + Ripresa R300', 'RNW13');
+    pipes += line('sala-duct-main', [[1322, 122], [1004, 122]], isPeak ? 'link' : 'success', isPeak ? 'link' : 'success', { kind: 'air', groupId: 'sala-air', thin: true, dim: isWinter, marker: false });
+    pipes += line('sala-duct-m170', [[1004, 122], [1004, 138]], isPeak ? 'link' : 'success', isPeak ? 'link' : 'success', { kind: 'air', groupId: 'sala-air', thin: true, dim: isWinter, marker: false });
+    pipes += line('sala-duct-m220', [[1218, 122], [1218, 138]], isPeak ? 'link' : 'success', isPeak ? 'link' : 'success', { kind: 'air', groupId: 'sala-air', thin: true, dim: isWinter, marker: false });
+    // Chiusura anello aria ambiente dalle due bocchette verso la ripresa nel Disimpegno!
+    pipes += line('sala-air-ret1', [[1004, 214], [1004, 242], [1218, 242]], 'warning', 'warning', { kind: 'air', groupId: 'sala-air-ret', thin: true, dim: isWinter, marker: false });
+    pipes += line('sala-air-ret2', [[1218, 214], [1218, 242], [1322, 242]], 'warning', 'warning', { kind: 'air', groupId: 'sala-air-ret', thin: true, dim: isWinter, marker: isSummer });
+
     nodes += wrapNode('deumidificatore_rnw', isPeak ? 1 : 0, 'RNW13', 'Bocchetta M170 (300×150 mm) verso Soggiorno · Clicca per spaccato Deumidificatore RDZ',
-      airGrille(940, 134, 128, 42, 'M170 · 300×150', isWinter ? 'Inverno: ferma' : (isPeak ? 'Aria fresca ~16 °C' : 'Aria secca neutra'), isWinter ? 'border-strong' : 'success')
+      airGrille(940, 138, 128, 40, 'M170 · 300×150', isWinter ? 'Inverno: ferma' : (isPeak ? 'Aria fresca ~16 °C' : 'Aria secca neutra'), isWinter ? 'border-strong' : 'success')
     );
     nodes += wrapNode('deumidificatore_rnw', isPeak ? 1 : 0, 'RNW13', 'Bocchetta M220 (300×150 mm) verso Cucina/Pranzo · Clicca per spaccato Deumidificatore RDZ',
-      airGrille(1154, 134, 128, 42, 'M220 · 300×150', isWinter ? 'Inverno: ferma' : '220 m³/h su zona pranzo', isWinter ? 'border-strong' : 'success')
+      airGrille(1154, 138, 128, 40, 'M220 · 300×150', isWinter ? 'Inverno: ferma' : '220 m³/h zona pranzo', isWinter ? 'border-strong' : 'success')
     );
-    zones += `<g class="out-of-scope"><rect x="1316" y="134" width="170" height="62" rx="8" fill="var(--cp-surface)" stroke="var(--cp-border-strong)" stroke-dasharray="4 3"/>` +
-      `<text class="svg-label svg-sub" x="1401" y="158" font-size="9.8" text-anchor="middle">⊘ Estrazione VMC / Cappa</text>` +
-      `<text class="svg-label svg-sub" x="1401" y="176" font-size="9.2" text-anchor="middle">(Serranda motorizz. separata)</text></g>`;
 
     // Blocco cucina reale (pensili + 4 fuochi + lavello) + Porta-finestra Balcone 245x240
     zones += `<g><rect x="932" y="344" width="336" height="218" rx="10" fill="var(--cp-surface)" stroke="var(--cp-border-strong)" stroke-width="1.6"/>` +
@@ -242,21 +235,22 @@ export function renderRoomView(stepKey, ctx) {
       `<text class="svg-label svg-temp" x="1395" y="418" font-size="10.4" text-anchor="middle">245 × 240 cm</text>` +
       `<text class="svg-label svg-sub" x="1395" y="438" font-size="10" text-anchor="middle">→ Balcone Esterno</text></g>`;
 
-    // 4. BASSO: Spaccato Pavimento in Parquet con i 4 Anelli S·S·S·S (OUT 8) dal Collettore P13
+    // 4. BASSO: Spaccato Pavimento in Parquet con i 4 Anelli S·S·S·S CHIUSI sul Collettore RBM P13
     nodes += wrapNode('pavimento_radiante', isWinter ? 0 : 1, 'Z13 COL13', 'Pavimento Radiante Sala/Cucina (4 circuiti S·S·S·S su OUT 8) · Clicca per spaccato massetto',
-      floorSlabBox(40, 598, 1480, 226, `Spaccato Pavimento Parquet · 4 Anelli Radianti "S · S · S · S" su Uscita OUT 8 (${isWinter ? 'Mandata 38,6 °C · Setpoint 21,5 °C' : 'Raffrescamento 19,0 °C sopra rugiada · Setpoint 23,5 °C'})`, true)
+      floorSlabBox(40, 598, 1480, 226, `Spaccato Pavimento Parquet · 4 Anelli Chiusi "S · S · S · S" su OUT 8 (${isWinter ? 'Mandata 38,6 °C → Ritorno ~31 °C' : 'Mandata 19,0 °C → Ritorno ~22 °C'})`, true)
     );
-    const ySup = 650, yRet = 804;
-    pipes += line('sala-sup-hdr', [[1520, ySup], [96, ySup]], supT, supT, { groupId: 'sala-sup', thin: true, marker: false });
-    pipes += line('sala-ret-hdr', [[130, yRet], [1520, yRet]], retT, retT, { groupId: 'sala-ret', thin: true, marker: true });
-    addFloorLoop('s1', 96, 404, ySup, yRet, true, 'Anello #1 S (P13-A.2-1b)', 'sala-sup', 'sala-ret');
-    addFloorLoop('s2', 450, 758, ySup, yRet, true, 'Anello #2 S (P13-A.2-1c)', 'sala-sup', 'sala-ret');
-    addFloorLoop('s3', 804, 1112, ySup, yRet, true, 'Anello #3 S (P13-A.2-1d)', 'sala-sup', 'sala-ret');
-    addFloorLoop('s4', 1158, 1466, ySup, yRet, true, 'Anello #4 S (Cucina 1a)', 'sala-sup', 'sala-ret');
+    nodes += portBox(1354, 642, 152, 168, 'loc_disimpegno_p13', '⇄ Collettore P13', '4 vie «S» (OUT 8)', 'COL13');
+    const ySup = 652, yRet = 802;
+    pipes += line('sala-sup-hdr', [[1354, ySup], [76, ySup]], supT, supT, { groupId: 'sala-sup', thin: true, marker: false });
+    pipes += line('sala-ret-hdr', [[110, yRet], [1354, yRet]], retT, retT, { groupId: 'sala-ret', thin: true, marker: true });
+    addFloorLoop('s1', 76, 360, ySup, yRet, true, 'Anello #1 S (1b)', 'sala-sup', 'sala-ret');
+    addFloorLoop('s2', 396, 680, ySup, yRet, true, 'Anello #2 S (1c)', 'sala-sup', 'sala-ret');
+    addFloorLoop('s3', 716, 1000, ySup, yRet, true, 'Anello #3 S (1d)', 'sala-sup', 'sala-ret');
+    addFloorLoop('s4', 1036, 1326, ySup, yRet, true, 'Anello #4 S (1a)', 'sala-sup', 'sala-ret');
 
     nodes += navDoorBar('piano13', '◀ Torna alla Pianta Piano 13', [
       { step: 'loc_disimpegno_p13', tags: 'COL13 RNW13', label: '🚪 Vai a Disimpegno, Collettore 7v e RNW ▸' },
-      { step: 'loc_studio', tags: 'Z14', label: '▴ Sali Scala Elicoidale → Studio P14' },
+      { step: 'loc_studio', tags: 'Z14', label: '▴ Sali al Piano 14 → Studio / Soppalco' },
       { step: 'cavedio', tags: 'MOD', label: '🔧 Esci sul Pianerottolo → Cavedio 13.2' }
     ]);
     return finalizeSvg(W, H, 'loc_sala', season, zones, pipes, nodes, dots);
@@ -273,27 +267,21 @@ export function renderRoomView(stepKey, ctx) {
     zones += `<rect class="zone-box" x="40" y="48" width="1480" height="316" rx="16"/>`;
     zones += `<text class="zone-caption" x="780" y="74" text-anchor="middle">A Soffitto (h. 2,40 m) · Botola d'Ispezione Aperta su Deumidificatore RDZ RNW 411 (#1 P13)</text>`;
 
-    // Tubazioni idroniche acqua refrigerata 14 °C da sinistra (MR/RR Deumidificatore 20x15)
-    pipes += line('dp13-cw-in', [[40, 134], [326, 134]], 'link', 'link', { dim: isWinter, marker: isSummer });
-    pipes += line('dp13-cw-out', [[326, 188], [40, 188]], 'warning', 'warning', { dim: isWinter, marker: isSummer });
-    zones += `<text class="svg-label svg-temp" x="180" y="122" font-size="10.6" text-anchor="middle">${isWinter ? 'MR/RR 20×15 CHIUSA' : 'Mandata Fredda ~14 °C'}</text>`;
-    zones += `<text class="svg-label svg-sub" x="180" y="208" font-size="10" text-anchor="middle">Ritorno ~19 °C al Cavedio</text>`;
+    // Circuito chiuso acqua refrigerata Cavedio ⇄ RNW 411 + Circuiti chiusi aria Sala e Camera 1 + Sifone Bagno 1
+    nodes += portBox(56, 102, 164, 108, 'cavedio', '⇄ Cavedio 13.2', 'Acqua 20×15 (~14/19°)', 'MOD TECH');
+    pipes += line('dp13-cw-in', [[220, 134], [326, 134]], 'link', 'link', { dim: isWinter, marker: isSummer });
+    pipes += line('dp13-cw-out', [[326, 182], [220, 182]], 'warning', 'warning', { dim: isWinter, marker: isSummer });
 
-    // Canali aria: a sinistra verso Sala (M220+M170), a destra verso Camera 1 (M160)
-    pipes += line('dp13-air-sala', [[326, 256], [40, 256]], isPeak ? 'link' : 'success', isPeak ? 'link' : 'success', { kind: 'air', dim: isWinter, marker: isSummer });
-    zones += `<text class="svg-label svg-sub" x="180" y="280" font-size="10.2" text-anchor="middle">← Canale verso Sala (M220 + M170)</text>`;
+    nodes += portBox(56, 232, 164, 114, 'loc_sala', '⇄ Aria Sala', 'M170+M220 e Ripresa', 'Z13');
+    pipes += line('dp13-air-sala', [[326, 256], [220, 256]], isPeak ? 'link' : 'success', isPeak ? 'link' : 'success', { kind: 'air', thin: true, dim: isWinter, marker: isSummer });
+    pipes += line('dp13-ret-air', [[220, 322], [510, 322], [510, 294]], 'warning', 'warning', { kind: 'air', thin: true, dim: isWinter, marker: isSummer });
 
-    pipes += line('dp13-air-cam1', [[976, 146], [1520, 146]], isPeak ? 'link' : 'success', isPeak ? 'link' : 'success', { kind: 'air', dim: isWinter, marker: isSummer });
-    zones += `<text class="svg-label svg-sub" x="1256" y="128" font-size="10.2" text-anchor="middle">Canale Ø125 → Camera 1 (Bocchetta M160) →</text>`;
+    nodes += portBox(1332, 92, 172, 92, 'loc_camera1', '⇄ Aria Camera 1', 'M160 + Ripresa porta', 'Z13');
+    pipes += line('dp13-air-cam1', [[976, 118], [1332, 118]], isPeak ? 'link' : 'success', isPeak ? 'link' : 'success', { kind: 'air', thin: true, dim: isWinter, marker: isSummer });
+    pipes += line('dp13-ret-cam1', [[1332, 152], [976, 152]], 'warning', 'warning', { kind: 'air', thin: true, dim: isWinter, marker: isSummer });
 
-    // Ripresa aria dal corridoio R 300 m³/h
-    if (isSummer) {
-      pipes += line('dp13-ret-air', [[510, 356], [510, 294]], 'warning', 'warning', { kind: 'air', thin: true, marker: true });
-    }
-
-    // Scarico condensa sifonato PP32 verso Bagno 1 a destra!
-    pipes += line('dp13-cond', [[976, 280], [1050, 280], [1050, 304], [1082, 304], [1082, 280], [1520, 280]], 'link', 'link', { kind: 'condensate', dim: isWinter, marker: isSummer });
-    zones += `<text class="svg-label svg-temp" x="1296" y="302" font-size="10.2" text-anchor="middle">Scarico condensa sifonato PP32 → Bagno 1 →</text>`;
+    nodes += portBox(1332, 256, 172, 84, 'loc_bagno1', '💧 Scarico Bagno 1', 'Innesto sifone PP32', 'PP32');
+    pipes += line('dp13-cond', [[976, 280], [1050, 280], [1050, 304], [1082, 304], [1082, 280], [1332, 280]], 'link', 'link', { kind: 'condensate', dim: isWinter, marker: isSummer });
 
     // Macchina RDZ RNW 411 nel controsoffitto
     nodes += wrapNode('deumidificatore_rnw', isPeak ? 1 : 0, 'RNW13', 'Deumidificatore a soffitto RDZ RNW 411 (#1 P13) · Clicca per spaccato frigorifero e idronico',
@@ -333,10 +321,13 @@ export function renderRoomView(stepKey, ctx) {
     let colInner = `<rect class="machine-card" x="${cX}" y="${cY}" width="${cW}" height="${cH}" rx="10" style="fill:var(--cp-surface-soft)"/>`;
     colInner += `<text class="svg-label svg-title" x="${cX + cW / 2}" y="${cY + 28}" font-size="14.2" text-anchor="middle">A Parete · Cassetta Zincata C P13.2 Aperta: Collettore RBM 7 Vie (Ingressi da SINISTRA, come in foto)</text>`;
 
-    // Tubi neri coibentati che entrano da SINISTRA + Valvola BLU sopra (testine) e Valvola ROSSA sotto (flussimetri) + Termometri tondi 0-80°C!
-    const yBarTop = 536, yBarBot = 682;
-    colInner += `<rect x="${cX + 18}" y="${yBarTop - 14}" width="92" height="28" rx="6" fill="var(--cp-text)" fill-opacity=".88"/>`;
-    colInner += `<rect x="${cX + 18}" y="${yBarBot - 14}" width="92" height="28" rx="6" fill="var(--cp-text)" fill-opacity=".88"/>`;
+    // Tubi neri coibentati collegati al blocco Montanti Cavedio a sinistra (anello primario chiuso!) + Valvola BLU sopra e ROSSA sotto
+    const yBarTop = 536, yBarBot = 674;
+    colInner += `<rect x="${cX + 12}" y="${yBarTop - 28}" width="84" height="194" rx="10" fill="var(--cp-surface)" stroke="var(--cp-border-strong)" stroke-width="1.6"/>`;
+    colInner += `<text class="svg-label svg-title" x="${cX + 54}" y="${yBarTop + 56}" font-size="10.2" text-anchor="middle">⇄ Cavedio</text>`;
+    colInner += `<text class="svg-label svg-sub" x="${cX + 54}" y="${yBarTop + 72}" font-size="9" text-anchor="middle">Tubi 20×15</text>`;
+    colInner += `<rect x="${cX + 96}" y="${yBarTop - 12}" width="26" height="24" rx="4" fill="var(--cp-text)" fill-opacity=".88"/>`;
+    colInner += `<rect x="${cX + 96}" y="${yBarBot - 12}" width="26" height="24" rx="4" fill="var(--cp-text)" fill-opacity=".88"/>`;
     // Maniglia sfera BLU + Termometro tondo ghiera BLU (in alto, ritorno)
     colInner += `<rect x="${cX + 112}" y="${yBarTop - 22}" width="34" height="14" rx="4" fill="var(--cp-link)"/>`;
     colInner += `<circle cx="${cX + 168}" cy="${yBarTop}" r="22" fill="var(--cp-surface)" stroke="var(--cp-link)" stroke-width="4.5"/>`;
@@ -381,13 +372,15 @@ export function renderRoomView(stepKey, ctx) {
       colInner += `<text class="svg-label svg-title" x="${hx}" y="${yBarTop - 35}" font-size="12" text-anchor="middle">${esc(hd.mark)}</text>`;
       colInner += `<text class="svg-label svg-sub" x="${hx}" y="${yBarTop - 21}" font-size="8.6" text-anchor="middle">rbm</text>`;
       colInner += `<rect x="${hx - 12}" y="${yBarTop - 16}" width="24" height="5" rx="1.5" fill="var(--cp-warning)"/>`;
-      // Tubo blu di ritorno (scende dietro fino al pavimento)
-      colInner += `<line x1="${hx + 14}" y1="${yBarTop + 11}" x2="${hx + 14}" y2="${cY + cH - 8}" stroke="var(--cp-${hd.on ? 'link' : 'border-strong'})" stroke-width="6" opacity="${hd.on ? '.82' : '.35'}"/>`;
-      // Flussimetro trasparente sulla barra inferiore + ghiera bianca zigrinata + tubo blu di mandata
+      // Flussimetro trasparente sulla barra inferiore + Anello chiuso sotto pavimento (Mandata scende a sx -> curva U nel pavimento -> Ritorno risale a dx nella barra superiore!)
       colInner += `<rect x="${hx - 11}" y="${yBarBot - 44}" width="22" height="26" rx="3" fill="var(--cp-surface)" stroke="var(--cp-border-strong)" stroke-width="1.4"/>`;
       colInner += `<rect x="${hx - 7}" y="${hd.on ? yBarBot - 26 : yBarBot - 40}" width="14" height="4.5" rx="1.5" fill="var(--cp-danger)"/>`;
       colInner += `<rect x="${hx - 14}" y="${yBarBot - 18}" width="28" height="7" rx="2" fill="var(--cp-surface)"/>`;
-      colInner += `<line x1="${hx - 10}" y1="${yBarBot + 11}" x2="${hx - 10}" y2="${cY + cH - 8}" stroke="var(--cp-${hd.on ? (isWinter ? 'danger' : 'link') : 'border-strong'})" stroke-width="6" opacity="${hd.on ? '.88' : '.35'}"/>`;
+      const supCol = hd.on ? (isWinter ? 'danger' : 'link') : 'border-strong';
+      const retCol = hd.on ? (isWinter ? 'link' : 'warning') : 'border-strong';
+      const loopOp = hd.on ? '.88' : '.34';
+      colInner += `<path d="M${hx - 12} ${yBarBot + 11} V${cY + cH - 36} Q${hx - 12} ${cY + cH - 18} ${hx + 1} ${cY + cH - 18}" fill="none" stroke="var(--cp-${supCol})" stroke-width="5.2" stroke-linecap="round" opacity="${loopOp}"/>`;
+      colInner += `<path d="M${hx + 1} ${cY + cH - 18} Q${hx + 14} ${cY + cH - 18} ${hx + 14} ${cY + cH - 36} V${yBarTop + 11}" fill="none" stroke="var(--cp-${retCol})" stroke-width="5.2" stroke-linecap="round" opacity="${loopOp}"/>`;
       // Etichetta stanza + uscita PLC
       colInner += `<rect x="${hx - 48}" y="${yBarTop + 26}" width="96" height="36" rx="6" fill="var(--cp-surface)" stroke="var(--cp-border)" stroke-width="1.2"/>`;
       colInner += `<text class="svg-label svg-temp" x="${hx}" y="${yBarTop + 42}" font-size="10" text-anchor="middle">${esc(hd.out)}</text>`;
@@ -421,14 +414,17 @@ export function renderRoomView(stepKey, ctx) {
     // Pareti e sanitari reali del Bagno 1
     zones += `<rect class="zone-box" x="40" y="212" width="1480" height="370" rx="16"/>`;
 
-    // Parete SX: Innesto scarico condensa sifonato PP32 dal Disimpegno + Sonda 503 Modbus #2
-    pipes += line('b1-cond-in', [[40, 292], [204, 292], [204, 326], [236, 326], [236, 292], [358, 292], [358, 520]], 'link', 'link', { kind: 'condensate', dim: isWinter, marker: isSummer });
-    zones += `<rect x="74" y="242" width="268" height="92" rx="10" fill="var(--cp-surface)" stroke="var(--cp-link)" stroke-width="1.5"/>`;
-    zones += `<text class="svg-label svg-title" x="208" y="264" font-size="11.8" text-anchor="middle">Innesto Condensa Sifonato PP32</text>`;
-    zones += `<text class="svg-label svg-sub" x="208" y="348" font-size="9.8" text-anchor="middle">Riceve l'acqua estratta dal RNW 411 nel Disimpegno</text>`;
+    // Parete SX: Innesto scarico condensa sifonato PP32 (da RNW Disimpegno -> Colonna Scarico Bagno) + Sonda 503 Modbus #2
+    nodes += portBox(54, 246, 118, 66, 'loc_disimpegno_p13', '← Da RNW P13', 'Condensa PP32', 'RNW13');
+    zones += `<rect x="182" y="242" width="170" height="88" rx="10" fill="var(--cp-surface)" stroke="var(--cp-link)" stroke-width="1.5"/>`;
+    zones += `<text class="svg-label svg-title" x="267" y="264" font-size="11.2" text-anchor="middle">Sifone a Muro PP32</text>`;
+    zones += `<rect x="316" y="510" width="84" height="48" rx="8" fill="var(--cp-surface-soft)" stroke="var(--cp-border-strong)" stroke-width="1.4"/>`;
+    zones += `<text class="svg-label svg-sub" x="358" y="538" font-size="9.6" text-anchor="middle">Colonna Scarico</text>`;
+    pipes += line('b1-cond-in', [[172, 286], [242, 286], [242, 314], [274, 314], [274, 286], [364, 286], [364, 510]], 'link', 'link', { kind: 'condensate', dim: isWinter, marker: isSummer });
 
-    nodes += wallProbe503(114, 382, 'Sonda Bagno 1', 'Modbus #2 · P13', isWinter ? 'Set Inverno: 21,5 °C' : 'Estate: solo lettura T/UR', 'SND MBUS Z13');
-    pipes += line('b1-mbus', [[40, 438], [114, 438]], 'accent', 'accent', { kind: 'bus', thin: true, marker: true });
+    nodes += portBox(54, 412, 82, 54, 'controllo', '⇄ PLC P13', 'RS-485', 'PLC13');
+    nodes += wallProbe503(152, 382, 'Sonda Bagno 1', 'Modbus #2 · P13', isWinter ? 'Set Inverno: 21,5 °C' : 'Estate: solo lettura T/UR', 'SND MBUS Z13');
+    pipes += line('b1-mbus', [[136, 438], [152, 438]], 'accent', 'accent', { kind: 'bus', thin: true, marker: true });
 
     // Centro: Mobile lavabo + Specchio + Sanitari sospesi + Scaldasalviette IRSAP Ares
     zones += `<g>` +
@@ -464,10 +460,11 @@ export function renderRoomView(stepKey, ctx) {
     nodes += wrapNode('pavimento_radiante', isWinter ? 0 : 1, 'Z13 COL13', 'Pavimento Radiante Bagno 1 (Anello B1 · OUT 9)',
       floorSlabBox(40, 598, 1480, 226, b1Label, isWinter)
     );
+    nodes += portBox(56, 642, 154, 168, 'loc_disimpegno_p13', '⇄ Collettore P13', 'Via #5 «B1» (OUT 9)', 'COL13');
     const ySup = 652, yRet = 802;
-    pipes += line('b1-sup', [[40, ySup], [240, ySup]], supT, supT, { groupId: 'b1-loop', thin: true, animated: isWinter, dim: !isWinter, marker: false });
-    pipes += line('b1-ret', [[274, yRet], [40, yRet]], retT, retT, { groupId: 'b1-loop', thin: true, animated: isWinter, dim: !isWinter, marker: isWinter });
-    addFloorLoop('b1-c', 240, 990, ySup, yRet, isWinter, isWinter ? 'Anello B1 CALDO (OUT 9 ON)' : '⊘ B1 CHIUSO IN ESTATE (0 L/h)', 'b1-loop', 'b1-loop');
+    pipes += line('b1-sup', [[210, ySup], [250, ySup]], supT, supT, { groupId: 'b1-loop', thin: true, animated: isWinter, dim: !isWinter, marker: false });
+    pipes += line('b1-ret', [[284, yRet], [210, yRet]], retT, retT, { groupId: 'b1-loop', thin: true, animated: isWinter, dim: !isWinter, marker: isWinter });
+    addFloorLoop('b1-c', 250, 990, ySup, yRet, isWinter, isWinter ? 'Anello B1 CALDO (OUT 9 ON)' : '⊘ B1 CHIUSO IN ESTATE (0 L/h)', 'b1-loop', 'b1-loop');
     zones += `<rect class="callout-box" x="1036" y="656" width="452" height="132" rx="12"/>` +
       `<text class="svg-label svg-title" x="1262" y="684" font-size="12.6" text-anchor="middle">Perché in estate il pavimento del bagno è spento?</text>` +
       `<text class="svg-label svg-sub" x="1262" y="708" font-size="10.8" text-anchor="middle">Sul display DOMO il parametro «Attiva in Estate» è su NO:</text>` +
@@ -489,32 +486,28 @@ export function renderRoomView(stepKey, ctx) {
     zones += `<text class="svg-label svg-title" x="42" y="28" font-size="15.5">PIANO 13 · Vista Reale Locale: CAMERA 1 (12,1 m² · h. 2,70 m · Doppia Porta-Finestra su Balcone)</text>`;
     zones += `<text class="svg-label svg-sub" x="1518" y="28" font-size="11.8" text-anchor="end">2 anelli pavimento C1 + C1 (OUT 11) · Sonda 503 Modbus #1 · Bocchetta M160 (300×150)</text>`;
 
-    // Veletta sopra porta d'ingresso con Bocchetta M160 (300x150 mm, dal Disimpegno a sinistra)
+    // Veletta sopra porta d'ingresso con CIRCUITO ARIA CHIUSO (RNW Disimpegno -> M160 -> Ripresa -> RNW Disimpegno)
     zones += `<rect class="zone-box" x="40" y="48" width="1480" height="152" rx="16"/>`;
-    zones += `<text class="zone-caption" x="780" y="74" text-anchor="middle">Veletta Sopra-Porta (da Disimpegno h. 2,40 m) e Soffitto Camera h. 2,70 m</text>`;
-    pipes += line('c1-duct', [[40, 126], [312, 126]], isPeak ? 'link' : 'success', isPeak ? 'link' : 'success', { kind: 'air', dim: isWinter, marker: false });
-    if (isSummer) {
-      pipes += line('c1-jet', [[500, 126], [660, 194]], isPeak ? 'link' : 'success', isPeak ? 'link' : 'success', { kind: 'air', thin: true, marker: true });
-    }
+    zones += `<text class="zone-caption" x="780" y="74" text-anchor="middle">Veletta Sopra-Porta (da Disimpegno h. 2,40 m) · Circuito Aria Chiuso con RNW 411</text>`;
+    nodes += portBox(64, 92, 184, 96, 'loc_disimpegno_p13', '⇄ RNW 411 P13', 'Mandata M160 + Ripresa', 'RNW13');
+    pipes += line('c1-duct', [[248, 120], [336, 120]], isPeak ? 'link' : 'success', isPeak ? 'link' : 'success', { kind: 'air', thin: true, dim: isWinter, marker: false });
+    pipes += line('c1-air-loop', [[524, 120], [748, 120], [748, 182], [248, 182]], 'warning', 'warning', { kind: 'air', thin: true, dim: isWinter, marker: isSummer });
     nodes += wrapNode('deumidificatore_rnw', isPeak ? 1 : 0, 'RNW13', 'Bocchetta M160 (300×150 mm, 160 m³/h) sopra porta Camera 1',
-      airGrille(312, 104, 188, 46, 'M160 · 300×150 (160 m³/h)', isWinter ? 'Inverno: deumidificatore fermo' : (isPeak ? 'Aria deumidificata e fresca ~16 °C' : 'Aria secca isotermica silenziosa'), isWinter ? 'border-strong' : 'success', 'above')
+      airGrille(336, 98, 188, 44, 'M160 · 300×150 (160 m³/h)', isWinter ? 'Inverno: deumidificatore fermo' : (isPeak ? 'Aria fresca ~16 °C → ripresa' : 'Aria secca → ripresa sotto-porta'), isWinter ? 'border-strong' : 'success', 'above')
     );
 
     // Pareti e arredo architettonico Camera 1
     zones += `<rect class="zone-box" x="40" y="214" width="1480" height="368" rx="16"/>`;
 
-    // SX: Porta 80x210 dal Disimpegno (con transito aria di ripresa sotto-porta verso R 300 m³/h) + Sonda 503 Modbus #1
+    // SX: Porta 80x210 dal Disimpegno + Sonda 503 Modbus #1 collegata al Bus PLC
     zones += `<rect x="68" y="248" width="154" height="316" rx="6" fill="var(--cp-surface)" stroke="var(--cp-border-strong)" stroke-width="1.8"/>` +
       `<circle cx="204" cy="412" r="4.5" fill="var(--cp-border-strong)"/>` +
       `<text class="svg-label svg-sub" x="145" y="396" font-size="10.8" text-anchor="middle">Porta 80×210</text>` +
       `<text class="svg-label svg-sub" x="145" y="416" font-size="9.8" text-anchor="middle">← Disimpegno</text>`;
-    if (isSummer) {
-      pipes += line('c1-ret-air', [[264, 548], [68, 548]], 'warning', 'warning', { kind: 'air', thin: true, marker: true });
-      zones += `<text class="svg-label svg-sub" x="284" y="536" font-size="9.6">Ripresa aria sotto-porta → R 300 m³/h</text>`;
-    }
 
-    nodes += wallProbe503(264, 348, 'Sonda Camera 1', 'Modbus #1 · P13', isWinter ? 'Inverno: 21,5 °C (Notte)' : 'Estate: 25,0 °C + Rugiada', 'SND MBUS Z13');
-    pipes += line('c1-mbus', [[40, 404], [264, 404]], 'accent', 'accent', { kind: 'bus', thin: true, marker: true });
+    nodes += wallProbe503(264, 316, 'Sonda Camera 1', 'Modbus #1 · P13', isWinter ? 'Inverno: 21,5 °C (Notte)' : 'Estate: 25,0 °C + Rugiada', 'SND MBUS Z13');
+    nodes += portBox(264, 466, 188, 56, 'controllo', '⇄ Bus RS-485 PLC P13', 'Porta Master A2/B2 (19200)', 'PLC13');
+    pipes += line('c1-mbus', [[358, 466], [358, 430]], 'accent', 'accent', { kind: 'bus', thin: true, marker: true });
 
     // Centro: Letto matrimoniale + comodini (riferimento spaziale immediato)
     zones += `<g><rect x="520" y="346" width="490" height="214" rx="12" fill="var(--cp-bg-elevated)" stroke="var(--cp-border-strong)" stroke-width="1.6"/>` +
@@ -534,11 +527,12 @@ export function renderRoomView(stepKey, ctx) {
     nodes += wrapNode('pavimento_radiante', isWinter ? 0 : 1, 'Z13 COL13', 'Pavimento Radiante Camera 1 (2 circuiti C1 + C1 su OUT 11)',
       floorSlabBox(40, 598, 1480, 226, `Spaccato Pavimento Parquet · 2 Anelli Gemelli "C1 + C1" su Uscita OUT 11 (${isWinter ? 'Mandata 38,6 °C · Setpoint 21,5 °C' : 'Raffrescamento 19,0 °C · Setpoint 25,0 °C'})`, true)
     );
+    nodes += portBox(56, 642, 154, 168, 'loc_disimpegno_p13', '⇄ Collettore P13', '2 vie «C1» (OUT 11)', 'COL13');
     const ySup = 650, yRet = 804;
-    pipes += line('c1-sup-hdr', [[40, ySup], [860, ySup]], supT, supT, { groupId: 'c1-sup', thin: true, marker: false });
-    pipes += line('c1-ret-hdr', [[894, yRet], [40, yRet]], retT, retT, { groupId: 'c1-ret', thin: true, marker: true });
-    addFloorLoop('c1-a', 140, 740, ySup, yRet, true, 'Anello #6 C1 (P13-A.2-5a Interno)', 'c1-sup', 'c1-ret');
-    addFloorLoop('c1-b', 860, 1450, ySup, yRet, true, 'Anello #7 C1 (P13-A.2-5b lato Vetrata)', 'c1-sup', 'c1-ret');
+    pipes += line('c1-sup-hdr', [[210, ySup], [890, ySup]], supT, supT, { groupId: 'c1-sup', thin: true, marker: false });
+    pipes += line('c1-ret-hdr', [[924, yRet], [210, yRet]], retT, retT, { groupId: 'c1-ret', thin: true, marker: true });
+    addFloorLoop('c1-a', 240, 820, ySup, yRet, true, 'Anello #6 C1 (5a Interno)', 'c1-sup', 'c1-ret');
+    addFloorLoop('c1-b', 890, 1470, ySup, yRet, true, 'Anello #7 C1 (5b Vetrata)', 'c1-sup', 'c1-ret');
 
     nodes += navDoorBar('piano13', '◀ Torna alla Pianta Piano 13', [
       { step: 'loc_disimpegno_p13', tags: 'COL13 RNW13', label: '🚪 Torna al Disimpegno P13 (Collettore + RNW)' },
@@ -555,40 +549,38 @@ export function renderRoomView(stepKey, ctx) {
     zones += `<text class="svg-label svg-title" x="42" y="28" font-size="15.5">PIANO 14 · Vista Reale Locale: STUDIO / SOPPALCO e ZONA SCALA (11,3 m² · affaccio h. 5,80 m)</text>`;
     zones += `<text class="svg-label svg-sub" x="1518" y="28" font-size="11.8" text-anchor="end">2 anelli pavimento su OUT 4 · Sonda 503 Modbus #1 (Set 23,0 °C) · 2 bocchette M170 (300×150)</text>`;
 
-    // Soffitto h. 2,50 m con le 2 Bocchette M170 (300x150 mm) dai deumidificatori del Piano 14
+    // Soffitto h. 2,50 m con CIRCUITO ARIA CHIUSO (2 Bocchette M170 <-> Plenum RNW P14)
     zones += `<rect class="zone-box" x="40" y="48" width="1480" height="152" rx="16"/>`;
-    zones += `<text class="zone-caption" x="780" y="74" text-anchor="middle">A Soffitto (h. 2,50 m) · 2 Bocchette di Mandata M170 (300×150 mm) dai Deumidificatori P14</text>`;
-    pipes += line('st-duct', [[1520, 104], [580, 104]], isPeak ? 'link' : 'success', isPeak ? 'link' : 'success', { kind: 'air', groupId: 'st-air', dim: isWinter, marker: false });
-    pipes += line('st-d1', [[580, 104], [580, 120]], isPeak ? 'link' : 'success', isPeak ? 'link' : 'success', { kind: 'air', groupId: 'st-air', thin: true, dim: isWinter, marker: false });
-    pipes += line('st-d2', [[960, 104], [960, 120]], isPeak ? 'link' : 'success', isPeak ? 'link' : 'success', { kind: 'air', groupId: 'st-air', thin: true, dim: isWinter, marker: false });
+    zones += `<text class="zone-caption" x="680" y="74" text-anchor="middle">A Soffitto (h. 2,50 m) · Circuito Aria Chiuso 2×M170 (300×150) ⇄ Deumidificatori P14</text>`;
+    nodes += portBox(1296, 88, 202, 98, 'loc_vano_p14', '⇄ 2 × RNW 411 P14', 'Mandata 2×M170 + Ripresa', 'RNW14-1 RNW14-2');
+    pipes += line('st-duct', [[1296, 102], [580, 102]], isPeak ? 'link' : 'success', isPeak ? 'link' : 'success', { kind: 'air', groupId: 'st-air', thin: true, dim: isWinter, marker: false });
+    pipes += line('st-d1', [[580, 102], [580, 116]], isPeak ? 'link' : 'success', isPeak ? 'link' : 'success', { kind: 'air', groupId: 'st-air', thin: true, dim: isWinter, marker: false });
+    pipes += line('st-d2', [[960, 102], [960, 116]], isPeak ? 'link' : 'success', isPeak ? 'link' : 'success', { kind: 'air', groupId: 'st-air', thin: true, dim: isWinter, marker: false });
+    pipes += line('st-air-ret', [[1050, 140], [1296, 140]], 'warning', 'warning', { kind: 'air', thin: true, dim: isWinter, marker: isSummer });
     nodes += wrapNode('deumidificatore_rnw', isPeak ? 1 : 0, 'RNW14-1 RNW14-2', '1ª Bocchetta M170 (300×150 mm) su Soppalco/Studio',
-      airGrille(490, 120, 180, 42, 'M170 #1 · 300×150', isWinter ? 'Inverno: ferma' : 'Aria secca su zona scala', isWinter ? 'border-strong' : 'success')
+      airGrille(490, 116, 180, 40, 'M170 #1 · 300×150', isWinter ? 'Inverno: ferma' : 'Aria secca su soppalco', isWinter ? 'border-strong' : 'success')
     );
     nodes += wrapNode('deumidificatore_rnw', isPeak ? 1 : 0, 'RNW14-1 RNW14-2', '2ª Bocchetta M170 (300×150 mm) su Soppalco/Studio',
-      airGrille(870, 120, 180, 42, 'M170 #2 · 300×150', isWinter ? 'Inverno: ferma' : 'Aria secca su scrivania', isWinter ? 'border-strong' : 'success')
+      airGrille(870, 116, 180, 40, 'M170 #2 · 300×150', isWinter ? 'Inverno: ferma' : 'Aria secca su scrivania', isWinter ? 'border-strong' : 'success')
     );
 
-    // Pareti, Arrivo Scala a Chiocciola e Parapetto sul Vuoto Soggiorno P13
+    // Pareti e Parapetto sul Vuoto Soggiorno P13 (nessuna scala a chiocciola rappresentata!)
     zones += `<rect class="zone-box" x="40" y="214" width="1480" height="368" rx="16"/>`;
 
-    // SX: Sbarco Scala a Chiocciola + Parapetto affacciato sul Soggiorno sottostante (h. 5,80 m)
-    nodes += wrapDrill('loc_sala', 'Z13 EPJ', 'Scendi la scala a chiocciola: apri Vista Reale Sala / Soggiorno Piano 13',
+    nodes += wrapDrill('loc_sala', 'Z13 EPJ', 'Affaccio sul doppio volume della Sala Piano 13 · Clicca per scendere in Sala',
       `<rect class="drill-frame" x="64" y="242" width="436" height="320" rx="12"/>` +
-      `<text class="svg-label svg-title" x="282" y="272" font-size="13" text-anchor="middle">Affaccio su Doppia Altezza Sala P13 (h. 5,80 m)</text>` +
-      // Parapetto soppalco + arrivo scala elicoidale
+      `<text class="svg-label svg-title" x="282" y="274" font-size="13" text-anchor="middle">Affaccio su Doppia Altezza Sala P13 (h. 5,80 m)</text>` +
       `<line x1="88" y1="392" x2="476" y2="392" stroke="var(--cp-border-strong)" stroke-width="3.5"/>` +
       Array.from({ length: 12 }, (_, i) => `<line x1="${102 + i * 32}" y1="322" x2="${102 + i * 32}" y2="392" stroke="var(--cp-border-strong)" stroke-width="1.8"/>`).join('') +
-      `<circle cx="384" cy="468" r="54" fill="var(--cp-surface-soft)" stroke="var(--cp-border-strong)" stroke-width="2"/>` +
-      Array.from({ length: 8 }, (_, a) => `<line x1="384" y1="468" x2="${384 + Math.cos(a * Math.PI / 4) * 52}" y2="${468 + Math.sin(a * Math.PI / 4) * 52}" stroke="var(--cp-border-strong)" stroke-width="1.5"/>`).join('') +
-      `<circle cx="384" cy="468" r="7" fill="var(--cp-text)"/>` +
-      `<text class="svg-label svg-sub" x="198" y="446" font-size="10.6" text-anchor="middle">Calore e umidità salgono</text>` +
-      `<text class="svg-label svg-sub" x="198" y="464" font-size="10.6" text-anchor="middle">dal Piano 13 per convezione</text>` +
-      ctaBtn(198, 514, '▾ Scendi in Sala P13', 194, 28, 11.4)
+      `<text class="svg-label svg-sub" x="282" y="438" font-size="10.8" text-anchor="middle">Calore e umidità della zona giorno salgono</text>` +
+      `<text class="svg-label svg-sub" x="282" y="458" font-size="10.8" text-anchor="middle">naturalmente per convezione verso il Piano 14</text>` +
+      ctaBtn(282, 514, '▾ Torna a Sala P13', 206, 28, 11.4)
     );
 
-    // Centro: Postazione Studio + Sonda 503 Modbus #1 P14 (Setpoint estivo 23,0 °C!)
-    nodes += wallProbe503(548, 268, 'Sonda Studio / Scala', 'Modbus #1 · P14', isWinter ? 'Inverno: 21,5 °C' : 'Estate: 23,0 °C (più fresco!)', 'SND MBUS Z14');
-    pipes += line('st-mbus', [[736, 324], [1520, 324]], 'accent', 'accent', { kind: 'bus', thin: true, marker: true });
+    // Centro: Postazione Studio + Sonda 503 Modbus #1 P14 collegata a Bus PLC P14
+    nodes += wallProbe503(548, 268, 'Sonda Studio', 'Modbus #1 · P14', isWinter ? 'Inverno: 21,5 °C' : 'Estate: 23,0 °C (più fresco!)', 'SND MBUS Z14');
+    nodes += portBox(818, 296, 218, 58, 'loc_vano_p14', '⇄ Bus RS-485 PLC P14', 'Porta Master A2/B2 (19200)', 'PLC14');
+    pipes += line('st-mbus', [[736, 324], [818, 324]], 'accent', 'accent', { kind: 'bus', thin: true, marker: true });
 
     zones += `<g><rect x="548" y="424" width="490" height="138" rx="10" fill="var(--cp-bg-elevated)" stroke="var(--cp-border-strong)" stroke-width="1.6"/>` +
       `<line x1="570" y1="468" x2="1016" y2="468" stroke="var(--cp-border-strong)" stroke-width="4"/>` +
@@ -607,15 +599,16 @@ export function renderRoomView(stepKey, ctx) {
     nodes += wrapNode('pavimento_radiante', isWinter ? 0 : 1, 'Z14 COL14', 'Pavimento Radiante Studio / Soppalco (2 anelli su OUT 4)',
       floorSlabBox(40, 598, 1480, 226, `Spaccato Pavimento Parquet Soppalco · 2 Anelli Radianti su Uscita OUT 4 (${isWinter ? 'Mandata 38,6 °C · Setpoint 21,5 °C' : 'Raffrescamento 19,0 °C · Setpoint 23,0 °C'})`, true)
     );
+    nodes += portBox(1354, 642, 152, 168, 'loc_vano_p14', '⇄ Collettore 14.2', '2 vie Studio (OUT 4)', 'COL14');
     const ySup = 650, yRet = 804;
-    pipes += line('st-sup-hdr', [[1520, ySup], [140, ySup]], supT, supT, { groupId: 'st-sup', thin: true, marker: false });
-    pipes += line('st-ret-hdr', [[174, yRet], [1520, yRet]], retT, retT, { groupId: 'st-ret', thin: true, marker: true });
-    addFloorLoop('st-1b', 140, 740, ySup, yRet, true, 'Anello P14-A.2-1b (Soppalco Sud)', 'st-sup', 'st-ret');
-    addFloorLoop('st-1a', 840, 1440, ySup, yRet, true, 'Anello P14-A.2-1a (Zona Studio/Rip.)', 'st-sup', 'st-ret');
+    pipes += line('st-sup-hdr', [[1354, ySup], [96, ySup]], supT, supT, { groupId: 'st-sup', thin: true, marker: false });
+    pipes += line('st-ret-hdr', [[130, yRet], [1354, yRet]], retT, retT, { groupId: 'st-ret', thin: true, marker: true });
+    addFloorLoop('st-1b', 96, 680, ySup, yRet, true, 'Anello P14-A.2-1b (Soppalco)', 'st-sup', 'st-ret');
+    addFloorLoop('st-1a', 740, 1324, ySup, yRet, true, 'Anello P14-A.2-1a (Studio)', 'st-sup', 'st-ret');
 
     nodes += navDoorBar('piano14', '◀ Torna alla Pianta Piano 14', [
       { step: 'loc_vano_p14', tags: 'COL14 PLC14 RNW14-1 RNW14-2', label: '⚙ Entra in Vano Tecnico P14 (Collettore 14.2 + 2×RNW) ▸' },
-      { step: 'loc_sala', tags: 'Z13', label: '▾ Scendi Scala → Sala P13' },
+      { step: 'loc_sala', tags: 'Z13', label: '▾ Torna giù in Sala P13' },
       { step: 'loc_camera3', tags: 'Z14', label: '🛏 Vai a Camera 3 (P14) ▸' }
     ]);
     return finalizeSvg(W, H, 'loc_studio', season, zones, pipes, nodes, dots);
@@ -630,33 +623,37 @@ export function renderRoomView(stepKey, ctx) {
     zones += `<text class="svg-label svg-title" x="42" y="28" font-size="15.5">PIANO 14 · Vista Reale VANO TECNICO (1,8 m²) e DISIMPEGNO: Collettore 14.2, PLC e 2 × RNW in Cascata</text>`;
     zones += `<text class="svg-label svg-sub" x="1518" y="28" font-size="11.8" text-anchor="end">2 controsoffitti ispezionabili (48% + 61% UR) · Cassetta 14.2 con ingressi a DESTRA (come in foto)</text>`;
 
-    // ALTO: I 2 Controsoffitti Affiancati del Piano 14 con i 2 Deumidificatori RDZ RNW 411 in Cascata!
-    zones += `<rect class="zone-box" x="40" y="48" width="724" height="318" rx="16"/>`;
-    zones += `<text class="zone-caption" x="402" y="74" text-anchor="middle">Controsoffitto Vano Tecnico (h. 2,50 m) · 1° Stadio RNW 1 (> 48% UR)</text>`;
+    // ALTO: Circuito Chiuso Acqua Refrigerata (Montanti Cavedio 26x20 ⇄ RNW 1 + RNW 2) + Condensa PP32 -> Sifone Bagno 2
+    zones += `<rect class="zone-box" x="40" y="48" width="738" height="326" rx="16"/>`;
+    zones += `<text class="zone-caption" x="430" y="74" text-anchor="middle">Controsoffitto Vano Tecnico (h. 2,50 m) · 1° Stadio RNW 1 (> 48% UR)</text>`;
 
-    zones += `<rect class="zone-box" x="796" y="48" width="724" height="318" rx="16"/>`;
+    zones += `<rect class="zone-box" x="796" y="48" width="724" height="326" rx="16"/>`;
     zones += `<text class="zone-caption" x="1158" y="74" text-anchor="middle">Controsoffitto Disimpegno P14 (h. 2,40 m) · 2° Stadio RNW 2 (> 61% UR)</text>`;
 
-    // Dorsale acqua refrigerata 26x20 in alto (senza incroci!)
-    pipes += line('vp14-cw-main', [[40, 96], [856, 96]], 'link', 'link', { groupId: 'vp14-cw', thin: true, dim: isWinter, marker: false });
-    pipes += line('vp14-cw-1', [[136, 96], [136, 122]], 'link', 'link', { groupId: 'vp14-cw', thin: true, dim: !rnw1On, animated: rnw1On, marker: rnw1On });
-    pipes += line('vp14-cw-2', [[856, 96], [856, 122]], 'link', 'link', { groupId: 'vp14-cw', thin: true, dim: !rnw2On, animated: rnw2On, marker: rnw2On });
-    dots += jDot(136, 96, rnw1On ? 'link' : 'border-strong');
+    nodes += portBox(54, 122, 134, 196, 'cavedio', '⇄ Cavedio 26×20', 'Mandata + Ritorno H₂O', 'MOD TECH');
+    pipes += line('vp14-cw-main', [[121, 122], [121, 94], [890, 94], [890, 122]], 'link', 'link', { groupId: 'vp14-cw-s', thin: true, dim: isWinter, marker: rnw2On });
+    pipes += line('vp14-cw-1', [[262, 94], [262, 122]], 'link', 'link', { groupId: 'vp14-cw-s', thin: true, dim: !rnw1On, animated: rnw1On, marker: rnw1On });
+    dots += jDot(262, 94, rnw1On ? 'link' : 'border-strong');
+
+    // Ritorno acqua chiuso sotto entrambe le unità (y=346 -> rientra in Montanti Cavedio 26x20!)
+    pipes += line('vp14-cw-r2', [[920, 318], [920, 346], [292, 346]], 'warning', 'warning', { groupId: 'vp14-cw-r', thin: true, dim: !rnw2On, animated: rnw2On, marker: false });
+    pipes += line('vp14-cw-r1', [[292, 318], [292, 346], [121, 346], [121, 318]], 'warning', 'warning', { groupId: 'vp14-cw-r', thin: true, dim: !rnw1On, animated: rnw1On, marker: rnw1On });
+    dots += jDot(292, 346, rnw1On ? 'warning' : 'border-strong');
 
     // Macchina 1: RNW 1 P14 (parte già a UR > 48%!)
     nodes += wrapNode('deumidificatore_rnw', isPeak ? 1 : 0, 'RNW14-1 RDZ', '1° Deumidificatore RNW 1 Piano 14 (1° stadio prioritario >48% UR)',
-      `<rect class="machine-card" x="72" y="122" width="660" height="196" rx="13"/>` +
-      `<text class="svg-label svg-title" x="402" y="148" font-size="13.2" text-anchor="middle">1° Deumidificatore · RNW 1 P14 (1° Stadio Prioritario)</text>` +
-      `<rect class="machine-sub" x="96" y="162" width="184" height="92" rx="8"/>` +
-      `<text class="svg-label svg-temp" x="188" y="192" font-size="11" text-anchor="middle">${rnw1On ? 'IN MARCIA' : 'SPENTO'}</text>` +
-      `<text class="svg-label svg-sub" x="188" y="214" font-size="9.8" text-anchor="middle">Soglia UR > 48%</text>` +
-      `<text class="svg-label svg-sub" x="188" y="232" font-size="9.8" text-anchor="middle">Integraz. T > 27 °C</text>` +
-      `${rotor(348, 208, 22, rnw1On ? 2.2 : 0)}` +
-      `<rect class="machine-sub" x="412" y="162" width="296" height="92" rx="8"/>` +
-      `<text class="svg-label svg-temp" x="560" y="188" font-size="10.4" text-anchor="middle">PLC P14: OUT 1 (Deum) · OUT 3 (Raffr)</text>` +
-      `<text class="svg-label svg-sub" x="560" y="210" font-size="9.8" text-anchor="middle">Ripresa R 300 m³/h + «aspirazione umidità»</text>` +
-      `<text class="svg-label svg-sub" x="560" y="230" font-size="9.8" text-anchor="middle">Mandata aria → Soppalco/Studio e Camere</text>` +
-      pill(402, 292, rnw1On ? '1° Stadio ATTIVO (parte per primo)' : 'Inverno: Disabilitato', 10)
+      `<rect class="machine-card" x="204" y="122" width="556" height="196" rx="13"/>` +
+      `<text class="svg-label svg-title" x="482" y="148" font-size="12.8" text-anchor="middle">1° Deumidificatore · RNW 1 P14 (1° Stadio Prioritario)</text>` +
+      `<rect class="machine-sub" x="220" y="162" width="154" height="92" rx="8"/>` +
+      `<text class="svg-label svg-temp" x="297" y="192" font-size="10.8" text-anchor="middle">${rnw1On ? 'IN MARCIA' : 'SPENTO'}</text>` +
+      `<text class="svg-label svg-sub" x="297" y="214" font-size="9.6" text-anchor="middle">Soglia UR > 48%</text>` +
+      `<text class="svg-label svg-sub" x="297" y="232" font-size="9.6" text-anchor="middle">Integraz. T > 27 °C</text>` +
+      `${rotor(412, 208, 20, rnw1On ? 2.2 : 0)}` +
+      `<rect class="machine-sub" x="452" y="162" width="290" height="92" rx="8"/>` +
+      `<text class="svg-label svg-temp" x="597" y="188" font-size="10.2" text-anchor="middle">PLC P14: OUT 1 (Deum) · OUT 3 (Raffr)</text>` +
+      `<text class="svg-label svg-sub" x="597" y="210" font-size="9.6" text-anchor="middle">Ripresa R 300 m³/h + «aspirazione umidità»</text>` +
+      `<text class="svg-label svg-sub" x="597" y="230" font-size="9.6" text-anchor="middle">Mandata aria → Soppalco/Studio e Camere</text>` +
+      pill(482, 292, rnw1On ? '1° Stadio ATTIVO (parte per primo)' : 'Inverno: Disabilitato', 10)
     );
 
     // Macchina 2: RNW 2 P14 (parte solo oltre UR > 61%!)
@@ -675,8 +672,8 @@ export function renderRoomView(stepKey, ctx) {
       pill(1158, 292, rnw2On ? '2° Stadio ATTIVO (picco afa >61%)' : 'In attesa (UR sotto 61%)', 10) + `</g>`
     );
 
-    pipes += line('vp14-cond', [[1400, 318], [1400, 346], [1520, 346]], 'link', 'link', { kind: 'condensate', dim: isWinter, marker: isSummer });
-    zones += `<text class="svg-label svg-sub" x="1312" y="350" font-size="9.8" text-anchor="end">Condensa PP32 → Bagno 2</text>`;
+    nodes += portBox(1338, 328, 166, 40, 'loc_bagno2', '💧 Sifone Bagno 2', '', 'PP32');
+    pipes += line('vp14-cond', [[1280, 318], [1280, 348], [1338, 348]], 'link', 'link', { kind: 'condensate', dim: isWinter, marker: isSummer });
 
     // BASSO SX: Scatola arancione da incasso PLC EVCO c-pro 3 P14 (fedele a quattordicesimo-0.jpg!)
     nodes += wrapNode('plc_evco', 1, 'PLC14 CAN MBUS', 'PLC EVCO c-pro 3 Piano 14 (21/28 I/O · Scatola arancione a muro)',
@@ -708,20 +705,21 @@ export function renderRoomView(stepKey, ctx) {
     // Scritta "14.2" a pennarello nero sulla lamiera in alto a destra (identica a quattordicesimo-0.jpg!)
     c14 += `<text x="${mX + mW - 108}" y="${mY + 76}" font-family="Consolas,Segoe UI,sans-serif" font-size="30" font-weight="800" fill="var(--cp-text)" opacity=".78">14.2</text>`;
 
-    const yTop14 = 538, yBot14 = 684;
-    // Barre RBM 5 vie a sinistra, valvole BLU (sopra) e ROSSA (sotto) + curve tubi coibentati neri A DESTRA!
+    const yTop14 = 538, yBot14 = 674;
+    // Barre RBM 5 vie a sinistra, valvole BLU (sopra) e ROSSA (sotto) + chiusura sul blocco Montanti Cavedio 32x20 A DESTRA!
     c14 += `<rect x="${mX + 86}" y="${yTop14 - 11}" width="690" height="22" rx="4" fill="var(--cp-text)" fill-opacity=".88"/>`;
     c14 += `<rect x="${mX + 86}" y="${yBot14 - 11}" width="690" height="22" rx="4" fill="var(--cp-text)" fill-opacity=".88"/>`;
-    // Sfiati automatici a SINISTRA (opposti rispetto a P13!)
     for (const by of [yTop14, yBot14]) {
       c14 += `<rect x="${mX + 56}" y="${by - 28}" width="22" height="46" rx="4" fill="var(--cp-text)" fill-opacity=".82"/>`;
       c14 += `<circle cx="${mX + 64}" cy="${by - 31}" r="4.5" fill="var(--cp-danger)"/>`;
     }
-    // Valvola a sfera BLU in alto a destra + Valvola a sfera ROSSA in basso a destra + Tubi neri coibentati che scendono a destra!
     c14 += `<rect x="${mX + 786}" y="${yTop14 - 22}" width="38" height="14" rx="4" fill="var(--cp-link)"/>`;
-    c14 += `<path d="M${mX + 776} ${yTop14} H${mX + 948} Q${mX + 976} ${yTop14} ${mX + 976} ${yTop14 + 28} V${mY + mH - 10}" fill="none" stroke="var(--cp-text)" stroke-width="24" stroke-linecap="round" opacity=".85"/>`;
+    c14 += `<path d="M${mX + 776} ${yTop14} H${mX + 948} Q${mX + 976} ${yTop14} ${mX + 976} ${yTop14 + 28} V${mY + mH - 76}" fill="none" stroke="var(--cp-text)" stroke-width="22" stroke-linecap="round" opacity=".85"/>`;
     c14 += `<rect x="${mX + 786}" y="${yBot14 - 22}" width="38" height="14" rx="4" fill="var(--cp-danger)"/>`;
-    c14 += `<path d="M${mX + 776} ${yBot14} H${mX + 888} Q${mX + 914} ${yBot14} ${mX + 914} ${yBot14 + 28} V${mY + mH - 10}" fill="none" stroke="var(--cp-text)" stroke-width="24" stroke-linecap="round" opacity=".85"/>`;
+    c14 += `<path d="M${mX + 776} ${yBot14} H${mX + 888} Q${mX + 914} ${yBot14} ${mX + 914} ${yBot14 + 28} V${mY + mH - 76}" fill="none" stroke="var(--cp-text)" stroke-width="22" stroke-linecap="round" opacity=".85"/>`;
+    c14 += `<rect x="${mX + 852}" y="${mY + mH - 76}" width="168" height="58" rx="10" fill="var(--cp-surface)" stroke="var(--cp-border-strong)" stroke-width="1.6"/>`;
+    c14 += `<text class="svg-label svg-title" x="${mX + 936}" y="${mY + mH - 50}" font-size="10.8" text-anchor="middle">⇄ Cavedio 32×20</text>`;
+    c14 += `<text class="svg-label svg-sub" x="${mX + 936}" y="${mY + mH - 34}" font-size="9.2" text-anchor="middle">Mandata + Ritorno</text>`;
     c14 += `<text class="svg-label svg-temp" x="${mX + 894}" y="${yTop14 - 28}" font-size="10.2" text-anchor="middle">Ritorno Pannelli 32×20</text>`;
     c14 += `<text class="svg-label svg-temp" x="${mX + 852}" y="${yBot14 - 28}" font-size="10.2" text-anchor="middle">Mandata ${isWinter ? '38,6 °C' : '19,0 °C'}</text>`;
 
@@ -738,11 +736,14 @@ export function renderRoomView(stepKey, ctx) {
       c14 += `<rect x="${hx - 22}" y="${yTop14 - 54}" width="44" height="38" rx="6" fill="var(--cp-surface)" stroke="var(--cp-${hd.on ? 'accent' : 'border-strong'})" stroke-width="1.8"/>`;
       c14 += `<text class="svg-label svg-sub" x="${hx}" y="${yTop14 - 31}" font-size="9.6" text-anchor="middle">rbm</text>`;
       c14 += `<rect x="${hx - 12}" y="${yTop14 - 16}" width="24" height="5" rx="1.5" fill="var(--cp-warning)"/>`;
-      c14 += `<line x1="${hx + 12}" y1="${yTop14 + 11}" x2="${hx + 12}" y2="${mY + mH - 10}" stroke="var(--cp-${hd.on ? 'link' : 'border-strong'})" stroke-width="6" opacity="${hd.on ? '.82' : '.35'}"/>`;
       c14 += `<rect x="${hx - 11}" y="${yBot14 - 44}" width="22" height="26" rx="3" fill="var(--cp-surface)" stroke="var(--cp-border-strong)" stroke-width="1.4"/>`;
       c14 += `<rect x="${hx - 7}" y="${hd.on ? yBot14 - 26 : yBot14 - 40}" width="14" height="4.5" rx="1.5" fill="var(--cp-danger)"/>`;
       c14 += `<rect x="${hx - 14}" y="${yBot14 - 18}" width="28" height="7" rx="2" fill="var(--cp-surface)"/>`;
-      c14 += `<line x1="${hx - 10}" y1="${yBot14 + 11}" x2="${hx - 10}" y2="${mY + mH - 10}" stroke="var(--cp-${hd.on ? (isWinter ? 'danger' : 'link') : 'border-strong'})" stroke-width="6" opacity="${hd.on ? '.88' : '.35'}"/>`;
+      const sCol = hd.on ? (isWinter ? 'danger' : 'link') : 'border-strong';
+      const rCol = hd.on ? (isWinter ? 'link' : 'warning') : 'border-strong';
+      const lOp = hd.on ? '.88' : '.34';
+      c14 += `<path d="M${hx - 12} ${yBot14 + 11} V${mY + mH - 36} Q${hx - 12} ${mY + mH - 18} ${hx} ${mY + mH - 18}" fill="none" stroke="var(--cp-${sCol})" stroke-width="5.2" stroke-linecap="round" opacity="${lOp}"/>`;
+      c14 += `<path d="M${hx} ${mY + mH - 18} Q${hx + 12} ${mY + mH - 18} ${hx + 12} ${mY + mH - 36} V${yTop14 + 11}" fill="none" stroke="var(--cp-${rCol})" stroke-width="5.2" stroke-linecap="round" opacity="${lOp}"/>`;
       c14 += `<rect x="${hx - 50}" y="${yTop14 + 26}" width="100" height="36" rx="6" fill="var(--cp-surface)" stroke="var(--cp-border)" stroke-width="1.2"/>`;
       c14 += `<text class="svg-label svg-temp" x="${hx}" y="${yTop14 + 42}" font-size="10" text-anchor="middle">${esc(hd.out)}</text>`;
       c14 += `<text class="svg-label svg-sub" x="${hx}" y="${yTop14 + 56}" font-size="9.4" text-anchor="middle">${esc(hd.sub)}</text>`;
@@ -774,13 +775,16 @@ export function renderRoomView(stepKey, ctx) {
       `</g>`;
 
     zones += `<rect class="zone-box" x="40" y="212" width="1480" height="370" rx="16"/>`;
-    pipes += line('b2-cond-in', [[40, 292], [204, 292], [204, 326], [236, 326], [236, 292], [358, 292], [358, 520]], 'link', 'link', { kind: 'condensate', dim: isWinter, marker: isSummer });
-    zones += `<rect x="74" y="242" width="268" height="92" rx="10" fill="var(--cp-surface)" stroke="var(--cp-link)" stroke-width="1.5"/>`;
-    zones += `<text class="svg-label svg-title" x="208" y="264" font-size="11.8" text-anchor="middle">Scarico Condensa Sifonato PP32</text>`;
-    zones += `<text class="svg-label svg-sub" x="208" y="348" font-size="9.8" text-anchor="middle">Riceve la condensa dei deumidificatori del Piano 14</text>`;
+    nodes += portBox(54, 246, 118, 66, 'loc_vano_p14', '← Da RNW P14', 'Condensa PP32', 'RNW14-1 RNW14-2');
+    zones += `<rect x="182" y="242" width="170" height="88" rx="10" fill="var(--cp-surface)" stroke="var(--cp-link)" stroke-width="1.5"/>`;
+    zones += `<text class="svg-label svg-title" x="267" y="264" font-size="11.2" text-anchor="middle">Sifone a Muro PP32</text>`;
+    zones += `<rect x="316" y="510" width="84" height="48" rx="8" fill="var(--cp-surface-soft)" stroke="var(--cp-border-strong)" stroke-width="1.4"/>`;
+    zones += `<text class="svg-label svg-sub" x="358" y="538" font-size="9.6" text-anchor="middle">Colonna Scarico</text>`;
+    pipes += line('b2-cond-in', [[172, 286], [242, 286], [242, 314], [274, 314], [274, 286], [364, 286], [364, 510]], 'link', 'link', { kind: 'condensate', dim: isWinter, marker: isSummer });
 
-    nodes += wallProbe503(114, 382, 'Sonda Bagno 2', 'Modbus #2 · P14', isWinter ? 'Set Inverno: 21,5 °C' : 'Estate: solo misura T/UR', 'SND MBUS Z14');
-    pipes += line('b2-mbus', [[40, 438], [114, 438]], 'accent', 'accent', { kind: 'bus', thin: true, marker: true });
+    nodes += portBox(54, 412, 82, 54, 'loc_vano_p14', '⇄ PLC P14', 'RS-485', 'PLC14');
+    nodes += wallProbe503(152, 382, 'Sonda Bagno 2', 'Modbus #2 · P14', isWinter ? 'Set Inverno: 21,5 °C' : 'Estate: solo misura T/UR', 'SND MBUS Z14');
+    pipes += line('b2-mbus', [[136, 438], [152, 438]], 'accent', 'accent', { kind: 'bus', thin: true, marker: true });
 
     zones += `<g>` +
       `<rect x="420" y="246" width="174" height="114" rx="8" fill="var(--cp-bg-elevated)" stroke="var(--cp-border-strong)" stroke-width="1.6"/>` +
@@ -807,10 +811,11 @@ export function renderRoomView(stepKey, ctx) {
     nodes += wrapNode('pavimento_radiante', isWinter ? 0 : 1, 'Z14 COL14', 'Pavimento Radiante Bagno 2 (Anello P14-A.2-4 · OUT 5)',
       floorSlabBox(40, 598, 1480, 226, b2Label, isWinter)
     );
+    nodes += portBox(56, 642, 154, 168, 'loc_vano_p14', '⇄ Collettore 14.2', 'Via Bagno 2 (OUT 5)', 'COL14');
     const ySup = 652, yRet = 802;
-    pipes += line('b2-sup', [[40, ySup], [240, ySup]], supT, supT, { groupId: 'b2-loop', thin: true, animated: isWinter, dim: !isWinter, marker: false });
-    pipes += line('b2-ret', [[274, yRet], [40, yRet]], retT, retT, { groupId: 'b2-loop', thin: true, animated: isWinter, dim: !isWinter, marker: isWinter });
-    addFloorLoop('b2-c', 240, 990, ySup, yRet, isWinter, isWinter ? 'Anello Bagno 2 CALDO (OUT 5 ON)' : '⊘ BAGNO 2 CHIUSO IN ESTATE (0 L/h)', 'b2-loop', 'b2-loop');
+    pipes += line('b2-sup', [[210, ySup], [250, ySup]], supT, supT, { groupId: 'b2-loop', thin: true, animated: isWinter, dim: !isWinter, marker: false });
+    pipes += line('b2-ret', [[284, yRet], [210, yRet]], retT, retT, { groupId: 'b2-loop', thin: true, animated: isWinter, dim: !isWinter, marker: isWinter });
+    addFloorLoop('b2-c', 250, 990, ySup, yRet, isWinter, isWinter ? 'Anello Bagno 2 CALDO (OUT 5 ON)' : '⊘ BAGNO 2 CHIUSO IN ESTATE (0 L/h)', 'b2-loop', 'b2-loop');
     zones += `<rect class="callout-box" x="1036" y="656" width="452" height="132" rx="12"/>` +
       `<text class="svg-label svg-title" x="1262" y="684" font-size="12.6" text-anchor="middle">Blocco Estivo Identico a Bagno 1</text>` +
       `<text class="svg-label svg-sub" x="1262" y="708" font-size="10.8" text-anchor="middle">Anche in Bagno 2 «Attiva in Estate» è impostato su NO:</text>` +
@@ -832,15 +837,14 @@ export function renderRoomView(stepKey, ctx) {
     zones += `<text class="svg-label svg-title" x="42" y="28" font-size="15.5">PIANO 14 · Vista Reale Locale: CAMERA 3 / MATRIMONIALE (16,1 m² · h. 2,70 m · «CAMERA 2» in pianta)</text>`;
     zones += `<text class="svg-label svg-sub" x="1518" y="28" font-size="11.8" text-anchor="end">3 anelli pavimento P14-A.2-3a/b/c (OUT 6) · Sonda 503 Modbus #3 · Bocchetta M170 (300×150)</text>`;
 
-    // Veletta sopra ingresso con Bocchetta M170 (300x150 mm)
+    // Veletta sopra ingresso con CIRCUITO ARIA CHIUSO (RNW P14 -> M170 -> Ripresa -> RNW P14)
     zones += `<rect class="zone-box" x="40" y="48" width="1480" height="152" rx="16"/>`;
-    zones += `<text class="zone-caption" x="780" y="74" text-anchor="middle">Veletta Ingresso e Soffitto Camera h. 2,70 m · Bocchetta M170 (300×150 mm) dai RNW P14</text>`;
-    pipes += line('c3-duct', [[40, 126], [312, 126]], isPeak ? 'link' : 'success', isPeak ? 'link' : 'success', { kind: 'air', dim: isWinter, marker: false });
-    if (isSummer) {
-      pipes += line('c3-jet', [[500, 126], [660, 194]], isPeak ? 'link' : 'success', isPeak ? 'link' : 'success', { kind: 'air', thin: true, marker: true });
-    }
+    zones += `<text class="zone-caption" x="780" y="74" text-anchor="middle">Veletta Ingresso · Circuito Aria Chiuso M170 (300×150 mm) ⇄ Deumidificatori P14</text>`;
+    nodes += portBox(64, 92, 184, 96, 'loc_vano_p14', '⇄ 2 × RNW 411 P14', 'Mandata M170 + Ripresa', 'RNW14-1 RNW14-2');
+    pipes += line('c3-duct', [[248, 120], [336, 120]], isPeak ? 'link' : 'success', isPeak ? 'link' : 'success', { kind: 'air', thin: true, dim: isWinter, marker: false });
+    pipes += line('c3-air-loop', [[524, 120], [748, 120], [748, 182], [248, 182]], 'warning', 'warning', { kind: 'air', thin: true, dim: isWinter, marker: isSummer });
     nodes += wrapNode('deumidificatore_rnw', isPeak ? 1 : 0, 'RNW14-1 RNW14-2', 'Bocchetta M170 (300×150 mm, 170 m³/h) sopra ingresso Camera 3',
-      airGrille(312, 104, 188, 46, 'M170 · 300×150 (170 m³/h)', isWinter ? 'Inverno: ferma' : (isPeak ? 'Doppio stadio RNW1+RNW2 attivo!' : 'Aria deumidificata dal 1° stadio RNW1'), isWinter ? 'border-strong' : 'success', 'above')
+      airGrille(336, 98, 188, 44, 'M170 · 300×150 (170 m³/h)', isWinter ? 'Inverno: ferma' : (isPeak ? 'Doppio stadio RNW1+RNW2 → ripresa' : 'Aria secca RNW1 → ripresa'), isWinter ? 'border-strong' : 'success', 'above')
     );
 
     zones += `<rect class="callout-box" x="980" y="92" width="510" height="88" rx="11"/>` +
@@ -854,12 +858,10 @@ export function renderRoomView(stepKey, ctx) {
       `<circle cx="204" cy="412" r="4.5" fill="var(--cp-border-strong)"/>` +
       `<text class="svg-label svg-sub" x="145" y="396" font-size="10.8" text-anchor="middle">Porta 80×210</text>` +
       `<text class="svg-label svg-sub" x="145" y="416" font-size="9.8" text-anchor="middle">← Disimpegno P14</text>`;
-    if (isSummer) {
-      pipes += line('c3-ret-air', [[264, 548], [68, 548]], 'warning', 'warning', { kind: 'air', thin: true, marker: true });
-    }
 
-    nodes += wallProbe503(264, 348, 'Sonda Camera 3', 'Modbus #3 · P14', isWinter ? 'Inverno: 21,5 °C (Notte)' : 'Estate: 25,0 °C + Rugiada', 'SND MBUS Z14');
-    pipes += line('c3-mbus', [[40, 404], [264, 404]], 'accent', 'accent', { kind: 'bus', thin: true, marker: true });
+    nodes += wallProbe503(264, 316, 'Sonda Camera 3', 'Modbus #3 · P14', isWinter ? 'Inverno: 21,5 °C (Notte)' : 'Estate: 25,0 °C + Rugiada', 'SND MBUS Z14');
+    nodes += portBox(264, 466, 188, 56, 'loc_vano_p14', '⇄ Bus RS-485 PLC P14', 'Porta Master A2/B2 (19200)', 'PLC14');
+    pipes += line('c3-mbus', [[358, 466], [358, 430]], 'accent', 'accent', { kind: 'bus', thin: true, marker: true });
 
     zones += `<g><rect x="504" y="336" width="534" height="224" rx="12" fill="var(--cp-bg-elevated)" stroke="var(--cp-border-strong)" stroke-width="1.6"/>` +
       `<rect x="524" y="312" width="494" height="34" rx="6" fill="var(--cp-surface)" stroke="var(--cp-border-strong)" stroke-width="1.6"/>` +
@@ -877,12 +879,13 @@ export function renderRoomView(stepKey, ctx) {
     nodes += wrapNode('pavimento_radiante', isWinter ? 0 : 1, 'Z14 COL14', 'Pavimento Radiante Camera 3 (circuiti P14-A.2-3a/b/c su OUT 6)',
       floorSlabBox(40, 598, 1480, 226, `Spaccato Pavimento Parquet (16,1 m²) · Anelli P14-A.2-3a / 3b / 3c su Uscita OUT 6 (${isWinter ? 'Mandata 38,6 °C · Setpoint 21,5 °C' : 'Raffrescamento 19,0 °C · Setpoint 25,0 °C'})`, true)
     );
+    nodes += portBox(56, 642, 154, 168, 'loc_vano_p14', '⇄ Collettore 14.2', 'Vie Camera 3 (OUT 6)', 'COL14');
     const ySup = 650, yRet = 804;
-    pipes += line('c3-sup-hdr', [[40, ySup], [1040, ySup]], supT, supT, { groupId: 'c3-sup', thin: true, marker: false });
-    pipes += line('c3-ret-hdr', [[1074, yRet], [40, yRet]], retT, retT, { groupId: 'c3-ret', thin: true, marker: true });
-    addFloorLoop('c3-a', 110, 510, ySup, yRet, true, 'P14-A.2-3a (Ingresso)', 'c3-sup', 'c3-ret');
-    addFloorLoop('c3-b', 575, 975, ySup, yRet, true, 'P14-A.2-3b (Centro Letto)', 'c3-sup', 'c3-ret');
-    addFloorLoop('c3-c', 1040, 1450, ySup, yRet, true, 'P14-A.2-3c (Lato Vetrata)', 'c3-sup', 'c3-ret');
+    pipes += line('c3-sup-hdr', [[210, ySup], [1080, ySup]], supT, supT, { groupId: 'c3-sup', thin: true, marker: false });
+    pipes += line('c3-ret-hdr', [[1114, yRet], [210, yRet]], retT, retT, { groupId: 'c3-ret', thin: true, marker: true });
+    addFloorLoop('c3-a', 240, 600, ySup, yRet, true, 'P14-A.2-3a (Ingresso)', 'c3-sup', 'c3-ret');
+    addFloorLoop('c3-b', 660, 1020, ySup, yRet, true, 'P14-A.2-3b (Centro)', 'c3-sup', 'c3-ret');
+    addFloorLoop('c3-c', 1080, 1470, ySup, yRet, true, 'P14-A.2-3c (Vetrata)', 'c3-sup', 'c3-ret');
 
     nodes += navDoorBar('piano14', '◀ Torna alla Pianta Piano 14', [
       { step: 'loc_vano_p14', tags: 'COL14 RNW14-1 RNW14-2', label: '⚙ Torna a Disimpegno / Vano Tecnico P14' },

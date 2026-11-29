@@ -57,7 +57,7 @@ export const SITE_CONTENT = {
       ],
       3: [
         { id: "piano14", label: "🗺 Pianta intera P14" },
-        { id: "loc_studio", label: "💻 Studio / Soppalco e Scala" },
+        { id: "loc_studio", label: "💻 Studio / Soppalco" },
         { id: "loc_vano_p14", label: "⚙ Vano Tecnico (14.2 + 2×RNW)" },
         { id: "loc_bagno2", label: "🚿 Bagno 2" },
         { id: "loc_camera3", label: "🛏 Camera 3 (Matrimoniale)" }
@@ -167,13 +167,13 @@ export const SITE_CONTENT = {
         peak: "Oltre i 27 °C si chiude anche OUT 10: RNW 1 sale a 300 m³/h in integrazione frigorifera mandando aria fresca (~16–19 °C) dalle bocchette 300×150 e scaricando l'acqua di condensa nel sifone PP32 del Bagno 1."
       },
       howItWorks: [
-        ["1 · Aderenza alla pianta reale dell'abitazione", "A sinistra trovi il Pianerottolo col Cavedio 13.2 e la porta blindata 90×210; entrando c'è il Soggiorno a doppia altezza (h. 5,80 m) con la scala elicoidale, in alto il Ripostiglio 1 (QE-A + PLC), al centro l'Angolo Cottura, quindi Disimpegno, Bagno 1 e Camera 1 affacciati sul lungo balcone."],
+        ["1 · Aderenza alla pianta reale dell'abitazione", "A sinistra trovi il Pianerottolo col Cavedio 13.2 e la porta blindata 90×210; entrando c'è il Soggiorno a doppia altezza (h. 5,80 m), in alto il Ripostiglio 1 (QE-A + PLC), al centro l'Angolo Cottura, quindi Disimpegno, Bagno 1 e Camera 1 affacciati sul lungo balcone."],
         ["2 · Il Disimpegno h. 2,40 m è il cuore di distribuzione", "La posizione centrale del Disimpegno permette di servire tutto il piano senza incroci: a parete c'è la cassetta C P13.2 del collettore 7 vie (S·S·S·S·B1·C1·C1); a soffitto la botola del deumidificatore RNW 411 con ripresa R 300 m³/h."],
         ["3 · Zoom semantico su ogni singolo locale", "Clicca direttamente su una stanza nella pianta (oppure usa la barra dei locali in alto) per entrare nella vista dedicata di quel locale con soffitti, pareti, bocchette reali, placche 503 e serpentine nel pavimento."]
       ],
       drillTitle: "🔍 Clicca un locale per aprire la sua Vista Reale Dedicata (Livello 2):",
       drillTargets: [
-        { kind: "step", target: "loc_sala", label: "🛋 Sala, Angolo Cottura e Ripostiglio (29,1 m²)", sub: "Scala h. 5,80 m, EPJgraph, QE-A, M170/M220 e 4 anelli S" },
+        { kind: "step", target: "loc_sala", label: "🛋 Sala, Angolo Cottura e Ripostiglio (29,1 m²)", sub: "Doppia altezza h. 5,80 m, EPJgraph, QE-A, M170/M220 e 4 anelli S" },
         { kind: "step", target: "loc_disimpegno_p13", label: "🚪 Disimpegno: Botola RNW + Collettore 7 Vie", sub: "Vista dal vivo della cassetta RBM da sx e botola soffitto" },
         { kind: "step", target: "loc_bagno1", label: "🚿 Bagno 1 (2,6 m² · Doccia 80×160)", sub: "Blocco estivo OUT 9, sifone PP32, VMC R80 e IRSAP" },
         { kind: "step", target: "loc_camera1", label: "🛏 Camera 1 (12,1 m² · Matrimoniale P13)", sub: "Bocchetta M160 sopra-porta, Sonda 503 e 2 anelli C1" }
@@ -190,13 +190,13 @@ export const SITE_CONTENT = {
       shortName: "Pianta Piano 14",
       title: "Planimetria reale del Piano 14 (allineata sopra il P13): clicca un locale per lo zoom reale",
       summaries: {
-        winter: "Salendo la scala elicoidale si sbarca sul Soppalco/Studio (11,3 m²) affacciato sul vuoto h. 5,80 m: il collettore «14.2» a 5 vie scalda Studio (OUT 4), Bagno 2 (OUT 5) e Camera 3 (OUT 6), mentre i 2 deumidificatori a soffitto restano spenti.",
+        winter: "Al piano superiore il Soppalco/Studio (11,3 m²) si affaccia sul vuoto a doppia altezza h. 5,80 m: il collettore «14.2» a 5 vie scalda Studio (OUT 4), Bagno 2 (OUT 5) e Camera 3 (OUT 6) con circuiti chiusi dedicati, mentre i 2 deumidificatori a soffitto restano spenti.",
         summer: "In estate ordinaria Bagno 2 resta escluso (OUT 5 OFF). Nel Vano Tecnico parte per primo RNW 1 (soglia 48% UR su OUT 1), mentre nel Disimpegno RNW 2 (soglia 61% UR su OUT 8) rimane in stand-by automatico.",
         peak: "Con afa intensa (>61% UR o >29 °C) il PLC P14 avvia in cascata anche il 2° deumidificatore RNW 2 nel Disimpegno: entrambe le macchine spingono aria fresca a 300 m³/h sulle bocchette M170 di Studio e Camera 3."
       },
       howItWorks: [
-        ["1 · Perfetto allineamento verticale col Piano 13 sottostante", "Confrontando le due piante noti subito che Scala elicoidale, Vano Tecnico/Ripostiglio, Disimpegni, Bagni (Bagno 2 sopra Bagno 1) e Camere (Camera 3 sopra Camera 1) combaciano in verticale per il passaggio diretto di montanti e canali."],
-        ["2 · Perché al Piano 14 servono 2 deumidificatori in cascata?", "Attraverso il vuoto a doppia altezza (h. 5,80 m) della scala a chiocciola, l'aria più calda e umida del soggiorno sale per convezione al P14: per questo Studio ha setpoint estivo 23,0 °C e ci sono due RNW tarati a 48% e 61% UR."],
+        ["1 · Perfetto allineamento verticale col Piano 13 sottostante", "Confrontando le due piante noti subito che il doppio volume h. 5,80 m, Vano Tecnico/Ripostiglio, Disimpegni, Bagni (Bagno 2 sopra Bagno 1) e Camere (Camera 3 sopra Camera 1) combaciano in verticale per il passaggio diretto di montanti e canali."],
+        ["2 · Perché al Piano 14 servono 2 deumidificatori in cascata?", "Attraverso il vuoto a doppia altezza (h. 5,80 m) tra i due livelli, l'aria più calda e umida del soggiorno sale per convezione al P14: per questo Studio ha setpoint estivo 23,0 °C e ci sono due RNW tarati a 48% e 61% UR."],
         ["3 · Clicca qualsiasi locale per entrare nella vista reale", "Ogni stanza sulla pianta apre uno spaccato ambientale dedicato fedele alle foto (inclusa la cassetta «14.2» coi tubi che entrano da destra e la scatola arancione del PLC EVCO P14)."]
       ],
       drillTitle: "🔍 Clicca un locale per aprire la sua Vista Reale Dedicata (Livello 2):",
@@ -254,7 +254,7 @@ export const SITE_CONTENT = {
       howItWorks: [
         ["1 · Dove trovare i dispositivi dal vivo in questo ambiente", "• A parete nella zona giorno: il display touch unico EVCO EPJgraph (misura T+UR della Sala e comanda sia P13 sia P14 via CANbus).\n• Nel Ripostiglio 1 (1,7 m², accanto all'attacco lavatrice): il Quadro Elettrico QE-A (Q3/TR3/Q4) e la scatola incassata del PLC P13 (43 I/O)."],
         ["2 · Ribassamento cucina h. 2,40 m e bocchette aria", "Sopra il blocco cucina (4 fuochi + lavello) il controsoffitto scende a h. 2,40 m per ospitare i canali provenienti dal Disimpegno: soffiano due bocchette 300×150 mm (M220 lato pranzo/vetrata 245×240 e M170 lato scala). L'estrazione cappa/VMC è separata."],
-        ["3 · Scala elicoidale, doppia altezza h. 5,80 m e 4 anelli S", "La zona soggiorno verso l'ingresso è a tutta altezza (h. 5,80 m) con scala a chiocciola verso lo Studio P14. Sotto il parquet i 4 anelli P13-A.2-1a/b/c/d lavorano insieme su OUT 8 per coprire i 29,1 m² con basse perdite di carico."]
+        ["3 · Doppia altezza h. 5,80 m e circuito chiuso a 4 anelli «S»", "La zona soggiorno verso l'ingresso è a tutta altezza (h. 5,80 m) affacciata sotto lo Studio P14. Sotto il parquet i 4 anelli P13-A.2-1a/b/c/d partono e tornano sul Collettore RBM P13 lavorando in parallelo su OUT 8."]
       ],
       drillTitle: "⚙ Clicca un componente installato in Sala / Ripostiglio (Livello 3):",
       drillTargets: [
@@ -356,7 +356,7 @@ export const SITE_CONTENT = {
       shortName: "P14 · Studio / Soppalco",
       title: "P14 · Studio / Soppalco e Zona Scala (11,3 m² · affaccio su doppia altezza h. 5,80 m)",
       summaries: {
-        winter: "Salendo dalla Sala tramite la scala a chiocciola si arriva sul Soppalco/Studio: i 2 anelli P14-A.2-1a e 1b (uscita OUT 4) integrano il calore che sale naturalmente dal soggiorno sottostante per mantenere 21,5 °C.",
+        winter: "Sul Soppalco/Studio affacciato sul doppio volume h. 5,80 m, i 2 anelli chiusi P14-A.2-1a e 1b (uscita OUT 4 sul collettore 14.2) integrano il calore che sale naturalmente dal soggiorno sottostante per mantenere 21,5 °C.",
         summer: "Poiché l'aria calda della zona giorno sale attraverso il vano scala h. 5,80 m, lo Studio ha il setpoint estivo più fresco (23,0 °C su Modbus #1 P14), servito dai 2 anelli a pavimento (19 °C) e da 2 bocchette M170 (300×150 mm).",
         peak: "Nel picco estivo entrambe le bocchette M170 soffiano aria deumidificata e raffrescata dai deumidificatori del Piano 14, spezzando la stratificazione di calore in cima alla scala."
       },
