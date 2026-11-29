@@ -69,7 +69,7 @@ html[data-theme="dark"] {
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 html,body{width:100%;height:100%;margin:0;overflow:hidden;--safe-top:env(safe-area-inset-top,0px);--safe-right:env(safe-area-inset-right,0px);--safe-bottom:env(safe-area-inset-bottom,0px);--safe-left:env(safe-area-inset-left,0px);--safe-x-sum:calc(var(--safe-left) + var(--safe-right));--safe-y-sum:calc(var(--safe-top) + var(--safe-bottom))}
-body{height:100dvh;background:var(--cp-bg);color:var(--cp-text);font:15px/1.45 "Segoe UI",Aptos,Calibri,-apple-system,BlinkMacSystemFont,sans-serif;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;padding:var(--safe-top) 0 var(--safe-bottom) 0;touch-action:manipulation}
+body{height:100dvh;background:var(--cp-bg);color:var(--cp-text);font:15px/1.45 "Segoe UI",Aptos,Calibri,-apple-system,BlinkMacSystemFont,sans-serif;display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:var(--safe-top) 0 var(--safe-bottom) 0;touch-action:manipulation}
 button,select,input{font:inherit;color:var(--cp-text);background:var(--cp-surface);border:1px solid var(--cp-border);border-radius:.625rem;min-height:38px;padding:4px 10px;transition:border-color .15s ease,background .15s ease}
 button{cursor:pointer;white-space:nowrap}
 button:hover:not(:disabled),select:hover{border-color:var(--cp-accent)}
@@ -77,26 +77,44 @@ button[aria-pressed="true"]{background:var(--cp-accent);color:var(--cp-accent-fg
 button:disabled{opacity:.42;cursor:default}
 :focus-visible{outline:3px solid var(--cp-accent);outline-offset:2px}
 a{color:var(--cp-link)}
-header{display:flex;align-items:center;gap:6px;padding:5px max(var(--safe-right),12px) 5px max(var(--safe-left),12px);background:var(--cp-bg-elevated);border-bottom:1px solid var(--cp-border);min-width:0}
-.brand{font-weight:700;font-size:15px;margin-right:2px;white-space:nowrap}
+header{display:flex;align-items:center;gap:5px;padding:5px max(var(--safe-right),12px) 5px max(var(--safe-left),12px);background:var(--cp-bg-elevated);border-bottom:1px solid var(--cp-border);min-width:0}
+.brand{font-weight:700;font-size:14.5px;margin-right:2px;white-space:nowrap}
 .stepper{display:flex;align-items:center;gap:3px;background:var(--cp-surface-soft);padding:3px;border-radius:12px;border:1px solid var(--cp-border)}
-.stepper button{min-height:33px;padding:3px 9px;border-radius:9px;font-size:13px}
-.stepper .step-arrow{font-weight:700;padding-inline:7px}
+.stepper button{min-height:32px;padding:2px 8px;border-radius:9px;font-size:12.4px}
 .spacer{flex:1}
 .season-group,.tools-group{display:flex;align-items:center;gap:4px}
-.season-group button,.tools-group button{min-height:34px;font-size:12.8px;padding:3px 8px}
-.pc-context{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:6px max(var(--safe-right),16px) 6px max(var(--safe-left),16px);background:var(--cp-surface);border-bottom:1px solid var(--cp-border);min-width:0}
-.pc-summary{min-width:0;flex:1}
-.pc-summary strong{display:inline;font-size:13.5px;color:var(--cp-accent);margin-right:8px}
-.pc-summary span{font-size:13.5px;color:var(--cp-text-muted)}
-.pc-tags{display:flex;align-items:center;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.season-group button,.tools-group button{min-height:33px;font-size:12.4px;padding:3px 8px}
+.pc-tags{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
 .pc-tags-label{font-size:11.5px;font-weight:600;color:var(--cp-text-muted);margin-right:2px}
 .tag-chip{min-height:26px;padding:2px 8px;border-radius:999px;font:700 11.5px/1.2 Consolas,"Courier New",monospace;background:var(--cp-accent-soft);color:var(--cp-accent);border:1px solid var(--cp-accent)}
 .tag-chip:hover,.tag-chip[aria-pressed="true"]{background:var(--cp-accent);color:var(--cp-accent-fg)}
-main{position:relative;min-height:0;min-width:0;padding:6px max(var(--safe-right),12px) 6px max(var(--safe-left),12px);display:flex;align-items:center;justify-content:center}
-#viewport{position:relative;width:100%;height:100%;background:var(--cp-bg-elevated);border:1px solid var(--cp-border);border-radius:14px;padding:4px;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:grab;touch-action:none}
+main{position:relative;min-height:0;min-width:0;padding:6px max(var(--safe-right),12px) 6px max(var(--safe-left),12px);display:grid;grid-template-columns:minmax(0,1fr) 372px;gap:10px;align-items:stretch}
+main.map-expanded{grid-template-columns:minmax(0,1fr)}
+main.map-expanded #side-guide{display:none}
+.stage-col{display:flex;flex-direction:column;gap:6px;min-width:0;min-height:0}
+.room-subbar{display:flex;align-items:center;gap:4px;flex-wrap:wrap;padding:4px 8px;background:var(--cp-surface);border:1px solid var(--cp-border);border-radius:11px}
+.room-subbar-lbl{font-size:11.6px;font-weight:700;color:var(--cp-text-muted);margin-right:4px}
+.room-subbar button{min-height:29px;padding:2px 9px;border-radius:8px;font-size:12px;font-weight:600;background:var(--cp-bg-elevated)}
+.room-subbar button[aria-pressed="true"]{background:var(--cp-accent);color:var(--cp-accent-fg);border-color:var(--cp-accent)}
+#viewport{position:relative;flex:1;min-height:0;width:100%;height:100%;background:var(--cp-bg-elevated);border:1px solid var(--cp-border);border-radius:14px;padding:4px;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:grab;touch-action:none}
 #viewport.is-panning{cursor:grabbing}
 #viewport>svg{width:100%;height:100%;max-width:100%;max-height:100%}
+#side-guide{background:var(--cp-surface);border:1px solid var(--cp-border);border-radius:14px;padding:11px 13px;display:flex;flex-direction:column;gap:9px;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+.sg-top{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.sg-badge{font:700 10.8px/1.2 Consolas,"Courier New",monospace;color:var(--cp-accent);background:var(--cp-accent-soft);border:1px solid var(--cp-accent);padding:3px 8px;border-radius:999px}
+.sg-back-btn{min-height:28px;padding:2px 9px;font-size:12px;font-weight:700;background:var(--cp-accent);color:var(--cp-accent-fg);border-color:var(--cp-accent)}
+.sg-back-btn:hover{background:var(--cp-accent-hover);border-color:var(--cp-accent-hover)}
+.sg-title{margin:0;font-size:15.2px;line-height:1.28}
+.sg-summary{padding:8px 10px;background:var(--cp-bg-elevated);border:1px solid var(--cp-border);border-left:4px solid var(--cp-accent);border-radius:9px;font-size:12.6px;line-height:1.45}
+.sg-sec-label{margin:2px 0 0;font-size:12px;font-weight:700;color:var(--cp-text-muted);text-transform:uppercase;letter-spacing:.03em}
+.sg-how-list{display:flex;flex-direction:column;gap:7px}
+.sg-how-card{padding:8px 10px;background:var(--cp-bg-elevated);border:1px solid var(--cp-border);border-radius:9px;font-size:12.3px;line-height:1.44}
+.sg-how-card h4{margin:0 0 3px;font-size:12.8px;color:var(--cp-accent)}
+.sg-how-card p{margin:0;white-space:pre-line;color:var(--cp-text)}
+.sg-drill-list{display:flex;flex-direction:column;gap:5px}
+.sg-drill-btn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;white-space:normal;padding:7px 10px;border-radius:10px;background:var(--cp-bg-elevated);border:1px solid var(--cp-border-strong)}
+.sg-drill-btn strong{font-size:12.6px;color:var(--cp-accent)}
+.sg-drill-btn small{font-size:11.3px;color:var(--cp-text-muted)}
 .pz-hud{display:flex;align-items:center;gap:5px;flex-wrap:wrap;justify-content:flex-end}
 .pz-group{display:flex;align-items:center;gap:3px}
 .pz-sep{width:1px;height:20px;background:var(--cp-border)}
@@ -188,13 +206,12 @@ dialog::backdrop{background:var(--cp-overlay)}
 .port-state{font:700 11.5px Consolas,monospace;color:var(--cp-text-muted)}
 .port-item.on .port-state{color:var(--cp-success)}
 
-@media(max-width:1280px){.brand{display:none}}
+@media(max-width:1380px){.brand{display:none}}
 @media(max-width:1023px),(max-height:579px){
-  body{grid-template-rows:auto minmax(0,1fr) auto}
-  .pc-context{display:none}
   header{padding:3px max(var(--safe-right),10px) 3px max(var(--safe-left),10px);gap:4px}
-  .stepper button,.season-group button,.tools-group button{min-height:32px;padding:2px 7px;font-size:11.8px}
-  main{padding:3px max(var(--safe-right),8px) 3px max(var(--safe-left),8px)}
+  .stepper button,.season-group button,.tools-group button{min-height:30px;padding:2px 6px;font-size:11.4px}
+  main{grid-template-columns:minmax(0,1fr);padding:3px max(var(--safe-right),8px) 3px max(var(--safe-left),8px)}
+  #side-guide,#toggle-guide-btn{display:none!important}
   .pz-hud button,.pz-hud select{min-height:25px;padding:1px 6px;font-size:10.8px}
   .legend-items{display:none}
   footer{justify-content:center;padding:2px max(var(--safe-right),10px) 2px max(var(--safe-left),10px);font-size:11px}
@@ -205,7 +222,8 @@ dialog::backdrop{background:var(--cp-overlay)}
 @media(orientation:portrait) and (max-width:820px){
   body{grid-template-rows:auto minmax(0,1fr)}
   header{flex-wrap:wrap;justify-content:center}
-  .stepper,.season-group,.pc-context,footer,#viewport,.pz-hud,#machine-site{display:none!important}
+  main{display:flex;align-items:center;justify-content:center}
+  .stepper,.season-group,footer,.stage-col,#viewport,#side-guide,.pz-hud,#machine-site{display:none!important}
   #orientation{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px;padding:24px;max-width:440px;margin:auto;background:var(--cp-surface);border:1px solid var(--cp-border);border-radius:16px}
   #orientation svg{width:88px;height:66px;fill:none;stroke:var(--cp-accent);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
   #orientation h1{font-size:20px;margin:0}
@@ -217,11 +235,12 @@ dialog::backdrop{background:var(--cp-overlay)}
 <body>
 <header>
   <span class="brand" id="brand"></span>
-  <nav class="stepper" aria-label="Versioni dello schema impianto">
-    <button type="button" class="step-arrow" id="prev-step" aria-label="Versione precedente">◀</button>
+  <nav class="stepper" aria-label="Viste gerarchiche dell'impianto">
     <button type="button" data-step="0" id="step-tab-0"></button>
     <button type="button" data-step="1" id="step-tab-1"></button>
-    <button type="button" class="step-arrow" id="next-step" aria-label="Versione successiva">▶</button>
+    <button type="button" data-step="2" id="step-tab-2"></button>
+    <button type="button" data-step="3" id="step-tab-3"></button>
+    <button type="button" data-step="4" id="step-tab-4"></button>
   </nav>
   <div class="spacer"></div>
   <div class="season-group" role="group" aria-label="Regime stagionale">
@@ -237,16 +256,24 @@ dialog::backdrop{background:var(--cp-overlay)}
   </div>
 </header>
 
-<section class="pc-context" id="pc-context">
-  <div class="pc-summary">
-    <strong id="step-heading"></strong>
-    <span id="step-summary"></span>
+<main id="main-layout">
+  <div class="stage-col">
+    <nav class="room-subbar" id="room-subbar" aria-label="Zoom sui singoli locali del piano" hidden></nav>
+    <div id="viewport"></div>
   </div>
-  <div class="pc-tags" id="pc-tags"></div>
-</section>
-
-<main>
-  <div id="viewport"></div>
+  <aside id="side-guide" aria-label="Spiegazione della vista e navigazione drill-down">
+    <div class="sg-top">
+      <span class="sg-badge" id="sg-badge"></span>
+      <button type="button" class="sg-back-btn" id="sg-back-overview" hidden></button>
+    </div>
+    <h2 class="sg-title" id="step-heading"></h2>
+    <div class="sg-summary" id="step-summary"></div>
+    <div class="sg-sec-label">Come funziona in questa vista</div>
+    <div class="sg-how-list" id="sg-how"></div>
+    <div class="sg-sec-label" id="sg-drill-title"></div>
+    <div class="sg-drill-list" id="sg-drill"></div>
+    <div class="pc-tags" id="pc-tags" style="margin-top:4px"></div>
+  </aside>
   <section id="orientation" role="status">
     <svg viewBox="0 0 128 84" aria-hidden="true">
       <rect x="12" y="14" width="30" height="54" rx="5" transform="rotate(-18 27 41)"/>
@@ -272,6 +299,7 @@ dialog::backdrop{background:var(--cp-overlay)}
     </div>
     <span class="pz-sep" aria-hidden="true"></span>
     <select id="pz-layer" aria-label="Filtra flussi visualizzati"></select>
+    <button type="button" id="toggle-guide-btn"></button>
   </div>
   <span class="hint-text" id="click-hint" hidden></span>
 </footer>
@@ -325,6 +353,7 @@ dialog::backdrop{background:var(--cp-overlay)}
 <script>
 (() => {
   const CONTENT = {{CONTENT}};
+  const renderRoomView = {{ROOM_RENDERER}};
   const renderApartmentMap = {{MAP_RENDERER}};
   const renderComponentCutaway = {{CUTAWAY_RENDERER}};
   const createFlowAnimator = {{FLOW_ANIMATOR}};
@@ -333,11 +362,13 @@ dialog::backdrop{background:var(--cp-overlay)}
   const $ = id => document.getElementById(id);
   const esc = v => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const U = CONTENT.ui;
+  const MACRO_STEPS = ['insieme', 'cavedio', 'piano13', 'piano14', 'controllo'];
 
   const state = {
-    step: 0, // Home Page predefinita: Versione 1 · Schema Semplificato (1 Piano + 1 Deumidificatore, zero incroci)
+    step: 0, // Home Page predefinita: Livello 0 · Vista d'Insieme a Blocchi
     season: 'summer',
     layerFilter: 'all',
+    mapExpanded: false,
     highlightTag: null,
     activeMachine: null,
     machineMode: 0,
@@ -347,13 +378,30 @@ dialog::backdrop{background:var(--cp-overlay)}
     tagCat: 'all',
     selectedTag: 'MOD',
     sim: { ...CONTENT.simulatorPresets[1] },
-    cams: {
-      semplificato: { baseW: 1780, baseH: 940, x: 0, y: 0, w: 1780, h: 940, preset: 'fit' },
-      completo: { baseW: 2940, baseH: 1960, x: 0, y: 0, w: 2940, h: 1960, preset: 'fit' }
-    }
+    cams: Object.fromEntries(
+      Object.entries(U.cameras).map(([id, defs]) => {
+        const [, , bw, bh] = defs[0].box;
+        return [id, { baseW: bw, baseH: bh, x: 0, y: 0, w: bw, h: bh, preset: 'fit' }];
+      })
+    )
   };
   let opener = null;
   let suppressClickUntil = 0;
+
+  function goToStepById(stepId, pushHist = true) {
+    const idx = CONTENT.steps.findIndex(s => s.id === stepId);
+    if (idx < 0) return;
+    state.step = idx;
+    state.highlightTag = null;
+    if (pushHist) {
+      try {
+        if (window.location.protocol.startsWith('http')) {
+          history.pushState({ stepIdx: idx }, '');
+        }
+      } catch {}
+    }
+    render();
+  }
 
   function activeCam() {
     return state.cams[CONTENT.steps[state.step].id];
@@ -466,16 +514,28 @@ dialog::backdrop{background:var(--cp-overlay)}
   }
 
   function render() {
-    const compact = window.matchMedia('(max-width: 1180px)').matches;
+    const compact = window.matchMedia('(max-width: 1260px)').matches;
+    const st = CONTENT.steps[state.step];
     $('brand').textContent = U.brand;
-    for (let i = 0; i < 2; i++) {
+    for (let i = 0; i < MACRO_STEPS.length; i++) {
       const btn = $(`step-tab-${i}`);
       btn.textContent = compact ? U.stepTabsCompact[i] : U.stepTabs[i];
       btn.title = U.stepTabs[i];
-      btn.setAttribute('aria-pressed', String(state.step === i));
+      btn.setAttribute('aria-pressed', String(st.navTab === i));
     }
-    $('prev-step').disabled = state.step === 0;
-    $('next-step').disabled = state.step === 1;
+
+    const subItems = (U.floorSubbars && U.floorSubbars[st.navTab]) || null;
+    const subbar = $('room-subbar');
+    if (subItems) {
+      subbar.hidden = false;
+      subbar.innerHTML = `<span class="room-subbar-lbl">🔍 Locali ${st.navTab === 2 ? 'Piano 13' : 'Piano 14'}:</span>` +
+        subItems.map(it =>
+          `<button type="button" data-drill-step="${esc(it.id)}" aria-pressed="${st.id === it.id}">${esc(it.label)}</button>`
+        ).join('');
+    } else {
+      subbar.hidden = true;
+      subbar.innerHTML = '';
+    }
 
     for (const s of ['winter', 'summer', 'peak']) {
       const b = $(`season-${s}`);
@@ -483,13 +543,28 @@ dialog::backdrop{background:var(--cp-overlay)}
       b.title = U.seasons[s];
       b.setAttribute('aria-pressed', String(state.season === s));
     }
-    $('sim-btn').textContent = U.simBtn;
+    $('sim-btn').textContent = compact ? '🎛 Sim' : U.simBtn;
     $('tags-btn').textContent = compact ? '🏷 Sigle' : U.tagsBtn;
     $('guide-btn').textContent = compact ? '📘' : U.guideBtn;
 
-    const st = CONTENT.steps[state.step];
+    $('main-layout').classList.toggle('map-expanded', state.mapExpanded);
+    $('toggle-guide-btn').textContent = state.mapExpanded ? U.showGuideBtn : U.expandMapBtn;
+    $('toggle-guide-btn').setAttribute('aria-pressed', String(state.mapExpanded));
+
+    $('sg-badge').textContent = st.levelBadge;
+    $('sg-back-overview').textContent = st.parentLabel || U.backToOverview;
+    $('sg-back-overview').hidden = !st.parentStep;
     $('step-heading').textContent = st.title;
     $('step-summary').textContent = st.summaries[state.season];
+    $('sg-how').innerHTML = (st.howItWorks || []).map(([h, b]) =>
+      `<div class="sg-how-card"><h4>${esc(h)}</h4><p>${esc(b)}</p></div>`
+    ).join('');
+    $('sg-drill-title').textContent = st.drillTitle || '';
+    $('sg-drill').innerHTML = (st.drillTargets || []).map(dt =>
+      dt.kind === 'step'
+        ? `<button type="button" class="sg-drill-btn" data-drill-step="${esc(dt.target)}"><strong>${esc(dt.label)}</strong><small>${esc(dt.sub)}</small></button>`
+        : `<button type="button" class="sg-drill-btn" data-open-machine="${esc(dt.target)}" data-machine-mode="${dt.mode || 0}"><strong>${esc(dt.label)}</strong><small>${esc(dt.sub)}</small></button>`
+    ).join('');
     $('pc-tags').innerHTML = `<span class="pc-tags-label">${esc(U.activeTagsLabel)}</span>` +
       st.tags.map(code => `<button type="button" class="tag-chip" data-open-tag="${esc(code)}">${esc(code)}</button>`).join('');
 
@@ -528,7 +603,8 @@ dialog::backdrop{background:var(--cp-overlay)}
   function renderMachineSite() {
     const m = CONTENT.machines[state.activeMachine];
     if (!m) { state.activeMachine = null; $('machine-site').hidden = true; return; }
-    $('ms-to-map').textContent = U.backToMap;
+    const curStepName = CONTENT.steps[state.step]?.shortName || 'vista';
+    $('ms-to-map').textContent = `◀ Torna a ${curStepName}`;
     $('ms-select-lbl').textContent = U.machineSelectLabel;
     $('ms-select').innerHTML = Object.entries(CONTENT.machines)
       .map(([id, item]) => `<option value="${esc(id)}">${esc(item.shortTitle)}</option>`).join('');
@@ -761,6 +837,12 @@ dialog::backdrop{background:var(--cp-overlay)}
       openMachine(openM.dataset.openMachine, Number(openM.dataset.machineMode || 0), openM);
       return;
     }
+    const drillEl = e.target.closest('[data-drill-step]');
+    if (drillEl) {
+      goToStepById(drillEl.dataset.drillStep, true);
+      $('side-guide').scrollTop = 0;
+      return;
+    }
     const msMode = e.target.closest('[data-ms-mode]');
     if (msMode) {
       state.machineMode = Number(msMode.dataset.msMode);
@@ -800,8 +882,11 @@ dialog::backdrop{background:var(--cp-overlay)}
     if (selTag) { state.selectedTag = selTag.dataset.selectTag; renderModal(); return; }
     const locBtn = e.target.closest('[data-locate-tag]');
     if (locBtn) {
-      state.step = 1; // Mappa completa P13+P14
-      state.highlightTag = locBtn.dataset.locateTag;
+      const code = locBtn.dataset.locateTag;
+      const targetStep = CONTENT.tags[code]?.step || 'cavedio';
+      const idx = CONTENT.steps.findIndex(s => s.id === targetStep);
+      state.step = idx >= 0 ? idx : 1;
+      state.highlightTag = code;
       $('popup').close();
       render();
       focusHighlightedOnMap();
@@ -845,6 +930,11 @@ dialog::backdrop{background:var(--cp-overlay)}
       closeMachineToMap();
       return;
     }
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('g[data-drill-step]')) {
+      e.preventDefault();
+      goToStepById(e.target.dataset.drillStep, true);
+      return;
+    }
     if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('g[data-open-machine]')) {
       e.preventDefault();
       openMachine(e.target.dataset.openMachine, Number(e.target.dataset.machineMode || 0), e.target);
@@ -863,7 +953,13 @@ dialog::backdrop{background:var(--cp-overlay)}
         if (m && e.key === 'ArrowRight' && state.machinePart < m.parts.length - 1) { state.machinePart++; state.msTab = 'organs'; renderMachineSite(); }
         if (m && e.key === 'ArrowLeft' && state.machinePart > 0) { state.machinePart--; state.msTab = 'organs'; renderMachineSite(); }
       } else {
-        if (e.key === 'ArrowRight' && state.step < 1) { state.step++; state.highlightTag = null; render(); }
+        if (e.key === 'Escape' && state.step > 0) {
+          e.preventDefault();
+          const parentId = CONTENT.steps[state.step]?.parentStep || 'insieme';
+          goToStepById(parentId, true);
+          return;
+        }
+        if (e.key === 'ArrowRight' && state.step < CONTENT.steps.length - 1) { state.step++; state.highlightTag = null; render(); }
         if (e.key === 'ArrowLeft' && state.step > 0) { state.step--; state.highlightTag = null; render(); }
         if (e.key === '+' || e.key === '=') { e.preventDefault(); zoomAroundPoint(1.25); }
         if (e.key === '-' || e.key === '_') { e.preventDefault(); zoomAroundPoint(1 / 1.25); }
@@ -876,11 +972,18 @@ dialog::backdrop{background:var(--cp-overlay)}
     }
   });
 
-  for (let i = 0; i < 2; i++) {
-    $(`step-tab-${i}`).addEventListener('click', () => { state.step = i; state.highlightTag = null; render(); });
+  for (let i = 0; i < MACRO_STEPS.length; i++) {
+    $(`step-tab-${i}`).addEventListener('click', () => {
+      goToStepById(MACRO_STEPS[i], true);
+      $('side-guide').scrollTop = 0;
+    });
   }
-  $('prev-step').addEventListener('click', () => { if (state.step > 0) { state.step--; state.highlightTag = null; render(); } });
-  $('next-step').addEventListener('click', () => { if (state.step < 1) { state.step++; state.highlightTag = null; render(); } });
+  $('sg-back-overview').addEventListener('click', () => {
+    const parentId = CONTENT.steps[state.step]?.parentStep || 'insieme';
+    goToStepById(parentId, true);
+    $('side-guide').scrollTop = 0;
+  });
+  $('toggle-guide-btn').addEventListener('click', () => { state.mapExpanded = !state.mapExpanded; render(); });
   $('pz-in').addEventListener('click', () => zoomAroundPoint(1.3));
   $('pz-out').addEventListener('click', () => zoomAroundPoint(1 / 1.3));
   $('pz-layer').addEventListener('change', e => {
@@ -1001,8 +1104,19 @@ dialog::backdrop{background:var(--cp-overlay)}
     if (opener?.isConnected) opener.focus({ preventScroll: true });
   });
 
-  window.addEventListener('popstate', () => { if (state.activeMachine) closeMachineToMap(true); });
-  window.matchMedia('(max-width: 1120px)').addEventListener('change', render);
+  window.addEventListener('popstate', e => {
+    if (state.activeMachine) { closeMachineToMap(true); return; }
+    if (typeof e.state?.stepIdx === 'number') {
+      state.step = e.state.stepIdx;
+      state.highlightTag = null;
+      render();
+    } else if (state.step > 0) {
+      state.step = 0;
+      state.highlightTag = null;
+      render();
+    }
+  });
+  window.matchMedia('(max-width: 1260px)').addEventListener('change', render);
   window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', () => animator.refresh(document));
 
   render();

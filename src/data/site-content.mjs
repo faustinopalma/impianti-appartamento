@@ -1,57 +1,82 @@
 export const SITE_CONTENT = {
-  title: "Impianto Appartamento P13 · P14 — Schema Semplificato e Mappa Completa Pan & Zoom",
+  title: "Impianto Appartamento P13 · P14 — Architettura a Blocchi e Drill-Down",
   p14ValveLabels: ["#1 Studio*", "#2 Studio*", "#3 WC*", "#4 Cam3*", "#5 Cam3*"],
   ui: {
     brand: "Impianto P13 · P14",
     stepTabs: [
-      "1 · Home Semplificata",
-      "2 · Mappa Completa (Pan & Zoom)"
+      "🏠 1 · Insieme a Blocchi",
+      "🔧 2 · Cavedio Reale",
+      "🏢 3 · Pianta Piano 13",
+      "🏢 4 · Pianta Piano 14",
+      "🧠 5 · Controllo"
     ],
     stepTabsCompact: [
-      "1 · Semplificata",
-      "2 · Completa (Pan)"
+      "🏠 Insieme",
+      "🔧 Cavedio",
+      "🏢 P13",
+      "🏢 P14",
+      "🧠 Controllo"
     ],
     seasons: {
       winter: "❄ Inverno · Caldo",
-      summer: "☀ Estate · Isotermica",
+      summer: "☀ Estate · Deumidifica",
       peak: "☀+ Estate · Integrazione"
     },
     simBtn: "🎛 Simulatore",
     tagsBtn: "🏷 Sigle e Porte",
     guideBtn: "📘 Guida",
     themeLabel: "Cambia tema chiaro/scuro",
-    backToMap: "◀ Torna alla mappa",
+    backToOverview: "◀ Torna a Insieme a Blocchi",
+    backToMap: "◀ Torna alla vista",
+    expandMapBtn: "⛶ Tutta larghezza",
+    showGuideBtn: "📖 Mostra spiegazione",
     machineSelectLabel: "Componente:",
-    activeTagsLabel: "Sigle collegate:",
-    clickHint: "Trascina per fare Pan · Usa la rotellina o +/− per Zoom · Clicca qualsiasi componente per entrare nello spaccato interno",
+    activeTagsLabel: "Sigle in questa vista:",
+    clickHint: "Clicca un blocco per aprire il piano · Clicca un componente per il suo spaccato interno · Trascina o usa +/− per Pan & Zoom",
     rotateTitle: "Ruota il dispositivo in orizzontale",
-    rotateBody: "La mappa dinamica collega senza incroci cavedio tecnico, collettori RBM anello per anello, serpentine nei locali, deumidificatori, quadro elettrico e bus dati.",
-    rotatePcHint: "Su schermo orizzontale o PC puoi fare Pan & Zoom sulla tavola completa dei piani 13 e 14 ed entrare negli spaccati interni animati.",
+    rotateBody: "Esplora l'impianto con drill-down progressivo: dalla vista d'insieme a blocchi al cavedio tecnico, ai piani 13 e 14, al sistema di controllo fino allo spaccato interno di ogni componente.",
+    rotatePcHint: "Su schermo orizzontale o PC hai affiancati lo schema animato interattivo e la spiegazione passo-passo dei flussi.",
     legend: [
       { cls: "hot", label: "Acqua calda / ritorno" },
       { cls: "cool", label: "Acqua fredda" },
       { cls: "air", label: "Aria + condensa PP32" },
-      { cls: "bus", label: "Bus CAN / RS-485 / PLC" }
+      { cls: "bus", label: "Elettrico / CAN / RS-485" }
     ],
     layerFilters: [
       ["all", "Tutti i flussi"],
       ["hyd", "Acqua + Aria"],
       ["elec", "Elettrico + Bus"]
     ],
-    cameras: {
-      semplificato: [
-        { id: "fit", label: "Adatta tutto", box: [0, 0, 1780, 940] },
-        { id: "cavedio", label: "Cavedio", box: [10, 14, 520, 912] },
-        { id: "collettore", label: "Collettore + Stanze", box: [518, 14, 656, 700] },
-        { id: "deum", label: "Deumidificatore", box: [518, 708, 1250, 224] }
+    floorSubbars: {
+      2: [
+        { id: "piano13", label: "🗺 Pianta intera P13" },
+        { id: "loc_sala", label: "🛋 Sala, Cucina e Ripostiglio" },
+        { id: "loc_disimpegno_p13", label: "🚪 Disimpegno (RBM 7v + RNW)" },
+        { id: "loc_bagno1", label: "🚿 Bagno 1" },
+        { id: "loc_camera1", label: "🛏 Camera 1" }
       ],
-      completo: [
-        { id: "fit", label: "Panoramica", box: [0, 0, 2940, 1960] },
-        { id: "cavedio", label: "Cavedio", box: [12, 8, 636, 1120] },
-        { id: "p14", label: "Piano 14", box: [628, 20, 1400, 920] },
-        { id: "p13", label: "Piano 13", box: [628, 954, 1410, 986] },
-        { id: "rnw", label: "3 × Deumidif.", box: [2040, 20, 880, 1920] }
+      3: [
+        { id: "piano14", label: "🗺 Pianta intera P14" },
+        { id: "loc_studio", label: "💻 Studio / Soppalco e Scala" },
+        { id: "loc_vano_p14", label: "⚙ Vano Tecnico (14.2 + 2×RNW)" },
+        { id: "loc_bagno2", label: "🚿 Bagno 2" },
+        { id: "loc_camera3", label: "🛏 Camera 3 (Matrimoniale)" }
       ]
+    },
+    cameras: {
+      insieme: [{ id: "fit", label: "Adatta vista", box: [0, 0, 1520, 860] }],
+      cavedio: [{ id: "fit", label: "Adatta vista", box: [0, 0, 1520, 880] }],
+      piano13: [{ id: "fit", label: "Adatta pianta", box: [0, 0, 1620, 900] }],
+      piano14: [{ id: "fit", label: "Adatta pianta", box: [0, 0, 1620, 900] }],
+      controllo: [{ id: "fit", label: "Adatta schema", box: [0, 0, 1660, 900] }],
+      loc_sala: [{ id: "fit", label: "Adatta locale", box: [0, 0, 1560, 880] }],
+      loc_disimpegno_p13: [{ id: "fit", label: "Adatta locale", box: [0, 0, 1560, 880] }],
+      loc_bagno1: [{ id: "fit", label: "Adatta locale", box: [0, 0, 1560, 880] }],
+      loc_camera1: [{ id: "fit", label: "Adatta locale", box: [0, 0, 1560, 880] }],
+      loc_studio: [{ id: "fit", label: "Adatta locale", box: [0, 0, 1560, 880] }],
+      loc_vano_p14: [{ id: "fit", label: "Adatta locale", box: [0, 0, 1560, 880] }],
+      loc_bagno2: [{ id: "fit", label: "Adatta locale", box: [0, 0, 1560, 880] }],
+      loc_camera3: [{ id: "fit", label: "Adatta locale", box: [0, 0, 1560, 880] }]
     },
     msTabs: {
       organs: "⚙ Organi interni",
@@ -65,53 +90,393 @@ export const SITE_CONTENT = {
       ["aria", "Deumidificatori e Aria"],
       ["controllo", "Quadro, Bus e PLC"]
     ],
-    locateOnMap: "📍 Evidenzia e inquadra sulla Mappa Completa",
+    locateOnMap: "📍 Apri vista dedicata ed evidenzia",
     openInternalBtn: "⚙ Entra nel componente (spaccato animato)"
   },
   steps: [
     {
-      id: "semplificato",
-      title: "Versione 1 (Home) · Schema Semplificato (1 Piano + 1 Deumidificatore · Zero incroci)",
+      id: "insieme",
+      navTab: 0,
+      parentStep: null,
+      level: 0,
+      levelBadge: "LIVELLO 0 · VISTA D'INSIEME A BLOCCHI",
+      shortName: "Insieme a Blocchi",
+      title: "Architettura generale dell'impianto: dal condominio ai due piani e al sistema di controllo",
       summaries: {
-        winter: "Tutti gli elementi dell'impianto riuniti in un unico schema senza incroci: SAUTER + Taco inviano acqua climatica (~38,6 °C) ai flussometri RBM, ogni anello percorre la stanza e risale alla propria testina sul ritorno fino ad Apator ELF 2.",
-        summer: "Divisione estiva senza condensa: il pavimento riceve acqua protetta sopra rugiada (19 °C > 11,7 °C, Bagno escluso), mentre la valvola TECH apre l'acqua diretta a ~14 °C verso l'RNW 411 che deumidifica in modo isotermico (~26 °C).",
-        peak: "Con afa intensa (>27 °C) il secondo consenso PLC commuta la scheda RDZ in integrazione (300 m³/h), affiancando al pavimento radiante anche aria fresca (~19 °C) mentre la condensa scende nello scarico sifonato PP32."
+        winter: "Un solo ingresso condominiale nel Cavedio Tecnico (Mod. 13.2) serve sia il Piano 14 sia il Piano 13: in inverno invia acqua miscelata a 38,6 °C nei 12 circuiti a pavimento, mentre la linea verso i 3 deumidificatori resta chiusa.",
+        summer: "In estate il Cavedio sdoppia i compiti: invia acqua temperata a 19,0 °C nei pavimenti (sopra il punto di rugiada, così non condensano) e acqua fredda pura a ~14 °C ai deumidificatori per asciugare l'aria.",
+        peak: "Nel picco estivo (>27–29 °C e alta umidità) lavorano in sinergia pavimenti radianti (19 °C) e tutti e 3 i deumidificatori (2 al P14 + 1 al P13) alla portata massima di 300 m³/h in integrazione frigorifera."
       },
-      tags: ["MOD", "SAUTER", "TACO", "TECH", "ELF2", "COL13", "Z13", "RNW13", "RDZ", "PP32", "EPJ", "SND", "BMS", "PLC13", "QE-A", "TR3"]
+      howItWorks: [
+        ["1 · Un unico punto di consegna per due piani", "I piani 13 e 14 non hanno allacci condominiali separati: tutto il fluido termico entra ed esce attraverso il Modulo d'Utenza 13.2 nel cavedio esterno, contabilizzato da un solo contatore Apator ELF 2."],
+        ["2 · Due temperature diverse generate nel cavedio", "Dai 2 tubi condominiali il cavedio ricava 4 tubi verso casa: una linea diretta (~14 °C estivi) per far condensare l'umidità nei deumidificatori e una linea rimescolata (38,6 °C inv / 19 °C est) per i pavimenti."],
+        ["3 · Divisione tra calore sensibile e umidità nei piani", "Ogni piano ha un collettore RBM per le serpentine a pavimento (7 anelli al P13, 5 al P14; bagni spenti in estate) e unità canalizzate RDZ RNW 411 nel controsoffitto (1 al P13, 2 in cascata al P14)."],
+        ["4 · Regia distribuita su due PLC e un solo display", "Due controllori EVCO c-pro 3 (uno per piano) leggono 5 sonde da incasso 503 più il display unico EPJgraph in Sala collegato via CANbus, coordinando testine, pompa, valvole e schede RDZ."]
+      ],
+      drillTitle: "🔍 Clicca un blocco sulla mappa o qui sotto per scendere nel dettaglio (Livello 1):",
+      drillTargets: [
+        { kind: "step", target: "cavedio", label: "🔧 1 · Apri Cavedio Tecnico (Mod. 13.2)", sub: "Capisci i 4 tubi e il rimescolamento SAUTER" },
+        { kind: "step", target: "piano13", label: "🏢 2 · Apri Piano 13 (Zona Inferiore)", sub: "Collettore 7 vie (Sala, Bagno1, Cam1) + 1 RNW" },
+        { kind: "step", target: "piano14", label: "🏢 3 · Apri Piano 14 (Zona Superiore)", sub: "Collettore 5 vie + 2 RNW in cascata (48%/61%)" },
+        { kind: "step", target: "controllo", label: "🧠 4 · Apri Sistema di Controllo", sub: "Quadro QE-A, reti CAN/Modbus e 14 uscite PLC" }
+      ],
+      tags: ["MOD", "SAUTER", "TACO", "TECH", "ELF2", "COL14", "COL13", "RNW14-1", "RNW14-2", "RNW13", "EPJ", "PLC13", "PLC14", "QE-A"]
     },
     {
-      id: "completo",
-      title: "Versione 2 · Impianto Completo Abitazione (Piani 13 e 14 + 3 Deumidificatori · Pan & Zoom)",
+      id: "cavedio",
+      navTab: 1,
+      parentStep: "insieme",
+      parentLabel: "◀ Torna a Insieme a Blocchi",
+      level: 1,
+      levelBadge: "LIVELLO 1 · CAVEDIO TECNICO REALE (MODULO 13.2)",
+      shortName: "Cavedio Tecnico",
+      title: "Dentro il Cavedio Tecnico: perché i tubi si dividono e come funziona il rimescolamento",
       summaries: {
-        winter: "Tavola completa 2940×1960 senza incroci: un unico ingresso nel cavedio alimenta i 5 anelli P14 (Studio, Bagno2, Camera3) e i 7 anelli P13 (4×Sala, 1×Bagno1, 2×Camera1), con ritorni ad archi annidati su Apator ELF 2.",
-        summer: "TECH (P13·OUT2) invia acqua a ~14 °C ai 3 RNW 411 (2 al P14 + 1 al P13); SAUTER miscela a 19 °C per i collettori RBM escludendo Bagno1 (OUT9) e Bagno2 (OUT5). Usa Pan & Zoom o i salti rapidi in basso per esplorare ogni zona.",
-        peak: "Massimo carico estivo sui due piani: al P14 lavorano in cascata entrambi gli RNW 411 (48% e 61% UR) a 300 m³/h (OUT3, OUT9) insieme all'RNW P13 (OUT10), coordinati da PLC13, PLC14 ed EPJgraph tramite dorsale CANbus."
+        winter: "L'acqua condominiale entra a ~43 °C in alto a destra: a sinistra la valvola TECH sbarra la via ai deumidificatori; al centro la 3-vie SAUTER rimescola l'acqua a 43 °C con una quota di ritorno a ~31 °C dal 3° tubo per mandare 38,6 °C nei pavimenti.",
+        summer: "Dall'entrata a ~14 °C nascono due regimi: a sinistra TECH si apre mandando 14 °C puri nel 1° tubo (deumidificatori); al centro SAUTER rimescola poca acqua a 14 °C con molto ritorno a ~22 °C per salire a 19,0 °C sopra rugiada nel 2° tubo.",
+        peak: "Anche al massimo carico estivo la SAUTER protegge il parquet mantenendo il 2° tubo ≥ 19,0 °C grazie al rimescolamento, mentre il 1° tubo porta tutta la potenza frigorifera a ~14 °C ai 3 deumidificatori."
       },
-      tags: ["MOD", "SAUTER", "TACO", "TECH", "ELF2", "COL14", "Z14", "RNW14-1", "RNW14-2", "COL13", "Z13", "RNW13", "RDZ", "PP32", "EPJ", "SND", "BMS", "PLC13", "PLC14", "QE-A", "TR3"]
+      howItWorks: [
+        ["① Perché in alto il tubo primario si divide in due?", "Perché i due impianti di casa richiedono temperature incompatibili: in estate ai deumidificatori serve acqua fredda pura (~14 °C, sotto rugiada) che scende a sinistra attraverso la valvola on/off TECH, mentre il pavimento non può ricevere acqua a 14 °C altrimenti si bagnerebbe di condensa."],
+        ["② Il «Rimescolamento» centrale: perché il 3° tubo rientra nella SAUTER?", "Guardando il cavedio sembra un intreccio controintuitivo: il 3° tubo dal basso (Ritorno Pannelli) sale e manda un ramo laterale dentro la valvola a 3 vie SAUTER sul 2° tubo. È un ricircolo climatico voluto: in inverno smorza i 43 °C condominiali col ritorno tiepido (~31 °C) ottenendo 38,6 °C; in estate tempra i 14 °C col ritorno (~22 °C) ottenendo 19,0 °C sicuri sopra il punto di rugiada."],
+        ["③ Il bilancio delle portate sul contatore Apator ELF 2", "La pompa Taco ES2 fa girare nei pavimenti più acqua (es. 950 L/h) di quanta ne prelevi dal condominio (es. 600 L/h), perché 350 L/h girano in anello nel ponte di rimescolamento. I restanti 600 L/h non ricircolati proseguono a destra, si uniscono al 4° tubo (Ritorno Deumidif.) e attraversano Apator ELF 2 tornando al condominio."],
+        ["④ Ordine reale dei 4 tubi in basso (da sinistra a destra)", "Aprendo lo sportello: ① Mandata Deumidificatore · ② Mandata Pannelli (sotto Taco + sonda NTC) · ③ Ritorno Pannelli · ④ Ritorno Deumidificatore. Il contatore blu all'estrema destra riguarda solo l'acqua potabile dei rubinetti (fuori scope termico)."]
+      ],
+      drillTitle: "⚙ Clicca un componente per vedere come è fatto dentro (Livello 2):",
+      drillTargets: [
+        { kind: "machine", target: "valvola_sauter", mode: 0, label: "⚙ Valvola 3-vie SAUTER (Rimescolamento)", sub: "Otturatore a 3 porte, capsula a cera e logica PI" },
+        { kind: "machine", target: "pompa_taco", mode: 0, label: "⚙ Circolatore Taco ES2 + Sonda NTC", sub: "Rotore ECM, prevalenza e pozzetto NTC mandata" },
+        { kind: "machine", target: "valvola_tech", mode: 1, label: "⚙ Valvola Freddo TECH 230 V NC", sub: "Intercettazione acqua 14 °C verso i 3 RNW" },
+        { kind: "machine", target: "contatore_elf2", mode: 0, label: "⚙ Contatore Energia Apator ELF 2", sub: "Turbina induttiva e calcolo kWh con 2 sonde Pt500" },
+        { kind: "machine", target: "modulo_utenza", mode: 2, label: "⚙ Confronto Schema Tipo vs Modulo 13.2", sub: "Differenza tra valvola comune n.9 e posa reale" }
+      ],
+      tags: ["MOD", "SAUTER", "TACO", "TECH", "ELF2", "PLC13"]
+    },
+    {
+      id: "piano13",
+      navTab: 2,
+      parentStep: "insieme",
+      parentLabel: "◀ Torna a Insieme a Blocchi",
+      level: 1,
+      levelBadge: "LIVELLO 1 · PLANIMETRIA REALE PIANO 13",
+      shortName: "Pianta Piano 13",
+      title: "Planimetria reale del Piano 13: clicca un locale per aprire la sua vista dedicata dal vivo",
+      summaries: {
+        winter: "Dal Cavedio (a sinistra sul pianerottolo) i tubi 20×15 entrano nel Collettore RBM 7 vie del Disimpegno: 4 anelli scaldano Sala e Cucina (OUT 8), 1 il Bagno 1 (OUT 9) e 2 la Camera 1 (OUT 11). Nel controsoffitto RNW 1 è spento.",
+        summer: "L'acqua a 19,0 °C rinfresca Sala/Cucina (23,5 °C) e Camera 1 (25,0 °C), mentre il Bagno 1 resta spento (OUT 9 OFF). Dal controsoffitto h. 2,40 m del Disimpegno, RNW 1 soffia aria secca verso Sala (M170+M220) e Camera 1 (M160).",
+        peak: "Oltre i 27 °C si chiude anche OUT 10: RNW 1 sale a 300 m³/h in integrazione frigorifera mandando aria fresca (~16–19 °C) dalle bocchette 300×150 e scaricando l'acqua di condensa nel sifone PP32 del Bagno 1."
+      },
+      howItWorks: [
+        ["1 · Aderenza alla pianta reale dell'abitazione", "A sinistra trovi il Pianerottolo col Cavedio 13.2 e la porta blindata 90×210; entrando c'è il Soggiorno a doppia altezza (h. 5,80 m) con la scala elicoidale, in alto il Ripostiglio 1 (QE-A + PLC), al centro l'Angolo Cottura, quindi Disimpegno, Bagno 1 e Camera 1 affacciati sul lungo balcone."],
+        ["2 · Il Disimpegno h. 2,40 m è il cuore di distribuzione", "La posizione centrale del Disimpegno permette di servire tutto il piano senza incroci: a parete c'è la cassetta C P13.2 del collettore 7 vie (S·S·S·S·B1·C1·C1); a soffitto la botola del deumidificatore RNW 411 con ripresa R 300 m³/h."],
+        ["3 · Zoom semantico su ogni singolo locale", "Clicca direttamente su una stanza nella pianta (oppure usa la barra dei locali in alto) per entrare nella vista dedicata di quel locale con soffitti, pareti, bocchette reali, placche 503 e serpentine nel pavimento."]
+      ],
+      drillTitle: "🔍 Clicca un locale per aprire la sua Vista Reale Dedicata (Livello 2):",
+      drillTargets: [
+        { kind: "step", target: "loc_sala", label: "🛋 Sala, Angolo Cottura e Ripostiglio (29,1 m²)", sub: "Scala h. 5,80 m, EPJgraph, QE-A, M170/M220 e 4 anelli S" },
+        { kind: "step", target: "loc_disimpegno_p13", label: "🚪 Disimpegno: Botola RNW + Collettore 7 Vie", sub: "Vista dal vivo della cassetta RBM da sx e botola soffitto" },
+        { kind: "step", target: "loc_bagno1", label: "🚿 Bagno 1 (2,6 m² · Doccia 80×160)", sub: "Blocco estivo OUT 9, sifone PP32, VMC R80 e IRSAP" },
+        { kind: "step", target: "loc_camera1", label: "🛏 Camera 1 (12,1 m² · Matrimoniale P13)", sub: "Bocchetta M160 sopra-porta, Sonda 503 e 2 anelli C1" }
+      ],
+      tags: ["COL13", "Z13", "RNW13", "RDZ", "PP32", "EPJ", "SND", "PLC13", "QE-A"]
+    },
+    {
+      id: "piano14",
+      navTab: 3,
+      parentStep: "insieme",
+      parentLabel: "◀ Torna a Insieme a Blocchi",
+      level: 1,
+      levelBadge: "LIVELLO 1 · PLANIMETRIA REALE PIANO 14",
+      shortName: "Pianta Piano 14",
+      title: "Planimetria reale del Piano 14 (allineata sopra il P13): clicca un locale per lo zoom reale",
+      summaries: {
+        winter: "Salendo la scala elicoidale si sbarca sul Soppalco/Studio (11,3 m²) affacciato sul vuoto h. 5,80 m: il collettore «14.2» a 5 vie scalda Studio (OUT 4), Bagno 2 (OUT 5) e Camera 3 (OUT 6), mentre i 2 deumidificatori a soffitto restano spenti.",
+        summer: "In estate ordinaria Bagno 2 resta escluso (OUT 5 OFF). Nel Vano Tecnico parte per primo RNW 1 (soglia 48% UR su OUT 1), mentre nel Disimpegno RNW 2 (soglia 61% UR su OUT 8) rimane in stand-by automatico.",
+        peak: "Con afa intensa (>61% UR o >29 °C) il PLC P14 avvia in cascata anche il 2° deumidificatore RNW 2 nel Disimpegno: entrambe le macchine spingono aria fresca a 300 m³/h sulle bocchette M170 di Studio e Camera 3."
+      },
+      howItWorks: [
+        ["1 · Perfetto allineamento verticale col Piano 13 sottostante", "Confrontando le due piante noti subito che Scala elicoidale, Vano Tecnico/Ripostiglio, Disimpegni, Bagni (Bagno 2 sopra Bagno 1) e Camere (Camera 3 sopra Camera 1) combaciano in verticale per il passaggio diretto di montanti e canali."],
+        ["2 · Perché al Piano 14 servono 2 deumidificatori in cascata?", "Attraverso il vuoto a doppia altezza (h. 5,80 m) della scala a chiocciola, l'aria più calda e umida del soggiorno sale per convezione al P14: per questo Studio ha setpoint estivo 23,0 °C e ci sono due RNW tarati a 48% e 61% UR."],
+        ["3 · Clicca qualsiasi locale per entrare nella vista reale", "Ogni stanza sulla pianta apre uno spaccato ambientale dedicato fedele alle foto (inclusa la cassetta «14.2» coi tubi che entrano da destra e la scatola arancione del PLC EVCO P14)."]
+      ],
+      drillTitle: "🔍 Clicca un locale per aprire la sua Vista Reale Dedicata (Livello 2):",
+      drillTargets: [
+        { kind: "step", target: "loc_studio", label: "💻 Studio / Soppalco e Zona Scala (11,3 m²)", sub: "Affaccio su doppia altezza, 2×M170, Sonda 23 °C e OUT 4" },
+        { kind: "step", target: "loc_vano_p14", label: "⚙ Vano Tecnico e Disimpegno (14.2 + 2×RNW)", sub: "PLC P14, collettore 5 vie da dx e cascata 48% / 61% UR" },
+        { kind: "step", target: "loc_bagno2", label: "🚿 Bagno 2 (2,8 m² · Doccia 80×170)", sub: "Blocco estivo OUT 5, VMC R80 a soffitto, PP32 e IRSAP" },
+        { kind: "step", target: "loc_camera3", label: "🛏 Camera 3 / «Cam 2» (16,1 m² · Matrimoniale)", sub: "Bocchetta M170, Sonda Modbus #3 e 3 anelli OUT 6" }
+      ],
+      tags: ["COL14", "Z14", "RNW14-1", "RNW14-2", "RDZ", "PP32", "SND", "PLC14", "EPJ"]
+    },
+    {
+      id: "controllo",
+      navTab: 4,
+      parentStep: "insieme",
+      parentLabel: "◀ Torna a Insieme a Blocchi",
+      level: 1,
+      levelBadge: "LIVELLO 1 · SISTEMA ELETTRICO E DI CONTROLLO",
+      shortName: "Sistema di Controllo",
+      title: "Architettura elettrica e digitale: Quadro QE-A, 4 bus di comunicazione e 14 uscite relè",
+      summaries: {
+        winter: "Q3 alimenta i 2 PLC (230 V via F3.3) e le 5 sonde 503 (24 V SELV via TR3). PLC P13 legge T_est (5,6 °C) dal BMS su Slave 62, calcola 38,6 °C sulla curva climatica, regola SAUTER tramite AI1 NTC e chiude le testine di zona + OUT1 Pompa (rit. 60 s).",
+        summer: "Le sonde 503 e l'EPJgraph calcolano i punti di rugiada (11,7 °C al P13, 8,9 °C al P14): i PLC bloccano i relè dei due bagni (P13·OUT9, P14·OUT5), aprono OUT2 (TECH Cool) e inviano i consensi di deumidificazione alle schede RDZ alimentate da Q4.",
+        peak: "Ai consensi Deumidifica (P13·OUT3, P14·OUT1, P14·OUT8) si affiancano i relè Integrazione (P13·OUT10, P14·OUT3, P14·OUT9), che commutano la presa 2 dell'autotrasformatore su tutte e 3 le schede RDZ (300 m³/h)."
+      },
+      howItWorks: [
+        ["1 · Separazione netta nel Quadro QE-A: Q3 vs TR3 vs Q4", "Q3 protegge l'intelligenza: 230 V ai PLC e alle testine elettrotermiche (F3.3) più il trasformatore TR3 100 VA che isola a 24 V SELV le sonde nelle stanze (F3.1/F3.2). Q4 porta invece i 230 V di potenza ai compressori RDZ. Per manutenzione vanno spenti entrambi!"],
+        ["2 · Tre protocolli diversi che non vanno confusi", "• CANbus (CAN+/CAN-): rete veloce paritetica che unisce EPJgraph in Sala, PLC P13 e PLC P14.\n• Modbus Master (porta A2/B2, 19200 8N1): ogni PLC interroga le proprie sonde da incasso 503.\n• Modbus Slave 62 (porta A1/B1 solo su P13, 9600 8N2): il condominio scrive T_esterna e stagione."],
+        ["3 · I relè con lo stesso numero sui due PLC fanno cose diverse!", "Ogni EVCO numera le proprie uscite da OUT1 in su: ad esempio P13·OUT8 apre le 4 testine della Sala, mentre P14·OUT8 avvia la deumidificazione del secondo RNW superiore. Conta sempre la coppia (Piano + OUT)."],
+        ["4 · Il PLC propone, la scheda RDZ dispone", "I PLC non accendono mai direttamente il compressore frigorifero: chiudono un contatto pulito. La scheda RDZ 0701448 a bordo macchina avvia prima il ventilatore e dà tensione al compressore solo se la sonda gialla NTC conferma acqua ≤ 23 °C (stop > 24 °C)."]
+      ],
+      drillTitle: "⚙ Approfondisci l'elettronica interna di ciascun apparato (Livello 2):",
+      drillTargets: [
+        { kind: "machine", target: "quadro_qea", mode: 0, label: "⚙ Quadro QE-A (Q3 · Trasf. TR3 · Q4)", sub: "Schema unifilare, fusibili F3.1–F3.3 e isolamento SELV" },
+        { kind: "machine", target: "plc_evco", mode: 0, label: "⚙ PLC EVCO c-pro 3 (P13 43 I/O vs P14 28 I/O)", sub: "Confronto morsettiere, porte seriali e algoritmi Domo" },
+        { kind: "machine", target: "pannello_epj_sonde", mode: 0, label: "⚙ Display EPJgraph e Sonde Modbus 503", sub: "Trama RS-485, registri 1000–1047 e punto di rugiada" },
+        { kind: "machine", target: "scheda_rdz", mode: 2, label: "⚙ Scheda RDZ 0701448 e Blocco Acqua >24 °C", sub: "Ingressi ID1/ID2/ID3, autotrasformatore 6 tap e LED" }
+      ],
+      tags: ["QE-A", "TR3", "EPJ", "SND", "BMS", "PLC13", "PLC14", "RDZ", "SAUTER", "TACO", "TECH", "COL13", "COL14"]
+    },
+    {
+      id: "loc_sala",
+      navTab: 2,
+      parentStep: "piano13",
+      parentLabel: "◀ Torna a Pianta Piano 13",
+      level: 2,
+      levelBadge: "LIVELLO 2 · VISTA REALE LOCALE · PIANO 13",
+      shortName: "P13 · Sala e Cucina",
+      title: "P13 · Sala / Soggiorno, Angolo Cottura e Ripostiglio (29,1 + 1,7 m²)",
+      summaries: {
+        winter: "Sotto il parquet corrono in parallelo i 4 anelli «S, S, S, S» comandati insieme dall'uscita OUT 8 (acqua a 38,6 °C, setpoint 21,5 °C letto dal display EPJgraph a parete). Le due bocchette M170 e M220 sopra l'angolo cottura sono ferme.",
+        summer: "Il pavimento raffresca dolcemente con acqua a 19,0 °C (sopra il punto di rugiada 11,7 °C calcolato dal display EPJgraph), mentre dalla veletta h. 2,40 m sopra i fuochi le bocchette M220 e M170 immettono aria asciutta isotermica.",
+        peak: "Oltre i 27 °C le bocchette lineari M220 e M170 (300×150 mm) immettono anche aria fresca (~16–19 °C) prodotta dal deumidificatore del Disimpegno, affiancando il raffrescamento a pavimento."
+      },
+      howItWorks: [
+        ["1 · Dove trovare i dispositivi dal vivo in questo ambiente", "• A parete nella zona giorno: il display touch unico EVCO EPJgraph (misura T+UR della Sala e comanda sia P13 sia P14 via CANbus).\n• Nel Ripostiglio 1 (1,7 m², accanto all'attacco lavatrice): il Quadro Elettrico QE-A (Q3/TR3/Q4) e la scatola incassata del PLC P13 (43 I/O)."],
+        ["2 · Ribassamento cucina h. 2,40 m e bocchette aria", "Sopra il blocco cucina (4 fuochi + lavello) il controsoffitto scende a h. 2,40 m per ospitare i canali provenienti dal Disimpegno: soffiano due bocchette 300×150 mm (M220 lato pranzo/vetrata 245×240 e M170 lato scala). L'estrazione cappa/VMC è separata."],
+        ["3 · Scala elicoidale, doppia altezza h. 5,80 m e 4 anelli S", "La zona soggiorno verso l'ingresso è a tutta altezza (h. 5,80 m) con scala a chiocciola verso lo Studio P14. Sotto il parquet i 4 anelli P13-A.2-1a/b/c/d lavorano insieme su OUT 8 per coprire i 29,1 m² con basse perdite di carico."]
+      ],
+      drillTitle: "⚙ Clicca un componente installato in Sala / Ripostiglio (Livello 3):",
+      drillTargets: [
+        { kind: "machine", target: "pannello_epj_sonde", mode: 0, label: "⚙ Display Touch EVCO EPJgraph (Sala)", sub: "Sonda integrata T+UR e commutazione CANbus P13⇄P14" },
+        { kind: "machine", target: "quadro_qea", mode: 0, label: "⚙ Quadro Elettrico QE-A (Ripostiglio 1)", sub: "Interruttori Q3, Q4 e trasformatore 24V SELV TR3" },
+        { kind: "machine", target: "plc_evco", mode: 0, label: "⚙ PLC EVCO c-pro 3 P13 (43 I/O)", sub: "Regolatore Master P13 + porta BMS Slave #62" },
+        { kind: "machine", target: "pavimento_radiante", mode: 0, label: "⚙ Spaccato Parquet e 4 Anelli «S» (OUT 8)", sub: "Stratigrafia Kilma Super Strong e protezione rugiada" }
+      ],
+      tags: ["Z13", "EPJ", "QE-A", "TR3", "PLC13", "COL13", "RNW13"]
+    },
+    {
+      id: "loc_disimpegno_p13",
+      navTab: 2,
+      parentStep: "piano13",
+      parentLabel: "◀ Torna a Pianta Piano 13",
+      level: 2,
+      levelBadge: "LIVELLO 2 · VISTA REALE LOCALE · PIANO 13",
+      shortName: "P13 · Disimpegno Tecnico",
+      title: "P13 · Disimpegno (h. 2,40 m): Botola Deumidificatore RNW 411 e Cassetta Collettore 7 Vie",
+      summaries: {
+        winter: "Aprendo lo sportello a muro C P13.2 vedi i 2 tubi coibentati entrare da SINISTRA: l'acqua a 38,6 °C passa nella barra rossa inferiore (7 flussimetri) e torna nella barra blu superiore (7 testine S·S·S·S·B1·C1·C1 tutte attive). Sopra la botola, RNW 411 è spento.",
+        summer: "Nella cassetta RBM la 5ª testina «B1» (Bagno 1, OUT 9) resta chiusa mentre le 4 «S» e le 2 «C1» fanno circolare acqua a 19 °C. Nel controsoffitto sopra la griglia R 300 m³/h, RNW 411 asciuga l'aria (>59% UR) e scarica condensa nel tubo PP32 verso Bagno 1.",
+        peak: "Con T > 27 °C la scheda RDZ a bordo macchina attiva anche il 2° consenso (OUT 10): il ventilatore passa a 300 m³/h mandando aria fresca a Sala e Camera 1."
+      },
+      howItWorks: [
+        ["1 · A parete: come leggere dal vivo il Collettore RBM 7 vie", "A differenza del P14, qui al P13 i tubi principali entrano da SINISTRA con due termometri analogici tondi (rosso sotto = mandata con flussimetri; blu sopra = ritorno con testine bianche). Dietro le testine sulla lamiera e sul fronte si leggono S, S, S, S (OUT 8 Sala), B1 (OUT 9 Bagno 1) e C1, C1 (OUT 11 Camera 1)."],
+        ["2 · A soffitto: botola d'ispezione e griglia R 300 m³/h", "Alzando lo sguardo nel corridoio (ribassato a h. 2,40 m) trovi la griglia di ripresa R 300 m³/h e la botola d'accesso al deumidificatore orizzontale RDZ RNW 411, alimentato dai tubi acqua fredda 20×15 (~14 °C)."],
+        ["3 · Scarico condensa sifonato PP32 verso il Bagno 1", "Il vapore acqueo condensato dalla batteria fredda esce dal fianco destro della macchina tramite un tubo PP32 dotato di sifone (per bloccare gli odori) che si innesta nello scarico del Bagno 1 adiacente."]
+      ],
+      drillTitle: "⚙ Clicca un componente di questa nicchia tecnica (Livello 3):",
+      drillTargets: [
+        { kind: "machine", target: "collettore_rbm", mode: 0, label: "⚙ Collettore RBM 7 Vie (C P13.2)", sub: "Funzionamento interno testina a cera 230V e flussimetro" },
+        { kind: "machine", target: "deumidificatore_rnw", mode: 0, label: "⚙ Deumidificatore RDZ RNW 411 (#1 P13)", sub: "Batteria H₂O 14 °C + circuito frigorifero R134a" },
+        { kind: "machine", target: "scheda_rdz", mode: 0, label: "⚙ Scheda Bordo Macchina RDZ 0701448", sub: "Consensi OUT 3 / OUT 10 e blocco acqua >23 °C" }
+      ],
+      tags: ["COL13", "RNW13", "RDZ", "PP32", "Z13"]
+    },
+    {
+      id: "loc_bagno1",
+      navTab: 2,
+      parentStep: "piano13",
+      parentLabel: "◀ Torna a Pianta Piano 13",
+      level: 2,
+      levelBadge: "LIVELLO 2 · VISTA REALE LOCALE · PIANO 13",
+      shortName: "P13 · Bagno 1",
+      title: "P13 · Bagno 1 (2,6 m² · Doccia 80×160): perché in estate il pavimento è escluso",
+      summaries: {
+        winter: "L'uscita OUT 9 apre la 5ª testina «B1» sul collettore del disimpegno: l'anello P13-A.2-4 (262 W) scalda le piastrelle davanti a lavabo e sanitari (escludendo il piatto doccia 80×160). A parete c'è anche lo scaldasalviette elettrico IRSAP Ares.",
+        summer: "Il pavimento del Bagno 1 resta COMPLETAMENTE FERMO (OUT 9 = OFF, «Attiva in Estate = No»): nessuna circolazione fredda sotto i piedi scalzi né rischio di condensa col vapore della doccia!",
+        peak: "Anche in pieno picco estivo l'anello B1 rimane chiuso; la sonda 503 Modbus #2 continua a misurare T e UR mentre il sifone a muro riceve la condensa PP32 scaricata dal deumidificatore del disimpegno."
+      },
+      howItWorks: [
+        ["1 · Esclusione estiva voluta («Attiva in Estate = No»)", "Anche se sul display compare una temperatura estiva memorizzata (24,5 °C), il flag «Attiva in Estate» è su NO: il PLC P13 non eccita mai OUT 9 in modalità estiva."],
+        ["2 · Estrazione VMC R80 separata dal deumidificatore", "La bocchetta a soffitto 200×150 mm (R80, 80 m³/h) aspira l'aria umida e gli odori espellendoli nella colonna VMC condominiale: l'aria del bagno NON entra mai nel ricircolo del deumidificatore RNW 411."],
+        ["3 · Sonda 503 Modbus #2, IRSAP Ares e scarico PP32", "A parete trovi la placca 503 con sonda NewtOhm SND-mTH (indirizzo Modbus #2 su P13), lo scaldasalviette elettrico autonomo IRSAP Ares (utilizzabile anche a impianto spento) e l'innesto sifonato PP32 della condensa."]
+      ],
+      drillTitle: "⚙ Approfondisci i componenti del Bagno 1 (Livello 3):",
+      drillTargets: [
+        { kind: "machine", target: "pannello_epj_sonde", mode: 1, label: "⚙ Sonda da incasso 503 NewtOhm (Modbus #2)", sub: "Alimentazione 24V SELV e lettura digitale RS-485" },
+        { kind: "machine", target: "pavimento_radiante", mode: 1, label: "⚙ Anello B1 e Blocco Estivo Bagni", sub: "Perché i bagni sono interdetti in raffrescamento" },
+        { kind: "machine", target: "collettore_rbm", mode: 0, label: "⚙ Testina #5 «B1» su Collettore P13", sub: "Valvola 230V NC pilotata da P13·OUT 9" }
+      ],
+      tags: ["Z13", "SND", "PP32", "COL13"]
+    },
+    {
+      id: "loc_camera1",
+      navTab: 2,
+      parentStep: "piano13",
+      parentLabel: "◀ Torna a Pianta Piano 13",
+      level: 2,
+      levelBadge: "LIVELLO 2 · VISTA REALE LOCALE · PIANO 13",
+      shortName: "P13 · Camera 1",
+      title: "P13 · Camera 1 (12,1 m² · h. 2,70 m): 2 anelli gemelli «C1», Sonda 503 e Bocchetta M160",
+      summaries: {
+        winter: "La sonda 503 Modbus #1 (gruppo Notte) governa l'uscita OUT 11 che apre insieme le ultime 2 testine «C1 + C1» sul collettore: i due anelli P13-A.2-5a e 5b scaldano uniformemente i 12,1 m² fino alla porta-finestra 140×240 sul balcone.",
+        summer: "Il parquet raffresca a 19,0 °C (setpoint Camera 1: 25,0 °C) mentre dalla veletta sopra la porta d'ingresso la bocchetta lineare M160 (300×150 mm) immette 160 m³/h di aria deumidificata silenziosa.",
+        peak: "Oltre i 27 °C la bocchetta M160 immette aria fresca (~16–19 °C) dal deumidificatore del Disimpegno; l'aria ambiente torna verso la griglia R 300 m³/h transitando sotto porta nel corridoio."
+      },
+      howItWorks: [
+        ["1 · Due circuiti radianti sotto un'unica stanza (C1 + C1)", "Per coprire i 12,1 m² e compensare lo scambio termico della grande porta-finestra 140×240 sul balcone, il pavimento è diviso in due anelli (5a interno e 5b lato vetrata) cablati in parallelo sull'uscita P13·OUT 11."],
+        ["2 · Bocchetta M160 sopra la porta e ricircolo silenzioso", "Dal ribassamento h. 2,40 m del Disimpegno si affaccia direttamente sopra la porta della camera la bocchetta 300×150 mm (M160), evitando lunghi canali rumorosi sopra il letto."],
+        ["3 · Sonda a parete 503 (Modbus #1 · Gruppo Notte)", "La placca 503 accanto all'ingresso ospita la sonda NewtOhm SND-mTH con indirizzo Modbus #1 del Piano 13: invia al PLC temperatura, umidità relativa e punto di rugiada."]
+      ],
+      drillTitle: "⚙ Approfondisci i componenti di Camera 1 (Livello 3):",
+      drillTargets: [
+        { kind: "machine", target: "pannello_epj_sonde", mode: 1, label: "⚙ Sonda 503 Camera 1 (Modbus #1 P13)", sub: "Sensore digitale T+UR e calcolo rugiada" },
+        { kind: "machine", target: "pavimento_radiante", mode: 0, label: "⚙ Doppio Anello Parquet C1 + C1 (OUT 11)", sub: "Posa ravvicinata lato vetrata balcone" },
+        { kind: "machine", target: "deumidificatore_rnw", mode: 0, label: "⚙ Bocchetta M160 e Circuito Aria RNW", sub: "Mandata sopra-porta e ripresa nel disimpegno" }
+      ],
+      tags: ["Z13", "SND", "COL13", "RNW13"]
+    },
+    {
+      id: "loc_studio",
+      navTab: 3,
+      parentStep: "piano14",
+      parentLabel: "◀ Torna a Pianta Piano 14",
+      level: 2,
+      levelBadge: "LIVELLO 2 · VISTA REALE LOCALE · PIANO 14",
+      shortName: "P14 · Studio / Soppalco",
+      title: "P14 · Studio / Soppalco e Zona Scala (11,3 m² · affaccio su doppia altezza h. 5,80 m)",
+      summaries: {
+        winter: "Salendo dalla Sala tramite la scala a chiocciola si arriva sul Soppalco/Studio: i 2 anelli P14-A.2-1a e 1b (uscita OUT 4) integrano il calore che sale naturalmente dal soggiorno sottostante per mantenere 21,5 °C.",
+        summer: "Poiché l'aria calda della zona giorno sale attraverso il vano scala h. 5,80 m, lo Studio ha il setpoint estivo più fresco (23,0 °C su Modbus #1 P14), servito dai 2 anelli a pavimento (19 °C) e da 2 bocchette M170 (300×150 mm).",
+        peak: "Nel picco estivo entrambe le bocchette M170 soffiano aria deumidificata e raffrescata dai deumidificatori del Piano 14, spezzando la stratificazione di calore in cima alla scala."
+      },
+      howItWorks: [
+        ["1 · Effetto camino sulla doppia altezza h. 5,80 m", "Il parapetto dello Studio si affaccia direttamente sul Soggiorno P13: fisicamente l'aria più calda e leggera sale verso il soffitto del P14. Per questo la sonda 503 dello Studio è impostata in estate a 23,0 °C (contro i 25,0 °C delle camere)."],
+        ["2 · «Studio» sul display = «Zona scala» nell'appunto PLC", "Nella configurazione del pannello DOMO la zona associata a Modbus #1 e all'uscita P14·OUT 4 è chiamata «Studio», corrispondente alla dicitura manoscritta «Zona scala» sull'appunto dell'installatore."],
+        ["3 · Doppia bocchetta M170 + M170 e 2 anelli a pavimento", "L'ambiente dispone di due bocchette lineari 300×150 mm (M170) a soffitto e di due anelli radianti sotto il parquet del soppalco (P14-A.2-1a e 1b)."]
+      ],
+      drillTitle: "⚙ Approfondisci i componenti dello Studio / Soppalco (Livello 3):",
+      drillTargets: [
+        { kind: "machine", target: "pannello_epj_sonde", mode: 1, label: "⚙ Sonda 503 Studio (Modbus #1 P14)", sub: "Setpoint estivo 23,0 °C e punto di rugiada P14 (8,9 °C)" },
+        { kind: "machine", target: "pavimento_radiante", mode: 1, label: "⚙ 2 Anelli Soppalco su Uscita OUT 4", sub: "Raffrescamento radiante e scambio convettivo" },
+        { kind: "machine", target: "deumidificatore_rnw", mode: 1, label: "⚙ 2 Bocchette M170 e Cascata RNW P14", sub: "Controllo umidità sul volume alto della casa" }
+      ],
+      tags: ["Z14", "SND", "COL14", "RNW14-1"]
+    },
+    {
+      id: "loc_vano_p14",
+      navTab: 3,
+      parentStep: "piano14",
+      parentLabel: "◀ Torna a Pianta Piano 14",
+      level: 2,
+      levelBadge: "LIVELLO 2 · VISTA REALE LOCALE · PIANO 14",
+      shortName: "P14 · Vano Tecnico e 2×RNW",
+      title: "P14 · Vano Tecnico (1,8 m²) e Disimpegno: PLC P14, Cassetta «14.2» e i 2 RNW in Cascata",
+      summaries: {
+        winter: "Nella scatola arancione a muro il PLC EVCO P14 (28 I/O) governa la cassetta zincata «14.2» dove i tubi 32×20 entrano da DESTRA alimentando le 5 vie RBM (OUT 4 Studio, OUT 5 Bagno 2, OUT 6 Camera 3). I 2 RNW a soffitto sono spenti.",
+        summer: "Ecco la cascata dal vivo: sopra il Vano Tecnico il 1° deumidificatore RNW 1 è ATTIVO perché la sua soglia è 48% UR (OUT 1), mentre nel Disimpegno il 2° deumidificatore RNW 2 resta in STAND-BY (parte solo oltre 61% UR!).",
+        peak: "Superato il 61% UR (o 29 °C), il PLC P14 accende anche OUT 8 + OUT 9 facendo partire in rinforzo RNW 2 nel Disimpegno: entrambi i controsoffitti lavorano a 300 m³/h scaricando condensa in PP32 verso Bagno 2."
+      },
+      howItWorks: [
+        ["1 · Dettaglio reale cassetta «14.2»: tubi principali da DESTRA", "Osservando la foto reale del collettore P14 (marcato «14.2» a pennarello in alto a destra sulla lamiera), le valvole a sfera blu (sopra, testine) e rossa (sotto, flussimetri) entrano da DESTRA — esattamente speculari rispetto al collettore P13!"],
+        ["2 · Scatola incasso arancione del PLC EVCO P14 (28 I/O)", "Accanto al collettore è murata la scatola arancione col PLC P14: sotto ha il connettore verde CAN/RS485 (collegato al display EPJ in Sala e alle 3 sonde 503 del P14); sopra ha i relè OUT 1, 3, 4, 5, 6, 8, 9."],
+        ["3 · I 2 controsoffitti e la cascata 48% / 61% UR", "Il 1° RNW 411 nel Vano Tecnico (h. 2,50 m, con nota di progetto «Aggiunta aspirazione per umidità eccessiva») gestisce il carico normale (>48% UR); il 2° RNW 411 nel Disimpegno (h. 2,40 m) interviene automaticamente nei picchi afosi (>61% UR)."]
+      ],
+      drillTitle: "⚙ Clicca un apparato del Vano Tecnico / Disimpegno P14 (Livello 3):",
+      drillTargets: [
+        { kind: "machine", target: "plc_evco", mode: 1, label: "⚙ PLC EVCO c-pro 3 Piano 14 (28 I/O)", sub: "Morsettiera reale superiore/inferiore in scatola arancione" },
+        { kind: "machine", target: "collettore_rbm", mode: 0, label: "⚙ Collettore RBM 5 Vie «14.2» (da destra)", sub: "5 testine 230V NC e 5 flussimetri di bilanciamento" },
+        { kind: "machine", target: "deumidificatore_rnw", mode: 1, label: "⚙ 2 × Deumidificatori RDZ RNW 411 in Cascata", sub: "Logica 1° stadio (>48%) + 2° stadio di rinforzo (>61%)" },
+        { kind: "machine", target: "scheda_rdz", mode: 0, label: "⚙ Schede RDZ a Bordo e Sicurezza Acqua", sub: "Consensi PLC OUT 1/3 e OUT 8/9 e sonda NTC ≤ 23 °C" }
+      ],
+      tags: ["PLC14", "COL14", "RNW14-1", "RNW14-2", "RDZ", "PP32"]
+    },
+    {
+      id: "loc_bagno2",
+      navTab: 3,
+      parentStep: "piano14",
+      parentLabel: "◀ Torna a Pianta Piano 14",
+      level: 2,
+      levelBadge: "LIVELLO 2 · VISTA REALE LOCALE · PIANO 14",
+      shortName: "P14 · Bagno 2",
+      title: "P14 · Bagno 2 (2,8 m² · Doccia 80×170): caldo in inverno, pavimento bloccato in estate",
+      summaries: {
+        winter: "Il relè P14·OUT 5 apre l'anello P14-A.2-4 scaldando il pavimento del Bagno 2 a 21,5 °C davanti a lavabo (131 cm) e sanitari, affiancato dallo scaldasalviette elettrico autonomo IRSAP Ares.",
+        summer: "Come nel Bagno 1 sottostante, anche in Bagno 2 «Attiva in Estate» è su NO: l'uscita OUT 5 resta disattivata così le piastrelle rimangono asciutte e confortevoli.",
+        peak: "L'anello a pavimento resta chiuso; a soffitto aspira la bocchetta VMC R80 (200×150 mm) verso l'esterno mentre lo scarico sifonato riceve la condensa PP32 dei deumidificatori P14."
+      },
+      howItWorks: [
+        ["1 · Simmetria verticale col Bagno 1 sottostante", "Il Bagno 2 ricalca esattamente la colonna impiantistica del Bagno 1 al P13: doccia 80×170 a destra, sanitari al centro, estrazione VMC R80 (200×150 a soffitto) e innesto condensa sifonato PP32."],
+        ["2 · Blocco estivo OUT 5 + Scaldasalviette IRSAP Ares", "In estate il pavimento radiante è interdetto da software per comfort e igiene anti-condensa; nelle mezze stagioni puoi intiepidire l'ambiente o gli asciugamani col radiatore elettrico IRSAP Ares 230 V."],
+        ["3 · Sonda 503 Modbus #2 del Piano 14", "La sonda incassata NewtOhm SND-mTH ha indirizzo Modbus #2 sul bus RS-485 del PLC P14 (distinto dal Modbus #2 del PLC P13 giù in Bagno 1)."]
+      ],
+      drillTitle: "⚙ Approfondisci i componenti del Bagno 2 (Livello 3):",
+      drillTargets: [
+        { kind: "machine", target: "pannello_epj_sonde", mode: 1, label: "⚙ Sonda 503 Bagno 2 (Modbus #2 P14)", sub: "Lettura T+UR su bus RS-485 del Piano 14" },
+        { kind: "machine", target: "pavimento_radiante", mode: 1, label: "⚙ Anello P14-A.2-4 e Esclusione Estiva", sub: "Controllo su uscita P14·OUT 5" }
+      ],
+      tags: ["Z14", "SND", "PP32", "COL14"]
+    },
+    {
+      id: "loc_camera3",
+      navTab: 3,
+      parentStep: "piano14",
+      parentLabel: "◀ Torna a Pianta Piano 14",
+      level: 2,
+      levelBadge: "LIVELLO 2 · VISTA REALE LOCALE · PIANO 14",
+      shortName: "P14 · Camera 3 (Matrimoniale)",
+      title: "P14 · Camera 3 / «CAMERA 2» in pianta (16,1 m²): la stanza più ampia del piano superiore",
+      summaries: {
+        winter: "La sonda 503 Modbus #3 comanda l'uscita P14·OUT 6 facendo circolare acqua a 38,6 °C nei circuiti a pavimento P14-A.2-3a/b/c distribuiti sotto tutti i 16,1 m² della camera matrimoniale.",
+        summer: "Il parquet lavora in raffrescamento anticondensa a 19,0 °C (setpoint 25,0 °C) mentre sopra la porta d'ingresso la bocchetta M170 (300×150 mm) immette aria deumidificata dal 1° stadio RNW 1.",
+        peak: "Nel picco afoso (>61% UR) la bocchetta M170 riceve la spinta combinata della cascata RNW 1 + RNW 2 a 300 m³/h con integrazione frigorifera attiva."
+      },
+      howItWorks: [
+        ["1 · Perché si chiama «Camera3» sul display e «CAMERA 2» in pianta?", "Nelle tavole architettoniche originali del P14 erano disegnate due stanze («CAMERA 2» da 16,1 m² e «CAMERA 3» adiacente); sul software DOMO la zona su Modbus #3 e uscita OUT 6 è stata battezzata «Camera3» (e annotata «Cam 2» a matita sul PLC)."],
+        ["2 · Copertura radiante estesa su 16,1 m² (OUT 6)", "Essendo la camera notte più grande dell'appartamento, la tavola pannelli prevede una stesura multi-anello (3a zona ingresso, 3b centro stanza, 3c lato porta-finestra 140 cm) pilotata dall'uscita P14·OUT 6."],
+        ["3 · Bocchetta lineare M170 (300×150 mm) e Sonda 503", "Sopra la porta dal Disimpegno P14 entra la bocchetta M170 da 170 m³/h; a parete la sonda 503 (Modbus #3 P14) monitora temperatura e punto di rugiada."]
+      ],
+      drillTitle: "⚙ Approfondisci i componenti di Camera 3 (Livello 3):",
+      drillTargets: [
+        { kind: "machine", target: "pannello_epj_sonde", mode: 1, label: "⚙ Sonda 503 Camera 3 (Modbus #3 P14)", sub: "Ultimo nodo della catena RS-485 superiore" },
+        { kind: "machine", target: "pavimento_radiante", mode: 0, label: "⚙ Serpentine Parquet P14-A.2-3a/b/c (OUT 6)", sub: "Distribuzione uniforme del calore e del fresco" },
+        { kind: "machine", target: "deumidificatore_rnw", mode: 1, label: "⚙ Bocchetta M170 e Deumidificatori P14", sub: "Mandata aria trattata dal controsoffitto" }
+      ],
+      tags: ["Z14", "SND", "COL14", "RNW14-1", "RNW14-2"]
     }
   ],
   tags: {
-    "MOD": { cat: "cavedio", machine: "modulo_utenza", name: "Modulo d'utenza idraulico (Cavedio)", units: "1 modulo comune ai piani 13 e 14 · 4 attacchi clima + 2 sanitari", body: "Piastra zincata Ulteria nel vano tecnico esterno: riceve mandata e ritorno condominiali e suddivide l'acqua tra il ramo diretto dei 3 deumidificatori (a sinistra) e il ramo miscelato dei 2 collettori a pavimento (al centro), tenendo separata l'acqua fredda sanitaria." },
-    "SAUTER": { cat: "cavedio", machine: "valvola_sauter", name: "Attuatore SAUTER su valvola miscelatrice 3 vie", units: "Famiglia AXT 201/211 · M30×1,5 · corsa 4,5 mm · 115–125 N", body: "Cilindro bianco verticale montato sopra il circolatore Taco sul tubo di mandata pannelli: miscela l'acqua primaria condominiale con una frazione del ritorno pannelli secondo il calcolo PI del regolatore Domo (Banda P=50, Ti=300 s)." },
-    "TACO": { cat: "cavedio", machine: "pompa_taco", name: "Circolatore elettronico Taco ES2", units: "1×230 V · 4,3–40 W · motore sincrono ECM · P13·OUT1 (ritardo 60 s)", body: "Pompa nera a rotore bagnato con selettore rotativo e icona foglia verde: genera la prevalenza necessaria a far circolare l'acqua nei 12 anelli dei piani 13 e 14. Subito a valle ospita il pozzetto in ottone della sonda NTC di mandata." },
-    "TECH": { cat: "cavedio", machine: "valvola_tech", name: "Testina d'intercettazione TECH 230 V NC", units: "230 Vac · 2,5 W · Normalmente Chiusa · candidata P13·OUT2 (Valvola Cool)", body: "Blocchetto bianco squadrato inclinato sul primo tubo a sinistra (Mandata deumidificatore): apre il passaggio d'acqua refrigerata non miscelata (~14–15 °C) verso le batterie dei deumidificatori quando è richiesta deumidificazione estiva." },
-    "ELF2": { cat: "cavedio", machine: "contatore_elf2", name: "Contatore di energia termica Apator ELF 2", units: "Turbina amagnetica induttiva + 2 sonde Pt500 TOPE43", body: "Strumento ovale bianco/grigio installato sul ritorno generale verso il condominio: integra portata e salto termico mandata-ritorno contabilizzando i consumi termici invernali e frigoriferi estivi dell'intero appartamento." },
-    "COL13": { cat: "radiante", machine: "collettore_rbm", name: "Collettore RBM Piano 13 (7 circuiti)", units: "4×Sala (OUT8) + 1×Bagno1 (OUT9) + 2×Camera1 (OUT11)", body: "Cassetta zincata a muro al piano inferiore: barra inferiore di mandata (valvola rossa) con 7 flussometri trasparenti; barra superiore di ritorno (valvola blu) con 7 testine elettrotermiche RBM 306.00.02 da 230 V NC." },
-    "COL14": { cat: "radiante", machine: "collettore_rbm", name: "Collettore RBM Piano 14 (5 circuiti)", units: "5 anelli su Studio (OUT4), Bagno2 (OUT5), Camera3 (OUT6)", body: "Cassetta zincata a muro al piano superiore con 5 flussometri sulla mandata inferiore e 5 testine RBM 230 V NC sul ritorno superiore; gli attacchi principali entrano da destra. Associazione singola testina→stanza in attesa foto etichette." },
-    "Z13": { cat: "radiante", machine: "pavimento_radiante", name: "Zone radianti Piano 13 (Sala, Camera1, Bagno1)", units: "7 anelli Kilma Super Strong · Inv 21,5 °C · Bagno1 escluso in estate", body: "Tre zone termiche indipendenti al P13: Sala letta dal pannello EPJ su CAN (setpoint 21,5/23,5 °C, gruppo Giorno), Camera1 su Modbus 1 (21,5/25 °C, Notte) e Bagno1 su Modbus 2 (21,5 °C, disabilitato in estate)." },
-    "Z14": { cat: "radiante", machine: "pavimento_radiante", name: "Zone radianti Piano 14 (Studio, Bagno2, Camera3)", units: "5 anelli Kilma Super Strong · Inv 21,5 °C · Bagno2 escluso in estate", body: "Tre zone Modbus al P14 (tutte gruppo Notte): Studio/Zona scala su OUT4 (21,5/23 °C), Bagno2 su OUT5 (21,5 °C, escluso in estate) e Camera3/Cam 2 su OUT6 (21,5/25 °C)." },
-    "RNW13": { cat: "aria", machine: "deumidificatore_rnw", name: "Deumidificatore P13 · RDZ RNW 411 (RNW 1)", units: "200/300 m³/h · 240 l/h acqua · P13: OUT3 Deum, OUT10 Int, OUT2 Cool", body: "Unità orizzontale nel controsoffitto del P13 associata al gruppo Unico: soglia deumidificazione 59% UR (riparte >61%) su OUT3 e integrazione raffrescamento 27 °C (riparte >28 °C) su OUT10." },
-    "RNW14-1": { cat: "aria", machine: "deumidificatore_rnw", name: "Deumidificatore P14 #1 · RDZ RNW 411 (1° stadio)", units: "Gruppo Notte · P14: OUT1 Deum (48% UR), OUT3 Int (27 °C)", body: "Prima unità del controsoffitto P14: avendo soglia 48% UR (riavvio >50%), interviene per prima non appena l'umidità della zona notte superiore sale, anche mentre la seconda macchina resta in attesa." },
-    "RNW14-2": { cat: "aria", machine: "deumidificatore_rnw", name: "Deumidificatore P14 #2 · RDZ RNW 411 (2° stadio)", units: "Gruppo Notte · P14: OUT8 Deum (61% UR), OUT9 Int (29 °C)", body: "Seconda unità del controsoffitto P14 configurata con soglie più alte (61% UR / 29 °C): funge da secondo stadio automatico quando il carico latente o sensibile supera la capacità della prima macchina." },
-    "RDZ": { cat: "aria", machine: "scheda_rdz", name: "Scheda elettronica a bordo RDZ 0701448", units: "Ingressi ID1/ID2/ID3 + NTC acqua/evap + HP + Autotrasformatore 6 tap", body: "Controllore interno a ciascun RNW 411: riceve i contatti puliti dal PLC ma decide autonomamente l'avvio del ventilatore (200 o 300 m³/h) e, dopo ritardo e verifica NTC acqua ≤23 °C (stop >24 °C), del compressore ermetico." },
-    "PP32": { cat: "aria", machine: "deumidificatore_rnw", name: "Scarico condensa sifonato PP32 e canali aria", units: "Attacco macchina Ø14 mm → sifone SF-M/SF-P → scarico bagno PP32", body: "Raccoglie il vapore condensato sull'evaporatore frigorifero (fino a 31,4 L/giorno nominali per unità) convogliandolo agli scarichi dei bagni tramite guardia idraulica che blocca odori e rientri d'aria." },
-    "EPJ": { cat: "controllo", machine: "pannello_epj_sonde", name: "Pannello grafico unico EVCO EPJgraph (Sala)", units: "Display LCD blu 128×64 · Bus CAN (Nodo 99) · Sonda T+UR Sala integrata", body: "Terminale a parete installato in Sala: misura temperatura (AI3) e umidità (AI5) della Sala e permette tramite rete CANbus di selezionare e configurare sia il controllore del Piano 13 sia quello del Piano 14." },
-    "SND": { cat: "controllo", machine: "pannello_epj_sonde", name: "5 Sonde da incasso NewtOhm SMART SND-mTH", units: "Scatola 503 Living Now · 24 V SELV · RS-485 Modbus RTU 19200 8N1", body: "Moduli neri a 1 frutto (2 al P13: Camera1, Bagno1; 3 al P14: Studio, Bagno2, Camera3) con sensore digitale CMOS ±0,3 °C / ±3% UR, calcolo interno del punto di rugiada (reg. 1023) e 4 DIP-switch di indirizzo." },
-    "PLC13": { cat: "controllo", machine: "plc_evco", name: "Controllore PLC Piano 13 · EVCO c-pro 3 giga PLUS AO", units: "43 I/O (DOMO 43) · 115–230 VAC · Uscite cablate: 1, 2, 3, 8, 9, 10, 11", body: "Regolatore principale da 10 moduli DIN in scatola arancione al P13: gestisce le 3 zone inferiori, l'RNW P13, la curva climatica/PI mandata (AI1 NTC), il consenso pompa (OUT1), la Valvola Cool (OUT2) e il dialogo col BMS condominiale." },
-    "PLC14": { cat: "controllo", machine: "plc_evco", name: "Controllore PLC Piano 14 · EVCO c-pro 3 giga BASIC", units: "28 I/O · 115–230 VAC · Uscite cablate: 1, 3, 4, 5, 6, 8, 9", body: "Secondo regolatore da 10 moduli DIN in scatola arancione al P14: collegato in CANbus al pannello EPJgraph e a PLC13, interroga su A2/B2 le 3 sonde superiori e pilota le testine P14 (OUT4,5,6) e i due RNW superiori (OUT1,3 e OUT8,9)." },
-    "BMS": { cat: "controllo", machine: "plc_evco", name: "Porta Modbus Slave condominiale (P13 · A1/B1)", units: "Indirizzo Slave 62 · 9600 baud · 8N2 · Cablata solo su PLC13", body: "Doppino RS-485 dedicato sulla porta A1/+/B1/- del solo PLC P13 tramite cui la supervisione centralizzata trasmette all'appartamento la temperatura esterna (es. 5,6 °C) e la commutazione stagionale Inverno/Estate." },
-    "QE-A": { cat: "controllo", machine: "quadro_qea", name: "Quadro Elettrico Appartamento QE-A (Q3 · TR3 · Q4)", units: "Q3 e Q4: RCBO BTicino 10A 30mA Tipo A · TR3: 100 VA 230/24V (F3.1–F3.3)", body: "Seziona su due linee differenziali distinte la termoregolazione (Q3 → 230 V per PLC/testine via F3.3 + trasformatore TR3 24 V SELV per sonde via F3.1/F3.2) e l'alimentazione di forza dei deumidificatori (Q4)." },
-    "TR3": { cat: "controllo", machine: "quadro_qea", name: "Trasformatore di sicurezza TR3 (100 VA)", units: "Primario 230 V (F3.1 4A gG) → Secondario 12/24 V SELV (F3.2)", body: "Separa galvanicamente la rete domestica a 230 V dalla linea a bassissima tensione 24 V che alimenta le sonde da scatola 503 nelle stanze." }
+    "MOD": { cat: "cavedio", step: "cavedio", machine: "modulo_utenza", name: "Modulo d'utenza idraulico 13.2 (Cavedio)", units: "1 modulo comune ai piani 13 e 14 · 4 attacchi clima", body: "Piastra zincata Ulteria nel vano tecnico esterno: riceve mandata e ritorno condominiali e suddivide l'acqua tra il ramo diretto dei 3 deumidificatori (a sinistra) e il ramo rimescolato dei 2 collettori a pavimento (al centro). L'acqua sanitaria è su circuito separato fuori scope." },
+    "SAUTER": { cat: "cavedio", step: "cavedio", machine: "valvola_sauter", name: "Valvola miscelatrice 3 vie SAUTER (Rimescolamento)", units: "Famiglia AXT 201/211 · M30×1,5 · corsa 4,5 mm · 115–125 N", body: "Cilindro bianco verticale sopra il circolatore Taco: rimescola l'acqua primaria condominiale con una frazione del ritorno pannelli (dal 3° tubo) secondo il calcolo PI del regolatore Domo (Banda P=50, Ti=300 s) per ottenere 38,6 °C in inverno e 19,0 °C sopra rugiada in estate." },
+    "TACO": { cat: "cavedio", step: "cavedio", machine: "pompa_taco", name: "Circolatore elettronico Taco ES2 + NTC", units: "1×230 V · 4,3–40 W · motore sincrono ECM · P13·OUT1 (ritardo 60 s)", body: "Pompa nera a rotore bagnato che spinge l'acqua miscelata nei 12 anelli dei piani 13 e 14 vincendo le perdite di carico. Subito sotto ospita il pozzetto in ottone della sonda NTC di mandata collegata a PLC P13 (AI1)." },
+    "TECH": { cat: "cavedio", step: "cavedio", machine: "valvola_tech", name: "Testina d'intercettazione TECH 230 V NC", units: "230 Vac · 2,5 W · Normalmente Chiusa · P13·OUT2 (Valvola Cool)", body: "Blocchetto bianco squadrato sul 1° tubo a sinistra nel cavedio (Mandata deumidificatore): scavalca la miscelatrice per inviare acqua fredda pura (~14 °C) alle batterie dei 3 RNW 411 quando serve deumidificare." },
+    "ELF2": { cat: "cavedio", step: "cavedio", machine: "contatore_elf2", name: "Contatore di energia termica Apator ELF 2", units: "Turbina amagnetica induttiva + 2 sonde Pt500 TOPE43", body: "Strumento ovale bianco/grigio sul ritorno generale verso il condominio: misura la portata di ritorno riunita (pannelli non ricircolati + deumidificatori) e la moltiplica per il salto termico ΔT tra entrata e ritorno." },
+    "COL13": { cat: "radiante", step: "piano13", machine: "collettore_rbm", name: "Collettore RBM Piano 13 (7 circuiti)", units: "4×Sala (OUT8) + 1×Bagno1 (OUT9) + 2×Camera1 (OUT11)", body: "Cassetta zincata al piano inferiore: barra inferiore di mandata (valvola rossa) con 7 flussometri trasparenti; barra superiore di ritorno (valvola blu) con 7 testine elettrotermiche RBM 306.00.02 da 230 V NC." },
+    "COL14": { cat: "radiante", step: "piano14", machine: "collettore_rbm", name: "Collettore RBM Piano 14 (5 circuiti)", units: "5 anelli su Studio (OUT4), Bagno2 (OUT5), Camera3 (OUT6)", body: "Cassetta zincata al piano superiore con 5 flussometri sulla mandata inferiore e 5 testine RBM 230 V NC sul ritorno superiore; gli attacchi principali entrano da destra." },
+    "Z13": { cat: "radiante", step: "piano13", machine: "pavimento_radiante", name: "Zone radianti Piano 13 (Sala, Camera1, Bagno1)", units: "7 anelli Kilma Super Strong · Inv 21,5 °C · Bagno1 escluso in estate", body: "Tre zone termiche al P13: Sala letta dal pannello EPJ su CAN (setpoint 21,5/23,5 °C, gruppo Giorno), Camera1 su Modbus 1 (21,5/25 °C, Notte) e Bagno1 su Modbus 2 (21,5 °C, disabilitato in estate)." },
+    "Z14": { cat: "radiante", step: "piano14", machine: "pavimento_radiante", name: "Zone radianti Piano 14 (Studio, Bagno2, Camera3)", units: "5 anelli Kilma Super Strong · Inv 21,5 °C · Bagno2 escluso in estate", body: "Tre zone Modbus al P14 (tutte gruppo Notte): Studio/Zona scala su OUT4 (21,5/23 °C), Bagno2 su OUT5 (21,5 °C, escluso in estate) e Camera3/Cam 2 su OUT6 (21,5/25 °C)." },
+    "RNW13": { cat: "aria", step: "piano13", machine: "deumidificatore_rnw", name: "Deumidificatore P13 · RDZ RNW 411 (RNW 1)", units: "200/300 m³/h · 240 l/h acqua · P13: OUT3 Deum, OUT10 Int, OUT2 Cool", body: "Unità orizzontale nel controsoffitto del P13 associata al gruppo Unico: soglia deumidificazione 59% UR (riparte >61%) su OUT3 e integrazione raffrescamento 27 °C (riparte >28 °C) su OUT10." },
+    "RNW14-1": { cat: "aria", step: "piano14", machine: "deumidificatore_rnw", name: "Deumidificatore P14 #1 · RDZ RNW 411 (1° stadio)", units: "Gruppo Notte · P14: OUT1 Deum (48% UR), OUT3 Int (27 °C)", body: "Prima unità del controsoffitto P14: avendo soglia 48% UR (riavvio >50%), interviene per prima non appena l'umidità della zona notte superiore sale, mentre la seconda macchina resta in stand-by." },
+    "RNW14-2": { cat: "aria", step: "piano14", machine: "deumidificatore_rnw", name: "Deumidificatore P14 #2 · RDZ RNW 411 (2° stadio)", units: "Gruppo Notte · P14: OUT8 Deum (61% UR), OUT9 Int (29 °C)", body: "Seconda unità del controsoffitto P14 configurata con soglie più alte (61% UR / 29 °C): entra in funzione come secondo stadio automatico nei picchi estivi." },
+    "RDZ": { cat: "aria", step: "controllo", machine: "scheda_rdz", name: "Scheda elettronica a bordo RDZ 0701448", units: "Ingressi ID1/ID2/ID3 + NTC acqua/evap + HP + Autotrasformatore 6 tap", body: "Controllore interno a ciascun RNW 411: riceve i contatti puliti dal PLC ma decide autonomamente l'avvio del ventilatore (200 o 300 m³/h) e, dopo verifica NTC acqua ≤23 °C (stop >24 °C), del compressore ermetico." },
+    "PP32": { cat: "aria", step: "piano13", machine: "deumidificatore_rnw", name: "Scarico condensa sifonato PP32 e canali aria", units: "Attacco macchina Ø14 mm → sifone → scarico bagno PP32", body: "Raccoglie il vapore condensato sull'evaporatore frigorifero (fino a 31,4 L/giorno nominali per unità) convogliandolo agli scarichi di Bagno 1 e Bagno 2 tramite sifone anti-odore." },
+    "EPJ": { cat: "controllo", step: "controllo", machine: "pannello_epj_sonde", name: "Pannello grafico unico EVCO EPJgraph (Sala)", units: "Display LCD blu 128×64 · Bus CAN (Nodo 99) · Sonda T+UR Sala integrata", body: "Terminale a parete installato in Sala: misura temperatura e umidità della Sala e permette tramite rete CANbus di selezionare e configurare sia il controllore del Piano 13 sia quello del Piano 14." },
+    "SND": { cat: "controllo", step: "controllo", machine: "pannello_epj_sonde", name: "5 Sonde da incasso NewtOhm SMART SND-mTH", units: "Scatola 503 Living Now · 24 V SELV · RS-485 Modbus RTU 19200 8N1", body: "Moduli neri a 1 frutto (2 al P13: Camera1, Bagno1; 3 al P14: Studio, Bagno2, Camera3) con sensore digitale CMOS ±0,3 °C / ±3% UR, calcolo interno del punto di rugiada (reg. 1023) e 4 DIP-switch di indirizzo." },
+    "PLC13": { cat: "controllo", step: "controllo", machine: "plc_evco", name: "Controllore PLC Piano 13 · EVCO c-pro 3 giga PLUS AO", units: "43 I/O (DOMO 43) · 115–230 VAC · Uscite cablate: 1, 2, 3, 8, 9, 10, 11", body: "Regolatore principale da 10 moduli DIN al P13: gestisce le 3 zone inferiori, l'RNW P13, la curva climatica/PI mandata (AI1 NTC), il consenso pompa (OUT1), la Valvola Cool (OUT2) e il dialogo col BMS condominiale." },
+    "PLC14": { cat: "controllo", step: "controllo", machine: "plc_evco", name: "Controllore PLC Piano 14 · EVCO c-pro 3 giga BASIC", units: "28 I/O · 115–230 VAC · Uscite cablate: 1, 3, 4, 5, 6, 8, 9", body: "Secondo regolatore da 10 moduli DIN al P14: collegato in CANbus al pannello EPJgraph e a PLC13, interroga su A2/B2 le 3 sonde superiori e pilota le testine P14 (OUT4,5,6) e i due RNW superiori (OUT1,3 e OUT8,9)." },
+    "BMS": { cat: "controllo", step: "controllo", machine: "plc_evco", name: "Porta Modbus Slave condominiale (P13 · A1/B1)", units: "Indirizzo Slave 62 · 9600 baud · 8N2 · Cablata solo su PLC13", body: "Doppino RS-485 dedicato sulla porta A1/+/B1/- del solo PLC P13 tramite cui la supervisione centralizzata trasmette all'appartamento la temperatura esterna (es. 5,6 °C) e la commutazione stagionale Inverno/Estate." },
+    "QE-A": { cat: "controllo", step: "controllo", machine: "quadro_qea", name: "Quadro Elettrico Appartamento QE-A (Q3 · TR3 · Q4)", units: "Q3 e Q4: RCBO BTicino 10A 30mA Tipo A · TR3: 100 VA 230/24V (F3.1–F3.3)", body: "Seziona su due linee differenziali distinte la termoregolazione (Q3 → 230 V per PLC/testine via F3.3 + trasformatore TR3 24 V SELV per sonde via F3.1/F3.2) e l'alimentazione di forza dei deumidificatori (Q4)." },
+    "TR3": { cat: "controllo", step: "controllo", machine: "quadro_qea", name: "Trasformatore di sicurezza TR3 (100 VA)", units: "Primario 230 V (F3.1 4A gG) → Secondario 12/24 V SELV (F3.2)", body: "Separa galvanicamente la rete domestica a 230 V dalla linea a bassissima tensione 24 V che alimenta le sonde da scatola 503 nelle stanze." }
   },
   machines: {
     modulo_utenza: {

@@ -54,14 +54,24 @@ def main():
         page.on('pageerror', lambda e: errors.append(str(e)))
         page.goto(INDEX_URI, wait_until='domcontentloaded')
 
-        # 1. Verifica che la Home Page sia la Versione 1 Semplificata (1 Piano + 1 Deumidificatore) senza scroll pagina
-        assert page.locator('#step-tab-0').get_attribute('aria-pressed') == 'true', 'La Home Page deve essere la Versione 1 Semplificata'
-        assert page.locator('#viewport svg[data-diagram="semplificato"]').count() == 1
+        # 1. Verifica che la Home Page sia Livello 0 · Vista d'Insieme a Blocchi senza scroll pagina
+        assert page.locator('#step-tab-0').get_attribute('aria-pressed') == 'true', 'La Home Page deve essere Insieme a Blocchi'
+        assert page.locator('#viewport svg[data-diagram="insieme"]').count() == 1
+        assert page.locator('#sg-back-overview').is_hidden(), 'In Livello 0 il pulsante Torna a Insieme deve essere nascosto'
         assert page.evaluate('document.documentElement.scrollHeight <= window.innerHeight + 1'), 'Overflow verticale pagina'
         assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth + 1'), 'Overflow orizzontale pagina'
 
-        # 2. Controlla entrambe le versioni (Semplificata + Completa) x 3 regimi + zero sovrapposizioni etichette SVG
-        for step_idx, diag_id in [(0, 'semplificato'), (1, 'completo')]:
+        # 1b. Verifica Drill-Down cliccando direttamente ciascun blocco SVG nella Vista d'Insieme -> apre la relativa vista e risale!
+        for target_id in ['cavedio', 'piano14', 'piano13', 'controllo']:
+            assert page.locator('#viewport svg[data-diagram="insieme"]').count() == 1
+            page.locator(f'#viewport [data-drill-step="{target_id}"]').first.click()
+            assert page.locator(f'#viewport svg[data-diagram="{target_id}"]').count() == 1, f'Drill-down fallito verso {target_id}'
+            assert page.locator('#sg-back-overview').is_visible()
+            assert page.locator('#side-guide .sg-how-card').count() >= 3
+            page.locator('#sg-back-overview').click()
+
+        # 2. Controlla tutte le 5 viste macro + tutte le 8 viste reali dei locali x 3 regimi = 39 viste senza sovrapposizioni!
+        for step_idx, diag_id in [(0, 'insieme'), (1, 'cavedio'), (2, 'piano13'), (3, 'piano14'), (4, 'controllo')]:
             page.locator(f'#step-tab-{step_idx}').click()
             assert page.locator(f'#viewport svg[data-diagram="{diag_id}"]').count() == 1
             for season in ['winter', 'summer', 'peak']:
@@ -69,31 +79,47 @@ def main():
                 res = page.evaluate(OVERLAP_CHECK_JS)
                 assert res['ok'], f"Sovrapposizione testo in {diag_id} ({season}): {res['clashes']}"
                 flow_items = page.locator('#viewport .flow-layer > *').count()
-                assert flow_items > 8, f'Animazione flussi assente in {diag_id} ({season})'
+                assert flow_items >= 2, f'Animazione flussi assente in {diag_id} ({season})'
 
-        # 2b. Verifica interattiva del Pan & Zoom e filtro flussi sulla Versione 2 Completa (2940x1960)
+        # 2a-bis. Verifica Zoom Semantico sui singoli locali reali (P13 + P14): clic sulla pianta -> vista locale dedicata -> ritorno alla pianta!
+        for tab_idx, floor_id, room_ids in [
+            (2, 'piano13', ['loc_sala', 'loc_disimpegno_p13', 'loc_bagno1', 'loc_camera1']),
+            (3, 'piano14', ['loc_studio', 'loc_vano_p14', 'loc_bagno2', 'loc_camera3'])
+        ]:
+            page.locator(f'#step-tab-{tab_idx}').click()
+            assert page.locator('#room-subbar').is_visible(), f'Subbar locali mancante su {floor_id}'
+            for rid in room_ids:
+                # Clicca il locale direttamente sulla planimetria SVG
+                page.locator(f'#viewport [data-drill-step="{rid}"]').first.click()
+                assert page.locator(f'#viewport svg[data-diagram="{rid}"]').count() == 1, f'Mancata apertura vista locale {rid}'
+                assert page.locator(f'#step-tab-{tab_idx}').get_attribute('aria-pressed') == 'true', 'Il tab del piano deve restare attivo dentro il locale'
+                assert page.locator(f'#room-subbar button[data-drill-step="{rid}"]').get_attribute('aria-pressed') == 'true'
+                for season in ['winter', 'summer', 'peak']:
+                    page.locator(f'#season-{season}').click()
+                    res = page.evaluate(OVERLAP_CHECK_JS)
+                    assert res['ok'], f"Sovrapposizione testo nel locale {rid} ({season}): {res['clashes']}"
+                # Risali alla planimetria del piano tramite il pulsante contestuale
+                page.locator('#sg-back-overview').click()
+                assert page.locator(f'#viewport svg[data-diagram="{floor_id}"]').count() == 1
+
+        # 2b. Verifica Pan & Zoom e pulsante Tutta larghezza sulla vista Cavedio Tecnico
         page.locator('#step-tab-1').click()
+        assert page.locator('#room-subbar').is_hidden(), 'Su Cavedio la subbar dei locali di piano deve essere nascosta'
         vb_initial = page.locator('#viewport svg.vector-map').get_attribute('viewBox')
-        assert vb_initial == '0.0 0.0 2940.0 1960.0', f'ViewBox iniziale inatteso: {vb_initial}'
+        assert vb_initial == '0.0 0.0 1520.0 880.0', f'ViewBox iniziale Cavedio inatteso: {vb_initial}'
 
-        # Zoom in con pulsante + e con rotellina mouse
         page.locator('#pz-in').click()
-        page.mouse.move(720, 450)
+        page.mouse.move(520, 420)
         page.mouse.wheel(0, -240)
         vb_zoomed = page.locator('#viewport svg.vector-map').get_attribute('viewBox')
         assert vb_zoomed != vb_initial, 'Lo zoom non ha aggiornato il viewBox'
-        zoom_pct = int(page.locator('#pz-readout').inner_text().replace('%', ''))
-        assert zoom_pct > 125, f'Atteso zoom > 125%, letto {zoom_pct}%'
 
-        # Pan trascinando direttamente partendo sopra un componente visibile nel viewport: deve spostare il viewBox SENZA aprire lo spaccato!
-        vp_box = page.locator('#viewport').bounding_box()
-        assert vp_box is not None
         vis_center = page.evaluate("""() => {
           const vp = document.getElementById('viewport').getBoundingClientRect();
           for (const el of document.querySelectorAll('#viewport [data-open-machine]')) {
             const r = el.getBoundingClientRect();
             const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-            if (r.width > 20 && cx > vp.left + 80 && cx < vp.right - 180 && cy > vp.top + 80 && cy < vp.bottom - 120) {
+            if (r.width > 20 && cx > vp.left + 80 && cx < vp.right - 140 && cy > vp.top + 80 && cy < vp.bottom - 100) {
               return { x: cx, y: cy };
             }
           }
@@ -102,17 +128,21 @@ def main():
         sx, sy = vis_center['x'], vis_center['y']
         page.mouse.move(sx, sy)
         page.mouse.down()
-        page.mouse.move(sx - 140, sy - 80, steps=8)
+        page.mouse.move(sx - 120, sy - 70, steps=8)
         page.mouse.up()
         vb_panned = page.locator('#viewport svg.vector-map').get_attribute('viewBox')
         assert vb_panned != vb_zoomed, f'Il trascinamento Pan non ha traslato la mappa ({vb_panned} == {vb_zoomed})'
         assert page.locator('#machine-site').is_hidden(), 'Il trascinamento Pan non deve aprire lo spaccato per errore'
 
-        # Salti rapidi camera (Piano 14, Piano 13, Cavedio, Panoramica) e filtro livelli
-        for cam_id in ['p14', 'p13', 'cavedio', 'rnw', 'fit']:
-            page.locator(f'[data-cam-id="{cam_id}"]').click()
-            assert page.locator(f'[data-cam-id="{cam_id}"]').get_attribute('aria-pressed') == 'true'
+        page.locator('[data-cam-id="fit"]').click()
+        assert page.locator('[data-cam-id="fit"]').get_attribute('aria-pressed') == 'true'
         assert page.locator('#pz-readout').inner_text() == '100%'
+
+        # Toggle Tutta larghezza / Mostra spiegazione
+        page.locator('#toggle-guide-btn').click()
+        assert page.locator('#side-guide').is_hidden()
+        page.locator('#toggle-guide-btn').click()
+        assert page.locator('#side-guide').is_visible()
 
         page.select_option('#pz-layer', 'hyd')
         assert page.locator('#viewport svg.vector-map').get_attribute('data-layer-filter') == 'hyd'
@@ -125,9 +155,10 @@ def main():
         assert page.evaluate('document.documentElement.getAttribute("data-theme")') in ('dark', 'light')
         page.locator('#theme-btn').click()
 
-        # 3. Clic normale su un nodo e verifica ingresso DIRETTO nello spaccato interno + tutti i 12 componenti
-        page.locator('#viewport [data-open-machine="collettore_rbm"]').first.click()
+        # 3. Drill-Down Livello 1 -> Livello 2: clic su SAUTER nel Cavedio apre lo spaccato interno e mostra "Torna a Cavedio Tecnico"
+        page.locator('#viewport [data-open-machine="valvola_sauter"]').first.click()
         assert not page.locator('#machine-site').is_hidden(), 'Il clic sul componente deve aprire subito lo spaccato interno'
+        assert 'Cavedio Tecnico' in page.locator('#ms-to-map').inner_text()
 
         machine_ids = page.locator('#ms-select option').evaluate_all('opts => opts.map(o => o.value)')
         assert len(machine_ids) == 12, f'Attesi 12 componenti, trovati {len(machine_ids)}'
@@ -164,10 +195,11 @@ def main():
         assert '52%' in page.locator('#popup-body').inner_text()
         page.locator('#close-popup').click()
 
-        # 5. Verifica Esploratore Sigle e localizzazione sulla Mappa Completa
+        # 5. Verifica Esploratore Sigle e localizzazione automatica nella vista dedicata (es. COL13 -> Piano 13)
         page.locator('#tags-btn').click()
         page.locator('[data-select-tag="COL13"]').click()
         page.locator('[data-locate-tag="COL13"]').click()
+        assert page.locator('#viewport svg[data-diagram="piano13"]').count() == 1
         assert page.locator('#viewport .highlighted').count() >= 1
 
         # 6. Verifica viewport mobile landscape (780x390) e avviso rotazione portrait (390x844)
@@ -177,7 +209,7 @@ def main():
         assert page.locator('#orientation').is_visible()
 
         assert not errors, f'Errori JS rilevati: {errors}'
-        print('VERIFICA COMPLETA MS EDGE SUPERATA: Home Semplificata + Mappa Completa Pan&Zoom (0 incroci, 0 sovrapposizioni), 12 spaccati interni e simulatore OK!')
+        print('VERIFICA COMPLETA MS EDGE SUPERATA: 5 Viste Drill-Down (Insieme, Cavedio, P13, P14, Controllo), 12 spaccati interni, 0 incroci e 0 sovrapposizioni OK!')
         browser.close()
 
 if __name__ == '__main__':

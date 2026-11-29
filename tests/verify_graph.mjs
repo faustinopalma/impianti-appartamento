@@ -68,20 +68,39 @@ test('Copertura completa dei 12 spaccati interni e vincoli di privacy / tema Cla
       assert(svg.includes('data-part-idx="0"'), `Pin organo mancante in ${id} modo ${mi}`);
     }
   }
-  for (const step of ['semplificato', 'completo']) {
+  const allStepIds = SITE_CONTENT.steps.map(s => s.id);
+  assert.equal(allStepIds.length, 13, 'Attese 13 viste (5 macro + 8 locali reali dedicati)');
+  for (const step of allStepIds) {
     for (const season of ['winter', 'summer', 'peak']) {
       const svg = renderApartmentMap(step, season, 't', SITE_CONTENT.p14ValveLabels);
-      assert(svg.includes('data-open-machine='), `Nodi interattivi mancanti in ${step}/${season}`);
+      if (step === 'insieme') {
+        assert(svg.includes('data-drill-step="cavedio"') && svg.includes('data-drill-step="piano13"') && svg.includes('data-drill-step="piano14"') && svg.includes('data-drill-step="controllo"'), 'Blocchi drill-down mancanti in insieme');
+        assert(!svg.toLowerCase().includes('contatore volumetrico'), 'Nessuna distrazione sanitaria nella vista insieme');
+      } else {
+        assert(svg.includes('data-open-machine='), `Nodi interattivi mancanti in ${step}/${season}`);
+      }
+      // Ogni target data-open-machine e data-drill-step deve puntare a un ID valido
+      for (const m of svg.matchAll(/data-open-machine="([^"]+)"/g)) {
+        assert(SITE_CONTENT.machines[m[1]], `Target componente inesistente "${m[1]}" in ${step}`);
+      }
+      for (const d of svg.matchAll(/data-drill-step="([^"]+)"/g)) {
+        assert(allStepIds.includes(d[1]), `Target drill-step inesistente "${d[1]}" in ${step}`);
+      }
     }
   }
-  // Verifica che tutti i 12 circuiti RBM siano fisicamente collegati in andata e ritorno nella mappa completa
-  const fullSvg = renderApartmentMap('completo', 'summer', 'chk', SITE_CONTENT.p14ValveLabels);
-  for (let i = 0; i < 5; i++) {
-    assert(fullSvg.includes(`data-edge-id="p14-loop-${i}"`) && fullSvg.includes(`data-edge-id="p14-ret-${i}"`), `Circuito P14 #${i} incompleto`);
+  // Verifica che le piante P13 e P14 permettano lo zoom semantico su tutti gli 8 locali reali
+  const p13Svg = renderApartmentMap('piano13', 'summer', 'chk13');
+  for (const r13 of ['loc_sala', 'loc_disimpegno_p13', 'loc_bagno1', 'loc_camera1']) {
+    assert(p13Svg.includes(`data-drill-step="${r13}"`), `Zoom locale mancante in Pianta P13: ${r13}`);
   }
-  for (let i = 0; i < 7; i++) {
-    assert(fullSvg.includes(`data-edge-id="p13-loop-${i}"`) && fullSvg.includes(`data-edge-id="p13-ret-${i}"`), `Circuito P13 #${i} incompleto`);
+  const p14Svg = renderApartmentMap('piano14', 'summer', 'chk14');
+  for (const r14 of ['loc_studio', 'loc_vano_p14', 'loc_bagno2', 'loc_camera3']) {
+    assert(p14Svg.includes(`data-drill-step="${r14}"`), `Zoom locale mancante in Pianta P14: ${r14}`);
   }
+  // Verifica nel Cavedio il ponte di rimescolamento SAUTER e la marcatura fuori scope dell'acqua sanitaria
+  const cavSvg = renderApartmentMap('cavedio', 'winter', 'chkcav');
+  assert(cavSvg.includes('data-edge-id="cav-remix"') && cavSvg.includes('RIMESCOLAMENTO'), 'Ponte di rimescolamento mancante nel Cavedio');
+  assert(cavSvg.includes('FUORI SCOPE TERMICO'), 'Acqua sanitaria non marcata come fuori scope nel Cavedio');
   // Nessun riferimento privato nell'artefatto pubblico
   for (const forbidden of ['Eritrea', 'SAM IMPIANTI', 'BALCONI', 'fonti/foto', 'A.E.132']) {
     assert(!builtHtml.toLowerCase().includes(forbidden.toLowerCase()), `Termine riservato trovato nell'HTML pubblico: ${forbidden}`);

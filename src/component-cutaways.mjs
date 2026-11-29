@@ -143,8 +143,9 @@ export function renderComponentCutaway(machineId, modeIdx = 0, activePart = 0, s
 
     // Ramo 2 (secondo da sx): Miscelatrice 3 vie SAUTER + Taco ES2 + Pozzetto NTC
     body += pipe([[286, 56], [248, 56], [248, 132]], supT, supT);
-    // Ricircolo dal tubo 3 (Ritorno pannelli) dentro la 3-vie SAUTER
-    body += pipe([[364, 444], [364, 152], [268, 152]], retT, retT, { thin: true, speed: 36 });
+    // Ricircolo ("Rimescolamento") dal tubo 3 (Ritorno pannelli) dentro la 3-vie SAUTER
+    body += pipe([[364, 444], [364, 152], [268, 152]], retT, retT, { thin: true, speed: 36, marker: true });
+    body += badge(326, 126, '🔄 Rimescolamento', 'accent', 124);
     // Corpo 3 vie + cilindro bianco SAUTER
     body += `<circle class="machine-sub" cx="248" cy="152" r="20"/>`;
     body += `<rect class="machine-card" x="226" y="86" width="44" height="48" rx="14"/>`;
@@ -186,12 +187,12 @@ export function renderComponentCutaway(machineId, modeIdx = 0, activePart = 0, s
       body += `<text class="svg-label svg-temp" x="${vx}" y="433" font-size="11" text-anchor="middle">${esc(l2)}</text>`;
     }
 
-    // Linea acqua fredda sanitaria separata a destra (contatore fascia blu)
-    body += `<line x1="598" y1="312" x2="598" y2="438" stroke="var(--cp-border)" stroke-width="2" stroke-dasharray="5 4"/>`;
-    body += pipe([[858, 344], [696, 344], [696, 444]], 'link', 'link', { thin: true, marker: true });
-    body += `<circle class="machine-card" cx="736" cy="344" r="21"/><circle cx="736" cy="344" r="16" fill="none" stroke="var(--cp-link)" stroke-width="3.5"/>`;
-    body += `<text class="svg-label svg-temp" x="736" y="348" font-size="10" text-anchor="middle">m³ AFS</text>`;
-    body += `<text class="svg-label svg-sub" x="738" y="422" font-size="11.5" text-anchor="middle">Acqua Sanitaria (separata)</text>`;
+    // Linea acqua fredda sanitaria a destra: rappresentata attenuata e chiaramente FUORI SCOPE
+    body += `<g opacity=".42"><rect x="606" y="314" width="220" height="118" rx="10" fill="var(--cp-surface-soft)" stroke="var(--cp-border-strong)" stroke-width="1.5" stroke-dasharray="6 4"/>` +
+      `<text class="svg-label svg-temp" x="716" y="338" font-size="10.5" text-anchor="middle">NON IN SCOPE TERMICO</text>` +
+      `<circle class="machine-sub" cx="716" cy="374" r="18"/>` +
+      `<text class="svg-label svg-sub" x="716" y="378" font-size="9.5" text-anchor="middle">m³ Potab.</text>` +
+      `<text class="svg-label svg-sub" x="716" y="416" font-size="10.5" text-anchor="middle">Acqua sanitaria ai rubinetti</text></g>`;
 
     focus += organBox(0, 270, 34, 574, 52) + organBox(1, 72, 48, 88, 392) + organBox(2, 204, 80, 96, 268) +
       organBox(3, 74, 370, 442, 72) + organBox(4, 608, 314, 238, 126);
