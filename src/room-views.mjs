@@ -69,8 +69,7 @@ export function renderRoomView(stepKey, ctx) {
       dots += jDot(x0, ySup, active ? supT : 'border-strong');
       dots += jDot(x0 + 34, yRet, active ? retT : 'border-strong');
     }
-    zones += `<rect x="${(x0 + x1) / 2 - 66}" y="${ySup + 60}" width="132" height="20" rx="5" fill="var(--cp-surface)" stroke="var(--cp-border)" stroke-width="1"/>`;
-    zones += `<text class="svg-label svg-temp" x="${(x0 + x1) / 2}" y="${ySup + 74}" font-size="10" text-anchor="middle">${esc(label)}</text>`;
+    nodes += `<g style="pointer-events:none"><rect x="${(x0 + x1) / 2 - 66}" y="${ySup + 60}" width="132" height="20" rx="5" fill="var(--cp-surface)" stroke="var(--cp-border)" stroke-width="1"/><text class="svg-label svg-temp" x="${(x0 + x1) / 2}" y="${ySup + 74}" font-size="10" text-anchor="middle">${esc(label)}</text></g>`;
   };
 
   // Disegna scaldasalviette elettrico autonomo IRSAP Ares nei bagni
@@ -114,12 +113,12 @@ export function renderRoomView(stepKey, ctx) {
   // 1) P13 · SALA / SOGGIORNO (h. 5,80 m + Scala) + ANGOLO COTTURA + RIPOSTIGLIO
   // ============================================================================
   if (stepKey === 'loc_sala') {
-    zones += `<text class="svg-label svg-title" x="42" y="28" font-size="15.5">PIANO 13 · Vista Reale Locale: SALA / SOGGIORNO, ANGOLO COTTURA e RIPOSTIGLIO (29,1 + 1,7 m²)</text>`;
+    zones += `<text class="svg-label svg-title" x="42" y="28" font-size="15.5">PIANO 13 · Dettaglio Locale: SALA / SOGGIORNO e ANGOLO COTTURA (29,1 m²)</text>`;
     zones += `<text class="svg-label svg-sub" x="1518" y="28" font-size="11.8" text-anchor="end">4 anelli pavimento (OUT 8) · Display EPJgraph CANbus · 2 bocchette aria 300×150 (M220 + M170)</text>`;
 
-    // 1. SX: Nicchia Ripostiglio 1 / Lavanderia (1,7 m², h. 2,50 m) con Quadro QE-A + PLC P13 + Lavatrice
+    // 1. SX: Apparati elettrici e di regolazione collegati a parte (QE-A + PLC P13)
     zones += `<rect class="zone-box" x="40" y="48" width="308" height="534" rx="16"/>`;
-    zones += `<text class="zone-caption" x="194" y="74" text-anchor="middle">Ripostiglio 1 · Lavanderia (h. 2,50 m)</text>`;
+    zones += `<text class="zone-caption" x="194" y="74" text-anchor="middle">Apparati Elettrici e Controllo (a parte)</text>`;
 
     nodes += wrapNode('quadro_qea', isWinter ? 0 : 1, 'Q3 Q4 TR3', 'Quadro Elettrico Generale Appartamento QE-A',
       `<rect class="machine-card" x="62" y="92" width="264" height="154" rx="12"/>` +
@@ -147,11 +146,11 @@ export function renderRoomView(stepKey, ctx) {
       pill(194, 424, 'Regolatore Master P13', 9.8)
     );
 
-    // Lavatrice nel ripostiglio (riferimento visivo reale)
-    zones += `<g class="out-of-scope" style="opacity:.58"><rect x="96" y="458" width="196" height="108" rx="10" fill="var(--cp-surface)" stroke="var(--cp-border-strong)" stroke-width="1.5" stroke-dasharray="4 3"/>` +
-      `<circle cx="152" cy="516" r="28" fill="var(--cp-surface-soft)" stroke="var(--cp-border-strong)" stroke-width="1.6"/>` +
-      `<text class="svg-label svg-sub" x="234" y="508" font-size="10.2" text-anchor="middle">Attacco</text>` +
-      `<text class="svg-label svg-sub" x="234" y="524" font-size="10.2" text-anchor="middle">Lavatrice</text></g>`;
+    // Nota di collegamento elettrico / bus
+    zones += `<rect x="74" y="464" width="240" height="96" rx="10" fill="var(--cp-surface)" stroke="var(--cp-border)" stroke-width="1.3"/>` +
+      `<text class="svg-label svg-title" x="194" y="492" font-size="10.8" text-anchor="middle">Alimentazione + CANbus</text>` +
+      `<text class="svg-label svg-sub" x="194" y="514" font-size="9.8" text-anchor="middle">QE-A (TR3 24V SELV) alimenta</text>` +
+      `<text class="svg-label svg-sub" x="194" y="532" font-size="9.8" text-anchor="middle">PLC P13 e display EPJgraph</text>`;
 
     // 2. CENTRO: Parete Soggiorno a Doppia Altezza (h. 5,80 m) + Display EPJgraph (nessuna scala a chiocciola)
     zones += `<rect class="zone-box" x="364" y="48" width="528" height="534" rx="16"/>`;
@@ -235,8 +234,8 @@ export function renderRoomView(stepKey, ctx) {
       `<text class="svg-label svg-temp" x="1395" y="418" font-size="10.4" text-anchor="middle">245 × 240 cm</text>` +
       `<text class="svg-label svg-sub" x="1395" y="438" font-size="10" text-anchor="middle">→ Balcone Esterno</text></g>`;
 
-    // 4. BASSO: Spaccato Pavimento in Parquet con i 4 Anelli S·S·S·S CHIUSI sul Collettore RBM P13
-    nodes += wrapNode('pavimento_radiante', isWinter ? 0 : 1, 'Z13 COL13', 'Pavimento Radiante Sala/Cucina (4 circuiti S·S·S·S su OUT 8) · Clicca per spaccato massetto',
+    // 4. BASSO: Spaccato Pavimento in Parquet (in zones, così i 4 anelli S·S·S·S ci sono disegnati NITIDAMENTE SOPRA!)
+    zones += wrapNode('pavimento_radiante', isWinter ? 0 : 1, 'Z13 COL13', 'Pavimento Radiante Sala/Cucina (4 circuiti S·S·S·S su OUT 8) · Clicca per spaccato massetto',
       floorSlabBox(40, 598, 1480, 226, `Spaccato Pavimento Parquet · 4 Anelli Chiusi "S · S · S · S" su OUT 8 (${isWinter ? 'Mandata 38,6 °C → Ritorno ~31 °C' : 'Mandata 19,0 °C → Ritorno ~22 °C'})`, true)
     );
     nodes += portBox(1354, 642, 152, 168, 'loc_disimpegno_p13', '⇄ Collettore P13', '4 vie «S» (OUT 8)', 'COL13');
@@ -260,8 +259,8 @@ export function renderRoomView(stepKey, ctx) {
   // 2) P13 · DISIMPEGNO TECNICO (Botola RNW 411 + Nicchia Collettore RBM 7 vie)
   // ============================================================================
   if (stepKey === 'loc_disimpegno_p13') {
-    zones += `<text class="svg-label svg-title" x="42" y="28" font-size="15.5">PIANO 13 · Vista Reale DISIMPEGNO: Botola Deumidificatore RNW 411 + Nicchia Collettore RBM 7 Vie</text>`;
-    zones += `<text class="svg-label svg-sub" x="1518" y="28" font-size="11.8" text-anchor="end">Controsoffitto ispezionabile h. 2,40 m · Cassetta a muro C P13.2 (S·S·S·S·B1·C1·C1)</text>`;
+    zones += `<text class="svg-label svg-title" x="42" y="28" font-size="15.5">PIANO 13 · Dettaglio Apparati di Piano: Deumidificatore RNW 411 e Collettore RBM 7 Vie</text>`;
+    zones += `<text class="svg-label svg-sub" x="1518" y="28" font-size="11.8" text-anchor="end">Unità controsoffitto RNW 411 + Cassetta Collettore 7 Vie (S·S·S·S·B1·C1·C1, ingressi da sx)</text>`;
 
     // ALTO: Controsoffitto h. 2,40 m con Botola aperta sul Deumidificatore RDZ RNW 411 (#1 P13)
     zones += `<rect class="zone-box" x="40" y="48" width="1480" height="316" rx="16"/>`;
@@ -457,7 +456,7 @@ export function renderRoomView(stepKey, ctx) {
     const b1Label = isWinter
       ? 'Spaccato Pavimento Gres · Singolo Anello "B1" (P13-A.2-4 · 262 W · OUT 9 ATTIVO: Mandata 38,6 °C)'
       : 'Spaccato Pavimento Gres · Anello "B1" (OUT 9) — ⊘ ESCLUSO IN ESTATE ("Attiva in Estate = No" su DOMO)';
-    nodes += wrapNode('pavimento_radiante', isWinter ? 0 : 1, 'Z13 COL13', 'Pavimento Radiante Bagno 1 (Anello B1 · OUT 9)',
+    zones += wrapNode('pavimento_radiante', isWinter ? 0 : 1, 'Z13 COL13', 'Pavimento Radiante Bagno 1 (Anello B1 · OUT 9)',
       floorSlabBox(40, 598, 1480, 226, b1Label, isWinter)
     );
     nodes += portBox(56, 642, 154, 168, 'loc_disimpegno_p13', '⇄ Collettore P13', 'Via #5 «B1» (OUT 9)', 'COL13');
@@ -524,7 +523,7 @@ export function renderRoomView(stepKey, ctx) {
       `<text class="svg-label svg-sub" x="1282" y="418" font-size="10.4" text-anchor="middle">Affaccio su Balcone lato Nord</text></g>`;
 
     // BASSO: Spaccato Pavimento Parquet con i 2 Anelli Gemelli C1 + C1 (P13-A.2-5a e 5b, OUT 11)
-    nodes += wrapNode('pavimento_radiante', isWinter ? 0 : 1, 'Z13 COL13', 'Pavimento Radiante Camera 1 (2 circuiti C1 + C1 su OUT 11)',
+    zones += wrapNode('pavimento_radiante', isWinter ? 0 : 1, 'Z13 COL13', 'Pavimento Radiante Camera 1 (2 circuiti C1 + C1 su OUT 11)',
       floorSlabBox(40, 598, 1480, 226, `Spaccato Pavimento Parquet · 2 Anelli Gemelli "C1 + C1" su Uscita OUT 11 (${isWinter ? 'Mandata 38,6 °C · Setpoint 21,5 °C' : 'Raffrescamento 19,0 °C · Setpoint 25,0 °C'})`, true)
     );
     nodes += portBox(56, 642, 154, 168, 'loc_disimpegno_p13', '⇄ Collettore P13', '2 vie «C1» (OUT 11)', 'COL13');
@@ -596,7 +595,7 @@ export function renderRoomView(stepKey, ctx) {
       `<text class="svg-label svg-sub" x="1378" y="436" font-size="10" text-anchor="middle">→ Terrazza P14</text></g>`;
 
     // BASSO: Spaccato Pavimento Soppalco con i 2 Anelli P14-A.2-1a e 1b (OUT 4)
-    nodes += wrapNode('pavimento_radiante', isWinter ? 0 : 1, 'Z14 COL14', 'Pavimento Radiante Studio / Soppalco (2 anelli su OUT 4)',
+    zones += wrapNode('pavimento_radiante', isWinter ? 0 : 1, 'Z14 COL14', 'Pavimento Radiante Studio / Soppalco (2 anelli su OUT 4)',
       floorSlabBox(40, 598, 1480, 226, `Spaccato Pavimento Parquet Soppalco · 2 Anelli Radianti su Uscita OUT 4 (${isWinter ? 'Mandata 38,6 °C · Setpoint 21,5 °C' : 'Raffrescamento 19,0 °C · Setpoint 23,0 °C'})`, true)
     );
     nodes += portBox(1354, 642, 152, 168, 'loc_vano_p14', '⇄ Collettore 14.2', '2 vie Studio (OUT 4)', 'COL14');
@@ -620,8 +619,8 @@ export function renderRoomView(stepKey, ctx) {
   if (stepKey === 'loc_vano_p14') {
     const rnw1On = isSummer;
     const rnw2On = isPeak;
-    zones += `<text class="svg-label svg-title" x="42" y="28" font-size="15.5">PIANO 14 · Vista Reale VANO TECNICO (1,8 m²) e DISIMPEGNO: Collettore 14.2, PLC e 2 × RNW in Cascata</text>`;
-    zones += `<text class="svg-label svg-sub" x="1518" y="28" font-size="11.8" text-anchor="end">2 controsoffitti ispezionabili (48% + 61% UR) · Cassetta 14.2 con ingressi a DESTRA (come in foto)</text>`;
+    zones += `<text class="svg-label svg-title" x="42" y="28" font-size="15.5">PIANO 14 · Dettaglio Apparati di Piano: 2 × RNW in Cascata, PLC P14 e Collettore «14.2»</text>`;
+    zones += `<text class="svg-label svg-sub" x="1518" y="28" font-size="11.8" text-anchor="end">Cascata deumidificatori (48% + 61% UR) · PLC 28 I/O · Cassetta 14.2 con ingressi a destra</text>`;
 
     // ALTO: Circuito Chiuso Acqua Refrigerata (Montanti Cavedio 26x20 ⇄ RNW 1 + RNW 2) + Condensa PP32 -> Sifone Bagno 2
     zones += `<rect class="zone-box" x="40" y="48" width="738" height="326" rx="16"/>`;
@@ -808,7 +807,7 @@ export function renderRoomView(stepKey, ctx) {
     const b2Label = isWinter
       ? 'Spaccato Pavimento Gres · Anello P14-A.2-4 (OUT 5 ATTIVO: Mandata 38,6 °C · Setpoint 21,5 °C)'
       : 'Spaccato Pavimento Gres · Anello P14-A.2-4 (OUT 5) — ⊘ ESCLUSO IN ESTATE ("Attiva in Estate = No")';
-    nodes += wrapNode('pavimento_radiante', isWinter ? 0 : 1, 'Z14 COL14', 'Pavimento Radiante Bagno 2 (Anello P14-A.2-4 · OUT 5)',
+    zones += wrapNode('pavimento_radiante', isWinter ? 0 : 1, 'Z14 COL14', 'Pavimento Radiante Bagno 2 (Anello P14-A.2-4 · OUT 5)',
       floorSlabBox(40, 598, 1480, 226, b2Label, isWinter)
     );
     nodes += portBox(56, 642, 154, 168, 'loc_vano_p14', '⇄ Collettore 14.2', 'Via Bagno 2 (OUT 5)', 'COL14');
@@ -876,7 +875,7 @@ export function renderRoomView(stepKey, ctx) {
       `<text class="svg-label svg-sub" x="1290" y="418" font-size="10.4" text-anchor="middle">Verso Copertura / Terrazza Nord</text></g>`;
 
     // BASSO: Spaccato Pavimento Parquet con i 3 Anelli P14-A.2-3a, 3b, 3c (OUT 6)
-    nodes += wrapNode('pavimento_radiante', isWinter ? 0 : 1, 'Z14 COL14', 'Pavimento Radiante Camera 3 (circuiti P14-A.2-3a/b/c su OUT 6)',
+    zones += wrapNode('pavimento_radiante', isWinter ? 0 : 1, 'Z14 COL14', 'Pavimento Radiante Camera 3 (circuiti P14-A.2-3a/b/c su OUT 6)',
       floorSlabBox(40, 598, 1480, 226, `Spaccato Pavimento Parquet (16,1 m²) · Anelli P14-A.2-3a / 3b / 3c su Uscita OUT 6 (${isWinter ? 'Mandata 38,6 °C · Setpoint 21,5 °C' : 'Raffrescamento 19,0 °C · Setpoint 25,0 °C'})`, true)
     );
     nodes += portBox(56, 642, 154, 168, 'loc_vano_p14', '⇄ Collettore 14.2', 'Vie Camera 3 (OUT 6)', 'COL14');

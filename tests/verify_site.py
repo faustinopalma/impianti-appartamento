@@ -102,6 +102,36 @@ VOID_ENDPOINT_CHECK_JS = r"""
 }
 """
 
+PIPE_VISIBILITY_CHECK_JS = r"""
+() => {
+  const svg = document.querySelector('#viewport svg.vector-map');
+  if (!svg) return { ok: true, issues: [] };
+  const issues = [];
+  const topGroups = [...svg.children].filter(el => el.tagName.toLowerCase() === 'g');
+  // Ordine atteso in finalizeSvg: [0]=zones, [1]=pipes+dots, [2]=flow-layer, [3]=nodes
+  if (topGroups.length >= 4) {
+    const zonesG = topGroups[0], pipesG = topGroups[1], flowG = topGroups[2], nodesG = topGroups[3];
+    if (!flowG.classList.contains('flow-layer')) {
+      issues.push('flow-layer non si trova tra pipes e nodes');
+    }
+    if (nodesG.querySelector('.arch-room')) {
+      issues.push('.arch-room trovato in nodesG: coprirebbe le tubazioni!');
+    }
+    if (pipesG.querySelectorAll('[data-edge-id]').length === 0) {
+      issues.push('Nessun tracciato [data-edge-id] nel layer pipesG');
+    }
+  }
+  for (const p of svg.querySelectorAll('[data-edge-id]')) {
+    const cs = getComputedStyle(p);
+    const sw = parseFloat(cs.strokeWidth || '0');
+    if (cs.stroke === 'none' || sw < 1.5) {
+      issues.push(`Tracciato invisibile ${p.getAttribute('data-edge-id')} (stroke=${cs.stroke}, width=${sw})`);
+    }
+  }
+  return { ok: issues.length === 0, issues };
+}
+"""
+
 def main():
     with sync_playwright() as pw:
         browser = pw.chromium.launch(channel='msedge', headless=False)
@@ -132,6 +162,8 @@ def main():
             assert page.locator(f'#viewport svg[data-diagram="{diag_id}"]').count() == 1
             end_res = page.evaluate(VOID_ENDPOINT_CHECK_JS)
             assert end_res['ok'], f" Circuito aperto/nel vuoto in {diag_id}: {end_res['dangling']}"
+            vis_res = page.evaluate(PIPE_VISIBILITY_CHECK_JS)
+            assert vis_res['ok'], f"Tracciati non visibili/coperti in {diag_id}: {vis_res['issues']}"
             for season in ['winter', 'summer', 'peak']:
                 page.locator(f'#season-{season}').click()
                 res = page.evaluate(OVERLAP_CHECK_JS)
@@ -154,6 +186,8 @@ def main():
                 assert page.locator(f'#room-subbar button[data-drill-step="{rid}"]').get_attribute('aria-pressed') == 'true'
                 end_res = page.evaluate(VOID_ENDPOINT_CHECK_JS)
                 assert end_res['ok'], f"Circuito aperto/nel vuoto nel locale {rid}: {end_res['dangling']}"
+                vis_res = page.evaluate(PIPE_VISIBILITY_CHECK_JS)
+                assert vis_res['ok'], f"Tracciati non visibili/coperti nel locale {rid}: {vis_res['issues']}"
                 for season in ['winter', 'summer', 'peak']:
                     page.locator(f'#season-{season}').click()
                     res = page.evaluate(OVERLAP_CHECK_JS)
