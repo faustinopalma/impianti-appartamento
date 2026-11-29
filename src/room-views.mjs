@@ -320,13 +320,14 @@ export function renderRoomView(stepKey, ctx) {
     let colInner = `<rect class="machine-card" x="${cX}" y="${cY}" width="${cW}" height="${cH}" rx="10" style="fill:var(--cp-surface-soft)"/>`;
     colInner += `<text class="svg-label svg-title" x="${cX + cW / 2}" y="${cY + 28}" font-size="14.2" text-anchor="middle">A Parete · Cassetta Zincata C P13.2 Aperta: Collettore RBM 7 Vie (Ingressi da SINISTRA, come in foto)</text>`;
 
-    // Tubi neri coibentati collegati al blocco Montanti Cavedio a sinistra (anello primario chiuso!) + Valvola BLU sopra e ROSSA sotto
+    // Montanti del circuito pannelli: ritorno in alto, mandata miscelata in basso.
     const yBarTop = 536, yBarBot = 674;
     colInner += `<rect x="${cX + 12}" y="${yBarTop - 28}" width="84" height="194" rx="10" fill="var(--cp-surface)" stroke="var(--cp-border-strong)" stroke-width="1.6"/>`;
     colInner += `<text class="svg-label svg-title" x="${cX + 54}" y="${yBarTop + 56}" font-size="10.2" text-anchor="middle">⇄ Cavedio</text>`;
     colInner += `<text class="svg-label svg-sub" x="${cX + 54}" y="${yBarTop + 72}" font-size="9" text-anchor="middle">Tubi 20×15</text>`;
-    colInner += `<rect x="${cX + 96}" y="${yBarTop - 12}" width="26" height="24" rx="4" fill="var(--cp-text)" fill-opacity=".88"/>`;
-    colInner += `<rect x="${cX + 96}" y="${yBarBot - 12}" width="26" height="24" rx="4" fill="var(--cp-text)" fill-opacity=".88"/>`;
+    colInner += `<text class="svg-label svg-sub" x="${cX + 54}" y="${yBarTop + 89}" font-size="9" text-anchor="middle">Mandata da Taco</text>`;
+    colInner += `<rect x="${cX + 96}" y="${yBarTop - 12}" width="108" height="24" rx="4" fill="var(--cp-text)" fill-opacity=".88"/>`;
+    colInner += `<rect x="${cX + 96}" y="${yBarBot - 12}" width="108" height="24" rx="4" fill="var(--cp-text)" fill-opacity=".88"/>`;
     // Maniglia sfera BLU + Termometro tondo ghiera BLU (in alto, ritorno)
     colInner += `<rect x="${cX + 112}" y="${yBarTop - 22}" width="34" height="14" rx="4" fill="var(--cp-link)"/>`;
     colInner += `<circle cx="${cX + 168}" cy="${yBarTop}" r="22" fill="var(--cp-surface)" stroke="var(--cp-link)" stroke-width="4.5"/>`;
@@ -375,7 +376,7 @@ export function renderRoomView(stepKey, ctx) {
       colInner += `<rect x="${hx - 11}" y="${yBarBot - 44}" width="22" height="26" rx="3" fill="var(--cp-surface)" stroke="var(--cp-border-strong)" stroke-width="1.4"/>`;
       colInner += `<rect x="${hx - 7}" y="${hd.on ? yBarBot - 26 : yBarBot - 40}" width="14" height="4.5" rx="1.5" fill="var(--cp-danger)"/>`;
       colInner += `<rect x="${hx - 14}" y="${yBarBot - 18}" width="28" height="7" rx="2" fill="var(--cp-surface)"/>`;
-      const supCol = hd.on ? (isWinter ? 'danger' : 'link') : 'border-strong';
+      const supCol = hd.on ? supT : 'border-strong';
       const retCol = hd.on ? (isWinter ? 'link' : 'warning') : 'border-strong';
       const loopOp = hd.on ? '.88' : '.34';
       const uStroke = supCol === retCol ? `var(--cp-${supCol})` : makeGrad([hx - 12, cY + cH - 18], [hx + 14, cY + cH - 18], supCol, retCol);
@@ -718,7 +719,7 @@ export function renderRoomView(stepKey, ctx) {
     c14 += `<path d="M${mX + 776} ${yBot14} H${mX + 888} Q${mX + 914} ${yBot14} ${mX + 914} ${yBot14 + 28} V${mY + mH - 76}" fill="none" stroke="var(--cp-text)" stroke-width="22" stroke-linecap="round" opacity=".85"/>`;
     c14 += `<rect x="${mX + 852}" y="${mY + mH - 76}" width="168" height="58" rx="10" fill="var(--cp-surface)" stroke="var(--cp-border-strong)" stroke-width="1.6"/>`;
     c14 += `<text class="svg-label svg-title" x="${mX + 936}" y="${mY + mH - 50}" font-size="10.8" text-anchor="middle">⇄ Cavedio 32×20</text>`;
-    c14 += `<text class="svg-label svg-sub" x="${mX + 936}" y="${mY + mH - 34}" font-size="9.2" text-anchor="middle">Mandata + Ritorno</text>`;
+    c14 += `<text class="svg-label svg-sub" x="${mX + 936}" y="${mY + mH - 34}" font-size="9.2" text-anchor="middle">Mandata da Taco · ritorno al modulo</text>`;
     c14 += `<text class="svg-label svg-temp" x="${mX + 894}" y="${yTop14 - 28}" font-size="10.2" text-anchor="middle">Ritorno Pannelli 32×20</text>`;
     c14 += `<text class="svg-label svg-temp" x="${mX + 852}" y="${yBot14 - 28}" font-size="10.2" text-anchor="middle">Mandata ${isWinter ? '38,6 °C' : '19,0 °C'}</text>`;
 
@@ -738,7 +739,7 @@ export function renderRoomView(stepKey, ctx) {
       c14 += `<rect x="${hx - 11}" y="${yBot14 - 44}" width="22" height="26" rx="3" fill="var(--cp-surface)" stroke="var(--cp-border-strong)" stroke-width="1.4"/>`;
       c14 += `<rect x="${hx - 7}" y="${hd.on ? yBot14 - 26 : yBot14 - 40}" width="14" height="4.5" rx="1.5" fill="var(--cp-danger)"/>`;
       c14 += `<rect x="${hx - 14}" y="${yBot14 - 18}" width="28" height="7" rx="2" fill="var(--cp-surface)"/>`;
-      const sCol = hd.on ? (isWinter ? 'danger' : 'link') : 'border-strong';
+      const sCol = hd.on ? supT : 'border-strong';
       const rCol = hd.on ? (isWinter ? 'link' : 'warning') : 'border-strong';
       const lOp = hd.on ? '.88' : '.34';
       const uSt14 = sCol === rCol ? `var(--cp-${sCol})` : makeGrad([hx - 12, mY + mH - 18], [hx + 12, mY + mH - 18], sCol, rCol);

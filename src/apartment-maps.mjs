@@ -58,7 +58,8 @@ export function renderApartmentMap(stepKey, season = 'summer', prefix = 'map', p
   const isWinter = season === 'winter';
   const isSummer = season === 'summer' || season === 'peak';
   const isPeak = season === 'peak';
-  const supT = isWinter ? 'danger' : 'link';
+  const priT = isWinter ? 'danger' : 'link';
+  const supT = 'accent'; // Mandata pannelli miscelata, come nello spaccato del modulo.
   const retT = isWinter ? 'link' : 'warning';
 
   let gradSeq = 0;
@@ -316,10 +317,10 @@ export function renderApartmentMap(stepKey, season = 'summer', prefix = 'map', p
       `<text class="svg-label svg-temp" x="134" y="464" font-size="12" text-anchor="middle">${isWinter ? 'Tiepido ~31 °C' : 'Tiepido ~20 °C'}</text>` +
       `<text class="svg-label svg-sub" x="134" y="486" font-size="10.8" text-anchor="middle">Contabilizzato da ELF 2</text></g>`;
     pipes += line('ov-cond-up1', [[134, 412], [134, 378]], retT, retT, { thin: true, marker: true });
-    pipes += line('ov-cond-up2', [[134, 302], [134, 268]], supT, supT, { thin: true, marker: true });
+    pipes += line('ov-cond-up2', [[134, 302], [134, 268]], priT, priT, { thin: true, marker: true });
 
     // Collegamenti tra i 5 blocchi (100% privi di incroci!)
-    pipes += line('ov-pri-in', [[224, 224], [304, 224]], supT, supT, { marker: true });
+    pipes += line('ov-pri-in', [[224, 224], [304, 224]], priT, priT, { marker: true });
     pipes += line('ov-pri-out', [[304, 456], [224, 456]], retT, retT, { marker: true });
 
     // Dorsale Acqua Fredda Diretta Deumidificatori (passa in alto ed entra sul lato Aria/RNW destro dei due piani)
@@ -352,11 +353,11 @@ export function renderApartmentMap(stepKey, season = 'summer', prefix = 'map', p
       `<text class="svg-label svg-title" x="486" y="181" font-size="13" text-anchor="middle">1. Ramo Diretto · Valvola TECH 230V NC</text>` +
       `<text class="svg-label svg-temp" x="486" y="203" font-size="11.2" text-anchor="middle">${isWinter ? 'CHIUSA in inverno (0 L/h)' : 'APERTA → Acqua pura ~14 °C ai 3 RNW'}</text>` +
       `<rect class="machine-sub" x="326" y="246" width="320" height="142" rx="11"/>` +
-      `<text class="svg-label svg-title" x="486" y="272" font-size="13" text-anchor="middle">2. Rimescolamento · SAUTER 3-vie + Taco</text>` +
-      `<text class="svg-label svg-sub" x="486" y="294" font-size="11.2" text-anchor="middle">Rimescola mandata primaria col ritorno pannelli:</text>` +
+      `<text class="svg-label svg-title" x="486" y="272" font-size="13" text-anchor="middle">2. Ipotesi: SAUTER a due vie dosa la primaria</text>` +
+      `<text class="svg-label svg-sub" x="486" y="294" font-size="11.2" text-anchor="middle">Il ritorno pannelli si unisce nel raccordo esterno</text>` +
       `<text class="svg-label svg-temp" x="486" y="318" font-size="11.8" text-anchor="middle">${isWinter ? '43 °C + ritorno 31 °C → Mandata 38,6 °C' : '14 °C + ritorno 22 °C → Mandata 19,0 °C'}</text>` +
       `${rotor(362, 356, 16, 1.8)}` +
-      `<text class="svg-label svg-sub" x="504" y="360" font-size="11" text-anchor="middle">Pompa Taco ES2 + Sonda NTC mandata</text>` +
+      `<text class="svg-label svg-sub" x="504" y="360" font-size="11" text-anchor="middle">Taco ES2 → mandata miscelata ai pannelli</text>` +
       `<rect class="machine-sub" x="326" y="406" width="320" height="122" rx="11"/>` +
       `<text class="svg-label svg-title" x="486" y="434" font-size="13" text-anchor="middle">3. Ritorno Unico · Contatore Apator ELF 2</text>` +
       `<text class="svg-label svg-sub" x="486" y="456" font-size="11.2" text-anchor="middle">Riunisce i ritorni non ricircolati di P14, P13</text>` +
@@ -448,37 +449,34 @@ export function renderApartmentMap(stepKey, season = 'summer', prefix = 'map', p
     const W = 1520, H = 880;
     let zones = '', pipes = '', nodes = '', dots = '';
 
-    // Piastra metallica zincata Modulo d'Utenza Ulteria 13.2 (fedele alla foto reale del cavedio!)
+    // Schema funzionale del modulo fotografato, non rilievo sotto la coibentazione.
     zones += `<rect x="48" y="34" width="1124" height="696" rx="18" fill="var(--cp-surface-soft)" stroke="var(--cp-border-strong)" stroke-width="2.4"/>`;
     // Targhetta blu/bianca ULTERIA in alto a sinistra + guide asolate montanti
     zones += `<rect x="76" y="48" width="132" height="30" rx="5" fill="var(--cp-surface)" stroke="var(--cp-link)" stroke-width="1.8"/>`;
     zones += `<text class="svg-label svg-title" x="142" y="68" font-size="13" style="fill:var(--cp-link)" text-anchor="middle">ULTERIA · 13.2</text>`;
-    zones += `<text class="zone-caption" x="228" y="68">Vista Reale Piastra Cavedio Sul Pianerottolo (4 raccordi termici sotto + 2 dorsali a destra)</text>`;
+    zones += `<text class="zone-caption" x="228" y="68">Modulo fotografato · schema idraulico probabile</text>`;
+    zones += `<text class="svg-label svg-sub" x="228" y="88" font-size="11.5">Il ponte orizzontale si innesta sotto l’attuatore, dopo un tratto verticale. Sotto l’innesto scende la linea della Taco.</text>`;
+    zones += `<text class="svg-label svg-sub" x="228" y="105" font-size="11.5">La coibentazione nasconde corpo, porte e freccia: raccordo esterno ben supportato, corpo a due vie probabile. Tre vie nel progetto tipo.</text>`;
 
-    // Callout evidenziato attorno al Ponte di Rimescolamento SAUTER
-    zones += `<rect class="callout-box" x="556" y="226" width="148" height="134" rx="12"/>`;
-    zones += `<text class="svg-label svg-title" x="630" y="250" font-size="12" style="fill:var(--cp-accent)" text-anchor="middle">🔄 RIMESCOLAMENTO</text>`;
-    zones += `<text class="svg-label svg-sub" x="630" y="269" font-size="10.4" text-anchor="middle">${isWinter ? '350 L/h a ~31 °C' : 'Ricircolo a ~22 °C'}</text>`;
-    zones += `<text class="svg-label svg-sub" x="630" y="286" font-size="10.2" text-anchor="middle">${isWinter ? 'temperano i 43 °C' : 'alza i 14 °C a 19 °C'}</text>`;
-    zones += `<text class="svg-label svg-temp" x="630" y="344" font-size="10.4" style="fill:var(--cp-accent)" text-anchor="middle">${isWinter ? '→ 38,6 °C al parquet' : '→ Zero condensa!'}</text>`;
+    zones += `<text class="svg-label svg-title" x="577" y="394" font-size="12" text-anchor="middle">Raccordo esterno di miscelazione</text>`;
+    zones += `<text class="svg-label svg-sub" x="578" y="426" font-size="11" text-anchor="middle">← quota di ritorno dai pannelli</text>`;
 
-    // 1. Tubazioni idrauliche (0.00 incroci, corrispondenza 1:1 con le foto del cavedio!)
-    pipes += line('cav-pri-in', [[1208, 126], [456, 126]], supT, supT, { groupId: 'cav-pri', marker: true });
+    // Il ramo diretto TECH si stacca prima del dosaggio della primaria.
+    pipes += line('cav-pri-in', [[1208, 126], [456, 126]], priT, priT, { groupId: 'cav-pri', marker: true });
     pipes += line('cav-pri-deum', [[456, 126], [188, 126], [188, 354]], 'link', 'link', { groupId: 'cav-pri', dim: isWinter, marker: isSummer });
     pipes += line('cav-deum-out', [[188, 466], [188, 744]], 'link', 'link', { dim: isWinter, marker: isSummer });
-    pipes += line('cav-pri-sauter', [[456, 126], [456, 246]], supT, supT, { groupId: 'cav-pri', marker: true });
-    dots += jDot(456, 126, supT);
+    pipes += line('cav-pri-sauter', [[456, 126], [456, 246]], priT, priT, { groupId: 'cav-pri', marker: true });
+    dots += jDot(456, 126, priT);
 
-    pipes += line('cav-sauter-taco', [[456, 368], [456, 444]], supT, supT, { marker: true });
+    const mixPoint = [456, 404], returnTee = [716, 404];
+    pipes += line('cav-sauter-mix', [[456, 368], mixPoint], priT, priT, { marker: true });
+    pipes += line('cav-mix-taco', [mixPoint, [456, 444]], supT, supT, { marker: true });
     pipes += line('cav-taco-out', [[456, 598], [456, 744]], supT, supT, { marker: true });
 
-    // Tubo 3: Ritorno Pannelli sale da (716, 744) fino al T di divisione (716, 308):
-    // - a sinistra: PONTE DI RIMESCOLAMENTO dentro la porta laterale B di SAUTER!
-    // - in alto/destra: quota non ricircolata che si unisce al Tubo 4 (Ritorno Deumidificatore) ed entra in Apator ELF 2!
-    pipes += line('cav-ret-pan-up', [[716, 744], [716, 308]], retT, retT, { groupId: 'cav-ret', marker: false });
-    pipes += line('cav-remix', [[716, 308], [552, 308]], retT, retT, { groupId: 'cav-ret', thin: true, speed: 36, marker: true });
-    pipes += line('cav-ret-pan-net', [[716, 308], [716, 196], [948, 196], [948, 392]], retT, retT, { groupId: 'cav-ret', marker: false });
-    dots += jDot(716, 308, retT);
+    pipes += line('cav-ret-pan-up', [[716, 744], returnTee], retT, retT, { groupId: 'cav-ret', marker: true });
+    pipes += line('cav-remix', [returnTee, mixPoint], retT, retT, { groupId: 'cav-ret', thin: true, speed: 36, marker: true });
+    pipes += line('cav-ret-pan-net', [returnTee, [716, 196], [948, 196], [948, 392]], retT, retT, { groupId: 'cav-ret', marker: true });
+    dots += jDot(...returnTee, retT) + jDot(...mixPoint, supT);
 
     pipes += line('cav-ret-deum-up', [[948, 744], [948, 392]], 'warning', 'warning', { groupId: 'cav-ret', thin: true, dim: isWinter, marker: false });
     pipes += line('cav-elf-in', [[948, 392], [992, 392]], retT, retT, { groupId: 'cav-ret', marker: true });
@@ -489,12 +487,11 @@ export function renderApartmentMap(stepKey, season = 'summer', prefix = 'map', p
     pipes += line('cav-pt500', [[1072, 126], [1072, 338]], 'warning', 'warning', { kind: 'bus', thin: true, marker: true });
     dots += jDot(1072, 126, 'warning', true);
 
-    // Camera elettrica interna (x=280..360): collega Scatola 13.2 a SAUTER, TECH, Taco ES2 e NTC senza incrociare alcun tubo!
+    // Camera elettrica interna (x=280..360) per i comandi degli attuatori.
     pipes += line('cav-el-bus', [[316, 228], [316, 668]], 'accent', 'accent', { groupId: 'cav-el', kind: 'bus', thin: true, marker: false });
     pipes += line('cav-el-sauter', [[316, 308], [360, 308]], 'accent', 'accent', { groupId: 'cav-el', kind: 'bus', thin: true });
     pipes += line('cav-el-tech', [[316, 410], [280, 410]], isSummer ? 'accent' : 'border-strong', isSummer ? 'accent' : 'border-strong', { groupId: 'cav-el', kind: 'power', thin: true, animated: isSummer, dim: !isSummer });
     pipes += line('cav-el-taco', [[316, 504], [358, 504]], 'accent', 'accent', { groupId: 'cav-el', kind: 'power', thin: true });
-    pipes += line('cav-el-ntc', [[358, 572], [316, 572]], 'warning', 'warning', { groupId: 'cav-el', kind: 'bus', thin: true, marker: false });
     dots += jDot(316, 308, 'accent', true) + jDot(316, 410, 'accent', true) + jDot(316, 504, 'accent', true);
 
     // Allacci Condominiali a destra
@@ -519,7 +516,11 @@ export function renderApartmentMap(stepKey, season = 'summer', prefix = 'map', p
       `<text class="svg-label svg-title" x="1346" y="248" font-size="12.6" text-anchor="middle">⇄ Centrale Condominiale</text>` +
       `<text class="svg-label svg-sub" x="1346" y="270" font-size="10.4" text-anchor="middle">Chiusura anello primario edificio</text></g>`;
     pipes += line('cav-cond-loop1', [[1346, 344], [1346, 304]], retT, retT, { thin: true, marker: true });
-    pipes += line('cav-cond-loop2', [[1346, 216], [1346, 174]], supT, supT, { thin: true, marker: true });
+    pipes += line('cav-cond-loop2', [[1346, 216], [1346, 174]], priT, priT, { thin: true, marker: true });
+    [[priT, 'Primaria dosata'], [retT, 'Ritorno pannelli'], [supT, 'Mandata miscelata']].forEach(([tone, label], i) => {
+      const y = 468 + 24 * i;
+      zones += `<path d="M1230 ${y}h36" style="stroke:var(--cp-${tone})" stroke-width="5"/><text class="svg-label svg-sub" x="1278" y="${y + 4}" font-size="12">${label}</text>`;
+    });
     // Acqua Sanitaria (fredda + calda): rappresentata esattamente in basso a destra come nella foto ma evidentemente NON IN SCOPE
     zones += `<g class="out-of-scope"><rect x="1208" y="548" width="276" height="182" rx="14" fill="var(--cp-surface-soft)" stroke="var(--cp-border-strong)" stroke-width="1.6" stroke-dasharray="6 4"/>` +
       `<circle cx="1264" cy="642" r="32" fill="var(--cp-surface)" stroke="var(--cp-link)" stroke-width="5"/>` +
@@ -551,27 +552,26 @@ export function renderApartmentMap(stepKey, season = 'summer', prefix = 'map', p
     nodes += wrapNode('valvola_tech', isSummer ? 1 : 0, 'TECH MOD', 'Valvola Acqua Fredda TECH 230V NC',
       `<rect class="machine-card" x="96" y="354" width="184" height="112" rx="13"/>` +
       `<text class="svg-label svg-title" x="188" y="381" font-size="13.5" text-anchor="middle">Valvola TECH 230V NC</text>` +
-      `<text class="svg-label svg-sub" x="188" y="401" font-size="10.6" text-anchor="middle">Scavalca la miscelatrice!</text>` +
+      `<text class="svg-label svg-sub" x="188" y="401" font-size="10.6" text-anchor="middle">Primaria diretta ai deumidificatori</text>` +
       `<text class="svg-label svg-temp" x="188" y="422" font-size="11" text-anchor="middle">${isSummer ? 'P13·OUT2 → APERTA (~14 °C)' : 'CHIUSA (Inverno)'}</text>` +
       pill(188, 448, '⚙ Entra nello spaccato', 10.2)
     );
 
-    nodes += wrapNode('valvola_sauter', isWinter ? 0 : 1, 'SAUTER MOD', 'Valvola Miscelatrice a 3 vie SAUTER',
+    nodes += wrapNode('valvola_sauter', isWinter ? 0 : 1, 'SAUTER MOD', 'Valvola a due vie ipotizzata sotto l’attuatore SAUTER',
       `<rect class="machine-card" x="360" y="246" width="192" height="122" rx="14"/>` +
-      `<text class="svg-label svg-title" x="456" y="274" font-size="13.8" text-anchor="middle">Miscelatrice 3-Vie SAUTER</text>` +
-      `<text class="svg-label svg-sub" x="456" y="294" font-size="10.6" text-anchor="middle">Alto (A): Primario · Dx (B): Ritorno</text>` +
-      `<text class="svg-label svg-temp" x="456" y="316" font-size="11.2" text-anchor="middle">${isWinter ? 'Miscela → 38,6 °C (Curva)' : 'Miscela → 19,0 °C (>Rugiada)'}</text>` +
+      `<text class="svg-label svg-title" x="456" y="274" font-size="13.8" text-anchor="middle">SAUTER · due vie probabili</text>` +
+      `<text class="svg-label svg-sub" x="456" y="294" font-size="10.6" text-anchor="middle">Dosa soltanto la portata primaria</text>` +
+      `<text class="svg-label svg-temp" x="456" y="316" font-size="11.2" text-anchor="middle">↓ Al raccordo esterno</text>` +
       pill(456, 346, '⚙ Entra nello spaccato', 10.2)
     );
 
-    nodes += wrapNode('pompa_taco', 0, 'TACO MOD', 'Circolatore Elettronico Taco ES2 + Sonda NTC Mandata',
+    nodes += wrapNode('pompa_taco', 0, 'TACO MOD', 'Circolatore Taco ES2 sulla mandata miscelata ai pannelli',
       `<rect class="machine-card" x="358" y="444" width="196" height="154" rx="14"/>` +
       `${rotor(394, 496, 19, 1.9)}` +
       `<text class="svg-label svg-title" x="476" y="478" font-size="13.8" text-anchor="middle">Pompa Taco ES2</text>` +
       `<text class="svg-label svg-temp" x="476" y="499" font-size="10.8" text-anchor="middle">P13·OUT1 (ritardo 60 s)</text>` +
-      `<text class="svg-label svg-sub" x="476" y="518" font-size="10.2" text-anchor="middle">Spinge nei 12 anelli P13+P14</text>` +
-      `<rect x="372" y="558" width="168" height="28" rx="6" fill="var(--cp-warning)" fill-opacity=".2" stroke="var(--cp-warning)"/>` +
-      `<text class="svg-label svg-temp" x="456" y="576" font-size="10.6" text-anchor="middle">Pozzetto NTC Mandata (${isWinter ? '38,6°' : '19,0°'})</text>`
+      `<text class="svg-label svg-sub" x="476" y="518" font-size="10.2" text-anchor="middle">Mandata ai pannelli P13+P14</text>` +
+      `<text class="svg-label svg-temp" x="456" y="576" font-size="11" style="fill:var(--cp-${supT})" text-anchor="middle">Miscelata · ${isWinter ? '38,6 °C' : '19,0 °C'}</text>`
     );
 
     nodes += wrapNode('contatore_elf2', isWinter ? 0 : 1, 'ELF2 MOD', 'Contatore di Energia Termica Apator ELF 2',
@@ -658,7 +658,7 @@ export function renderApartmentMap(stepKey, season = 'summer', prefix = 'map', p
     nodes += wrapDrill('cavedio', 'MOD SAUTER TACO', 'Torna al Cavedio Tecnico 13.2',
       `<rect class="drill-frame" x="44" y="80" width="380" height="102" rx="13"/>` +
       `<text class="svg-label svg-title" x="234" y="106" font-size="13.2" text-anchor="middle">${esc(cfg.radRiserTitle)}</text>` +
-      `<text class="svg-label svg-temp" x="234" y="128" font-size="11" text-anchor="middle">${isWinter ? 'Mandata 38,6 °C · Ritorno ~31 °C' : 'Mandata 19,0 °C · Ritorno ~22 °C'}</text>` +
+      `<text class="svg-label svg-temp" x="234" y="128" font-size="11" text-anchor="middle">Da Taco ${isWinter ? '38,6 °C · ritorno al modulo ~31 °C' : '19,0 °C · ritorno al modulo ~22 °C'}</text>` +
       pill(234, 158, '◀ Apri Cavedio Tecnico', 9.8)
     );
     pipes += line(`${cfg.id}-pri-sup`, [[168, 182], [168, 232]], supT, supT, { marker: true });
@@ -1001,12 +1001,12 @@ export function renderApartmentMap(stepKey, season = 'summer', prefix = 'map', p
     pill(534, 666, '⚙ Dettaglio Porta A1/B1', 9.6)
   );
 
-  nodes += wrapNode('pompa_taco', 0, 'TACO SAUTER', 'Sonda NTC Mandata nel Cavedio Tecnico (Ingresso AI1)',
+  nodes += wrapNode('modulo_utenza', isWinter ? 0 : 1, 'MOD SAUTER', 'Sonda NTC mandata pannelli (ingresso AI1); posizione esatta non documentata',
     `<rect class="machine-card" x="376" y="716" width="316" height="110" rx="13"/>` +
     `<text class="svg-label svg-title" x="534" y="744" font-size="13.4" text-anchor="middle">Sonda NTC Mandata (Cavedio)</text>` +
     `<text class="svg-label svg-temp" x="534" y="766" font-size="10.8" text-anchor="middle">Ingresso analogico AI1 su PLC P13</text>` +
-    `<text class="svg-label svg-sub" x="534" y="786" font-size="10.4" text-anchor="middle">Retroazione PI valvola SAUTER (${isWinter ? '38,6 °C' : '19,0 °C'})</text>` +
-    pill(534, 808, '⚙ Pozzetto NTC su Taco', 9.6)
+    `<text class="svg-label svg-sub" x="534" y="786" font-size="10.4" text-anchor="middle">PI: dosa la primaria in base alla mandata miscelata</text>` +
+    pill(534, 808, 'Posizione NTC non documentata', 9.6)
   );
 
   // COLONNA 3: I Due Controllori PLC EVCO c-pro 3 giga

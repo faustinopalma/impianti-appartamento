@@ -38,9 +38,62 @@ function reaches(adj, start, goal) {
 test('Isolamento idraulico tra circuito termico chiuso, acqua sanitaria e scarico condensa PP32', () => {
   const adj = buildAdjacency([...graph.hydraulicRuns, ...graph.condensateRuns]);
   assert(reaches(adj, 'COND_SUP', 'ELF2') && reaches(adj, 'ELF2', 'COND_RET'), 'Il circuito termico deve chiudersi attraverso ELF 2');
-  assert(reaches(adj, 'RAD_RET_JOIN', 'SAUTER_3W'), 'Il ritorno pannelli deve avere il ponte di ricircolo verso la 3 vie SAUTER');
   assert(!reaches(adj, 'COND_SUP', 'AFS_OUT') && !reaches(adj, 'AFS_IN', 'COND_RET'), 'Acqua tecnica e acqua sanitaria non devono mai mescolarsi');
   assert(!reaches(adj, 'DRAIN_PP32', 'COND_RET'), 'La condensa scaricata in PP32 non rientra nel circuito chiuso condominiale');
+});
+
+test('Modulo fotografato: dosaggio a due vie, ricircolo esterno e Taco sulla mandata', () => {
+  const adj = buildAdjacency(graph.hydraulicRuns);
+  const inputs = node => [...adj.keys()].filter(k => adj.get(k).includes(node)).sort();
+  assert.deepEqual(inputs('SAUTER_2W'), ['MOD_TEE']);
+  assert.deepEqual(adj.get('SAUTER_2W'), ['MIX_EXT']);
+  assert.deepEqual(inputs('MIX_EXT'), ['RAD_RET_JOIN', 'SAUTER_2W']);
+  assert.deepEqual(adj.get('MIX_EXT'), ['TACO_ES2']);
+  assert.deepEqual(adj.get('TACO_ES2'), ['RAD_SPLIT']);
+  assert(!graph.hydraulicRuns.flat().includes('NTC_MAND'), 'La sonda misura la mandata, ma la sua posizione rispetto a Taco non è documentata');
+  assert.deepEqual(adj.get('RAD_RET_JOIN').slice().sort(), ['COMMON_RET_JOIN', 'MIX_EXT']);
+  for (const floor of [13, 14]) assert(reaches(adj, 'TACO_ES2', `COL${floor}_SUP`));
+  assert(!reaches(adj, 'TECH_COOL', 'MIX_EXT'), 'Il ramo diretto RNW non ricircola ai pannelli');
+});
+
+test('Nel cavedio tubi, frecce e particelle distinguono primaria e mandata miscelata', () => {
+  for (const season of ['winter', 'summer', 'peak']) {
+    const svg = renderApartmentMap('cavedio', season, 'mix');
+    const tone = id => {
+      const path = svg.match(new RegExp(`<path\\b[^>]*data-edge-id="${id}"[^>]*>`))?.[0];
+      assert(path, id);
+      const color = path.match(/style="stroke:var\(--cp-([\w-]+)\)"/)?.[1];
+      assert(color && path.includes(`data-temp-start="${color}" data-temp-end="${color}"`) &&
+        path.includes(`marker-end="url(#mix-arr-${color})"`), id);
+      return color;
+    };
+    const primary = tone('cav-sauter-mix'), mixed = tone('cav-mix-taco');
+    assert.equal(primary, tone('cav-pri-sauter'));
+    assert.notEqual(mixed, primary);
+    assert.notEqual(mixed, tone('cav-remix'));
+    assert.equal(mixed, tone('cav-taco-out'));
+    assert.equal(mixed, tone('cav-loop-pan-in'));
+  }
+});
+
+test('Il ponte orizzontale finisce sul tratto verticale tra SAUTER e Taco in ogni stagione', () => {
+  for (const season of ['winter', 'summer', 'peak']) {
+    const svg = renderApartmentMap('cavedio', season, 'mix');
+    const endpoints = id => {
+      const path = svg.match(new RegExp(`<path d="([^"]+)"[^>]*data-flow-path="1"[^>]*data-edge-id="${id}"`));
+      assert(path, `Manca il flusso attivo ${id}/${season}`);
+      return [...path[1].matchAll(/[ML](-?\d+) (-?\d+)/g)].map(m => [+m[1], +m[2]]);
+    };
+    const [valveOut, mix] = endpoints('cav-sauter-mix');
+    const [tee, bridgeEnd] = endpoints('cav-remix');
+    const [pumpFeed, pumpIn] = endpoints('cav-mix-taco');
+    assert.deepEqual(endpoints('cav-ret-pan-up').at(-1), tee);
+    assert.deepEqual(bridgeEnd, mix);
+    assert.deepEqual(pumpFeed, mix);
+    assert(tee[0] > mix[0] && tee[1] === mix[1]);
+    assert(valveOut[0] === mix[0] && mix[0] === pumpIn[0]);
+    assert(valveOut[1] < mix[1] && mix[1] < pumpIn[1]);
+  }
 });
 
 test('Coerenza morsettiere PLC P13 (43 I/O) e P14 (28 I/O), bagni estivi e reti CAN / RS-485', () => {
@@ -103,9 +156,8 @@ test('Copertura completa dei 12 spaccati interni e vincoli di privacy / tema Cla
   for (const r14 of ['loc_studio', 'loc_vano_p14', 'loc_bagno2', 'loc_camera3']) {
     assert(p14Svg.includes(`data-drill-step="${r14}"`), `Zoom locale mancante in Pianta P14: ${r14}`);
   }
-  // Verifica nel Cavedio il ponte di rimescolamento SAUTER e la marcatura fuori scope dell'acqua sanitaria
+  // L’acqua sanitaria resta visibile ma separata dallo schema termico.
   const cavSvg = renderApartmentMap('cavedio', 'winter', 'chkcav');
-  assert(cavSvg.includes('data-edge-id="cav-remix"') && cavSvg.includes('RIMESCOLAMENTO'), 'Ponte di rimescolamento mancante nel Cavedio');
   assert(cavSvg.includes('FUORI SCOPE TERMICO'), 'Acqua sanitaria non marcata come fuori scope nel Cavedio');
   // Verifica che l'estrattore usi solo manuali/schede tecniche e mai le foto scattate nell'appartamento
   const extractorSrc = readFileSync(path.join(root, 'src', 'extract-photos.py'), 'utf8');

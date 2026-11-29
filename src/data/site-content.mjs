@@ -104,19 +104,19 @@ export const SITE_CONTENT = {
       shortName: "Insieme a Blocchi",
       title: "Architettura generale dell'impianto: dal condominio ai due piani e al sistema di controllo",
       summaries: {
-        winter: "Un solo ingresso condominiale nel Cavedio Tecnico (Mod. 13.2) serve sia il Piano 14 sia il Piano 13: in inverno invia acqua miscelata a 38,6 °C nei 12 circuiti a pavimento, mentre la linea verso i 3 deumidificatori resta chiusa.",
-        summer: "In estate il Cavedio sdoppia i compiti: invia acqua temperata a 19,0 °C nei pavimenti (sopra il punto di rugiada, così non condensano) e acqua fredda pura a ~14 °C ai deumidificatori per asciugare l'aria.",
+        winter: "Un solo ingresso condominiale nel cavedio (modulo 13.2) serve entrambi i piani. Il Taco invia acqua miscelata ai 12 circuiti a pavimento secondo la curva climatica; la linea verso i 3 deumidificatori resta chiusa.",
+        summer: "In estate il cavedio fornisce acqua temperata ai pavimenti (riferimento nominale 19 °C, con controllo della rugiada) e acqua fredda primaria ai deumidificatori per asciugare l'aria.",
         peak: "Nel picco estivo (>27–29 °C e alta umidità) lavorano in sinergia pavimenti radianti (19 °C) e tutti e 3 i deumidificatori (2 al P14 + 1 al P13) alla portata massima di 300 m³/h in integrazione frigorifera."
       },
       howItWorks: [
         ["1 · Un unico punto di consegna per due piani", "I piani 13 e 14 non hanno allacci condominiali separati: tutto il fluido termico entra ed esce attraverso il Modulo d'Utenza 13.2 nel cavedio esterno, contabilizzato da un solo contatore Apator ELF 2."],
-        ["2 · Due temperature diverse generate nel cavedio", "Dai 2 tubi condominiali il cavedio ricava 4 tubi verso casa: una linea diretta (~14 °C estivi) per far condensare l'umidità nei deumidificatori e una linea rimescolata (38,6 °C inv / 19 °C est) per i pavimenti."],
+        ["2 · Due temperature diverse generate nel cavedio", "I deumidificatori ricevono acqua direttamente dalla rete. Per i pavimenti la primaria viene dosata e incontra parte del ritorno nel raccordo prima del Taco. Ciascun ramo ha una mandata e un ritorno: in tutto quattro tubi verso casa."],
         ["3 · Divisione tra calore sensibile e umidità nei piani", "Ogni piano ha un collettore RBM per le serpentine a pavimento (7 anelli al P13, 5 al P14; bagni spenti in estate) e unità canalizzate RDZ RNW 411 nel controsoffitto (1 al P13, 2 in cascata al P14)."],
         ["4 · Regia distribuita su due PLC e un solo display", "Due controllori EVCO c-pro 3 (uno per piano) leggono 5 sonde da incasso 503 più il display unico EPJgraph in Sala collegato via CANbus, coordinando testine, pompa, valvole e schede RDZ."]
       ],
       drillTitle: "🔍 Clicca un blocco sulla mappa o qui sotto per scendere nel dettaglio (Livello 1):",
       drillTargets: [
-        { kind: "step", target: "cavedio", label: "🔧 1 · Apri Cavedio Tecnico (Mod. 13.2)", sub: "Capisci i 4 tubi e il rimescolamento SAUTER" },
+        { kind: "step", target: "cavedio", label: "🔧 1 · Apri Cavedio Tecnico (Mod. 13.2)", sub: "Segui i quattro tubi fino al raccordo di miscela" },
         { kind: "step", target: "piano13", label: "🏢 2 · Apri Piano 13 (Zona Inferiore)", sub: "Collettore 7 vie (Sala, Bagno1, Cam1) + 1 RNW" },
         { kind: "step", target: "piano14", label: "🏢 3 · Apri Piano 14 (Zona Superiore)", sub: "Collettore 5 vie + 2 RNW in cascata (48%/61%)" },
         { kind: "step", target: "controllo", label: "🧠 4 · Apri Sistema di Controllo", sub: "Quadro QE-A, reti CAN/Modbus e 14 uscite PLC" }
@@ -133,23 +133,23 @@ export const SITE_CONTENT = {
       shortName: "Cavedio Tecnico",
       title: "Dentro il Cavedio Tecnico: perché i tubi si dividono e come funziona il rimescolamento",
       summaries: {
-        winter: "L'acqua condominiale entra a ~43 °C in alto a destra: a sinistra la valvola TECH sbarra la via ai deumidificatori; al centro la 3-vie SAUTER rimescola l'acqua a 43 °C con una quota di ritorno a ~31 °C dal 3° tubo per mandare 38,6 °C nei pavimenti.",
-        summer: "Dall'entrata a ~14 °C nascono due regimi: a sinistra TECH si apre mandando 14 °C puri nel 1° tubo (deumidificatori); al centro SAUTER rimescola poca acqua a 14 °C con molto ritorno a ~22 °C per salire a 19,0 °C sopra rugiada nel 2° tubo.",
-        peak: "Anche al massimo carico estivo la SAUTER protegge il parquet mantenendo il 2° tubo ≥ 19,0 °C grazie al rimescolamento, mentre il 1° tubo porta tutta la potenza frigorifera a ~14 °C ai 3 deumidificatori."
+        winter: "TECH chiude il ramo dei deumidificatori. Sul ramo pannelli, la probabile valvola a due vie azionata da SAUTER dosa l'acqua calda primaria. Nel raccordo a valle questa incontra parte del ritorno; il Taco spinge la miscela verso i pavimenti.",
+        summer: "TECH apre la linea diretta ai deumidificatori quando serve. Sul ramo pannelli la primaria fredda, dosata dalla valvola, incontra il ritorno più caldo nel raccordo prima del Taco. La mandata segue il riferimento estivo (19 °C nominali), tenendo conto della rugiada.",
+        peak: "Al crescere dell'umidità il controllo limita il raffrescamento dei pannelli in funzione della rugiada. Le batterie dei deumidificatori possono continuare a ricevere acqua fredda dal ramo diretto, senza attraversare il raccordo di miscela."
       },
       howItWorks: [
         ["① Perché in alto il tubo primario si divide in due?", "Perché i due impianti di casa richiedono temperature incompatibili: in estate ai deumidificatori serve acqua fredda pura (~14 °C, sotto rugiada) che scende a sinistra attraverso la valvola on/off TECH, mentre il pavimento non può ricevere acqua a 14 °C altrimenti si bagnerebbe di condensa."],
-        ["② Il «Rimescolamento» centrale: perché il 3° tubo rientra nella SAUTER?", "Guardando il cavedio sembra un intreccio controintuitivo: il 3° tubo dal basso (Ritorno Pannelli) sale e manda un ramo laterale dentro la valvola a 3 vie SAUTER sul 2° tubo. È un ricircolo climatico voluto: in inverno smorza i 43 °C condominiali col ritorno tiepido (~31 °C) ottenendo 38,6 °C; in estate tempra i 14 °C col ritorno (~22 °C) ottenendo 19,0 °C sicuri sopra il punto di rugiada."],
-        ["③ Il bilancio delle portate sul contatore Apator ELF 2", "La pompa Taco ES2 fa girare nei pavimenti più acqua (es. 950 L/h) di quanta ne prelevi dal condominio (es. 600 L/h), perché 350 L/h girano in anello nel ponte di rimescolamento. I restanti 600 L/h non ricircolati proseguono a destra, si uniscono al 4° tubo (Ritorno Deumidif.) e attraversano Apator ELF 2 tornando al condominio."],
-        ["④ Ordine reale dei 4 tubi in basso (da sinistra a destra)", "Aprendo lo sportello: ① Mandata Deumidificatore · ② Mandata Pannelli (sotto Taco + sonda NTC) · ③ Ritorno Pannelli · ④ Ritorno Deumidificatore. Il contatore blu all'estrema destra riguarda solo l'acqua potabile dei rubinetti (fuori scope termico)."]
+        ["② Dove rientra il ritorno pannelli?", "Nel modulo 13.2 si distingue un tratto verticale tra la testina e il ponte orizzontale. Sotto l'innesto scende la linea del Taco: questo sostiene la lettura di un raccordo di miscela esterno, non di un ritorno nel corpo valvola. La coibentazione nasconde corpo, porte e freccia: la due vie resta probabile. Il progetto tipo mostra invece una tre vie e la pompa sul ritorno."],
+        ["③ Che cosa misura il contatore Apator ELF 2?", "Parte del ritorno pannelli ricircola verso il Taco senza ripassare dal contatore. Il resto si unisce al ritorno dei deumidificatori e attraversa l'ELF 2 tornando al condominio. La portata condominiale non coincide quindi necessariamente con quella nei pannelli."],
+        ["④ Ordine reale dei 4 tubi in basso (da sinistra a destra)", "Aprendo lo sportello: ① Mandata deumidificatore · ② Mandata pannelli (sotto la Taco) · ③ Ritorno pannelli · ④ Ritorno deumidificatore. Il contatore blu all'estrema destra riguarda solo l'acqua potabile dei rubinetti."]
       ],
       drillTitle: "⚙ Clicca un componente per vedere come è fatto dentro (Livello 2):",
       drillTargets: [
-        { kind: "machine", target: "valvola_sauter", mode: 0, label: "⚙ Valvola 3-vie SAUTER (Rimescolamento)", sub: "Otturatore a 3 porte, capsula a cera e logica PI" },
+        { kind: "machine", target: "valvola_sauter", mode: 0, label: "⚙ Regolazione primaria SAUTER", sub: "Probabile due vie e raccordo di miscela prima del Taco" },
         { kind: "machine", target: "pompa_taco", mode: 0, label: "⚙ Circolatore Taco ES2 + Sonda NTC", sub: "Rotore ECM, prevalenza e pozzetto NTC mandata" },
         { kind: "machine", target: "valvola_tech", mode: 1, label: "⚙ Valvola Freddo TECH 230 V NC", sub: "Intercettazione acqua 14 °C verso i 3 RNW" },
         { kind: "machine", target: "contatore_elf2", mode: 0, label: "⚙ Contatore Energia Apator ELF 2", sub: "Turbina induttiva e calcolo kWh con 2 sonde Pt500" },
-        { kind: "machine", target: "modulo_utenza", mode: 2, label: "⚙ Confronto Schema Tipo vs Modulo 13.2", sub: "Differenza tra valvola comune n.9 e posa reale" }
+        { kind: "machine", target: "modulo_utenza", mode: 2, label: "⚙ Confronto Schema Tipo vs Modulo 13.2", sub: "Dove si forma la miscela e su quale linea lavora la pompa" }
       ],
       tags: ["MOD", "SAUTER", "TACO", "TECH", "ELF2", "PLC13"]
     },
@@ -219,7 +219,7 @@ export const SITE_CONTENT = {
       shortName: "Sistema di Controllo",
       title: "Architettura elettrica e digitale: Quadro QE-A, 4 bus di comunicazione e 14 uscite relè",
       summaries: {
-        winter: "Q3 alimenta i 2 PLC (230 V via F3.3) e le 5 sonde 503 (24 V SELV via TR3). PLC P13 legge T_est (5,6 °C) dal BMS su Slave 62, calcola 38,6 °C sulla curva climatica, regola SAUTER tramite AI1 NTC e chiude le testine di zona + OUT1 Pompa (rit. 60 s).",
+        winter: "Q3 alimenta i 2 PLC (230 V via F3.3) e le 5 sonde 503 (24 V SELV via TR3). Il PLC P13 ricava il riferimento dalla temperatura esterna del BMS (es. 38,6 °C con 5,6 °C esterni), legge la NTC su AI1 e regola l'apporto di primaria. Il consenso pompa su OUT1 ha un ritardo di 60 s.",
         summer: "Le sonde 503 e l'EPJgraph calcolano i punti di rugiada (11,7 °C al P13, 8,9 °C al P14): i PLC bloccano i relè dei due bagni (P13·OUT9, P14·OUT5), aprono OUT2 (TECH Cool) e inviano i consensi di deumidificazione alle schede RDZ alimentate da Q4.",
         peak: "Ai consensi Deumidifica (P13·OUT3, P14·OUT1, P14·OUT8) si affiancano i relè Integrazione (P13·OUT10, P14·OUT3, P14·OUT9), che commutano la presa 2 dell'autotrasformatore su tutte e 3 le schede RDZ (300 m³/h)."
       },
@@ -458,9 +458,9 @@ export const SITE_CONTENT = {
   ],
   tags: {
     "MOD": { cat: "cavedio", step: "cavedio", machine: "modulo_utenza", name: "Modulo d'utenza idraulico 13.2 (Cavedio)", units: "1 modulo comune ai piani 13 e 14 · 4 attacchi clima", body: "Piastra zincata Ulteria nel vano tecnico esterno: riceve mandata e ritorno condominiali e suddivide l'acqua tra il ramo diretto dei 3 deumidificatori (a sinistra) e il ramo rimescolato dei 2 collettori a pavimento (al centro). L'acqua sanitaria è su circuito separato fuori scope." },
-    "SAUTER": { cat: "cavedio", step: "cavedio", machine: "valvola_sauter", name: "Valvola miscelatrice 3 vie SAUTER (Rimescolamento)", units: "Famiglia AXT 201/211 · M30×1,5 · corsa 4,5 mm · 115–125 N", body: "Cilindro bianco verticale sopra il circolatore Taco: rimescola l'acqua primaria condominiale con una frazione del ritorno pannelli (dal 3° tubo) secondo il calcolo PI del regolatore Domo (Banda P=50, Ti=300 s) per ottenere 38,6 °C in inverno e 19,0 °C sopra rugiada in estate." },
-    "TACO": { cat: "cavedio", step: "cavedio", machine: "pompa_taco", name: "Circolatore elettronico Taco ES2 + NTC", units: "1×230 V · 4,3–40 W · motore sincrono ECM · P13·OUT1 (ritardo 60 s)", body: "Pompa nera a rotore bagnato che spinge l'acqua miscelata nei 12 anelli dei piani 13 e 14 vincendo le perdite di carico. Subito sotto ospita il pozzetto in ottone della sonda NTC di mandata collegata a PLC P13 (AI1)." },
-    "TECH": { cat: "cavedio", step: "cavedio", machine: "valvola_tech", name: "Testina d'intercettazione TECH 230 V NC", units: "230 Vac · 2,5 W · Normalmente Chiusa · P13·OUT2 (Valvola Cool)", body: "Blocchetto bianco squadrato sul 1° tubo a sinistra nel cavedio (Mandata deumidificatore): scavalca la miscelatrice per inviare acqua fredda pura (~14 °C) alle batterie dei 3 RNW 411 quando serve deumidificare." },
+    "SAUTER": { cat: "cavedio", step: "cavedio", machine: "valvola_sauter", name: "SAUTER · Regolazione della primaria", units: "Testina visibile · corpo a due vie probabile", body: "La valvola dosa l'acqua condominiale. Il ritorno pannelli si unisce alla primaria in un raccordo distinto a valle della valvola, prima del Taco sulla mandata. È una ricostruzione funzionale: la coibentazione nasconde il corpo e i dettagli dell'innesto." },
+    "TACO": { cat: "cavedio", step: "cavedio", machine: "pompa_taco", name: "Circolatore elettronico Taco ES2 + NTC", units: "1×230 V · 4,3–40 W · motore sincrono ECM · P13·OUT1 (ritardo 60 s)", body: "Pompa nera a rotore bagnato sulla mandata miscelata ai pannelli dei piani 13 e 14. La regolazione usa la temperatura di mandata; la posizione esatta della sonda NTC è indicativa nei disegni." },
+    "TECH": { cat: "cavedio", step: "cavedio", machine: "valvola_tech", name: "Testina d'intercettazione TECH 230 V NC", units: "230 Vac · 2,5 W · Normalmente Chiusa · P13·OUT2 (Valvola Cool)", body: "Blocchetto bianco squadrato sul 1° tubo a sinistra nel cavedio (mandata deumidificatori): invia acqua fredda primaria (~14 °C) direttamente alle batterie dei 3 RNW 411 quando serve deumidificare." },
     "ELF2": { cat: "cavedio", step: "cavedio", machine: "contatore_elf2", name: "Contatore di energia termica Apator ELF 2", units: "Turbina amagnetica induttiva + 2 sonde Pt500 TOPE43", body: "Strumento ovale bianco/grigio sul ritorno generale verso il condominio: misura la portata di ritorno riunita (pannelli non ricircolati + deumidificatori) e la moltiplica per il salto termico ΔT tra entrata e ritorno." },
     "COL13": { cat: "radiante", step: "piano13", machine: "collettore_rbm", name: "Collettore RBM Piano 13 (7 circuiti)", units: "4×Sala (OUT8) + 1×Bagno1 (OUT9) + 2×Camera1 (OUT11)", body: "Cassetta zincata al piano inferiore: barra inferiore di mandata (valvola rossa) con 7 flussometri trasparenti; barra superiore di ritorno (valvola blu) con 7 testine elettrotermiche RBM 306.00.02 da 230 V NC." },
     "COL14": { cat: "radiante", step: "piano14", machine: "collettore_rbm", name: "Collettore RBM Piano 14 (5 circuiti)", units: "5 anelli su Studio (OUT4), Bagno2 (OUT5), Camera3 (OUT6)", body: "Cassetta zincata al piano superiore con 5 flussometri sulla mandata inferiore e 5 testine RBM 230 V NC sul ritorno superiore; gli attacchi principali entrano da destra." },
@@ -491,20 +491,20 @@ export const SITE_CONTENT = {
       photos: [
         { src: "./media/mod-ulteria-prodotto.jpg", badge: "Catalogo Ulteria · MODUS", title: "Modulo d'utenza preassemblato serie Ulteria MODUS", desc: "Vista da catalogo del satellite d'utenza completo di guscio isolante, valvole di intercettazione e contabilizzazione." },
         { src: "./media/mod-ulteria-interno.jpg", badge: "Catalogo Ulteria · Interno", title: "Disposizione interna in cassetta da cavedio", desc: "Mostra come appaiono all'interno della cassetta metallica il contatore termico compatto, le valvole di zona e i contatori sanitari." },
-        { src: "./media/mod-schema-tipo.jpg", badge: "Schema idraulico modulo", title: "Particolare tipico modulo d'utenza alloggi", desc: "Schema funzionale: valvola miscelatrice a 3 vie (n. 1), circolatore (n. 5), valvola di intercettazione (n. 9) e contatore energia." }
+        { src: "./media/mod-schema-tipo.jpg", badge: "Progetto tipo", title: "Particolare tipico modulo d'utenza alloggi", desc: "La tavola mostra una miscelatrice a tre vie (n. 1) e il circolatore sul ritorno (n. 5). Non è un rilievo del modulo installato." }
       ],
       modes: [
         {
           label: "1 · Inverno (Solo Riscaldamento)",
-          summary: "L'acqua calda condominiale (~42–45 °C) entra in alto a destra: il ramo sinistro verso i deumidificatori resta sbarrato dalla testina TECH (NC), mentre il ramo centrale miscela l'acqua nella 3-vie SAUTER (~38,6 °C) e la spinge con Taco ES2 ai collettori P13 e P14."
+          summary: "TECH chiude il ramo diretto. La probabile due vie regola l'apporto di primaria calda; il ritorno più fresco la tempera nel raccordo esterno. Il Taco, a valle del raccordo sulla mandata, alimenta i collettori P13 e P14."
         },
         {
           label: "2 · Estate (Freddo 14 °C + Miscela 19 °C)",
-          summary: "Dalla stessa mandata condominiale (~14 °C) nascono due temperature diverse: a sinistra la testina TECH si apre inviando acqua fredda pura (~14 °C) alle batterie dei 3 RNW 411; al centro SAUTER miscela col ritorno portando i pavimenti a 19 °C sopra il punto di rugiada."
+          summary: "La linea diretta alimenta le batterie RNW quando TECH apre. Sul ramo pannelli la primaria fredda incontra il ritorno più caldo a valle della valvola; il Taco invia ai pavimenti acqua temperata (riferimento estivo nominale 19 °C)."
         },
         {
           label: "3 · Schema Tipo vs Tubi Reali Fotografati",
-          summary: "Nel disegno condominiale tipo una valvola 2-vie (n. 9) precede la biforcazione; nel cavedio reale la sagoma coibentata mostra invece un T superiore prima della TECH, che intercetta quindi specificamente la mandata comune dei deumidificatori."
+          summary: "Nel progetto tipo la miscelazione avviene nella tre vie e il circolatore è sul ritorno. Nel cavedio fotografato si riconosce il Taco sulla mandata pannelli; i percorsi suggeriscono una due vie sulla primaria e un raccordo di miscela separato prima della pompa. TECH intercetta il ramo diretto RNW."
         }
       ],
       parts: [
@@ -514,15 +514,15 @@ export const SITE_CONTENT = {
         },
         {
           name: "Ramo sinistro diretto Deumidificatori (Attacco 1 + TECH)",
-          desc: "Scende lungo il bordo sinistro senza passare dalla miscelatrice e attraversa la testina bianca squadrata TECH (230 V, NC), consegnando al 1° attacco in basso a sinistra l'acqua refrigerata necessaria a condensare l'umidità negli RNW 411."
+          desc: "Scende lungo il bordo sinistro senza passare dal raccordo di miscela e attraversa la valvola con testina TECH (230 V, NC), consegnando al 1° attacco in basso a sinistra l'acqua refrigerata necessaria a condensare l'umidità negli RNW 411."
         },
         {
           name: "Ramo centrale miscelato Pannelli (SAUTER + Taco ES2 + NTC)",
-          desc: "Comprende in sequenza verticale la valvola a 3 vie con cilindro bianco SAUTER, il circolatore elettronico nero Taco ES2 e il pozzetto in ottone con cavo grigio della sonda NTC di mandata, uscendo sul 2° attacco inferiore."
+          desc: "Sequenza ricostruita: valvola sulla primaria (probabile due vie, testina SAUTER), raccordo con il ritorno pannelli, Taco ES2 sulla mandata e 2° attacco inferiore."
         },
         {
           name: "Ritorni separati (Attacchi 3 e 4) e ponte di ricircolo",
-          desc: "Il 3° attacco dal basso (Ritorno pannelli) si divide: una quota curva a sinistra rientrando nella porta laterale della 3-vie SAUTER per temperare la mandata, mentre il resto prosegue a destra unendosi al 4° attacco (Ritorno RNW) prima del contatore ELF 2."
+          desc: "Dal 3° attacco una quota di ritorno pannelli raggiunge il raccordo prima del Taco; il resto si unisce al ritorno RNW (4° attacco) prima del contatore ELF 2."
         },
         {
           name: "Linea Acqua Fredda Sanitaria indipendente (destra)",
@@ -542,18 +542,19 @@ export const SITE_CONTENT = {
       config: [
         ["Ordine reale attacchi termici inferiori (sx → dx)", "1 Mandata RNW · 2 Mandata Pannelli · 3 Ritorno Pannelli · 4 Ritorno RNW (Verificato da etichette)"],
         ["Diametri dorsali in planimetria", "P14: Deum 26×20, Pannelli 32×20 · P13: 20×15 per entrambi (Verificato da tavole meccaniche)"],
-        ["Verifica aperta sotto coibentazione", "Punto esatto di innesto a T superiore e presenza di eventuale valvola di taratura/bypass interna"]
+        ["Riscontro fotografico nel modulo 13.2", "Tratto verticale tra attuatore e ponte orizzontale; linea del Taco sotto l'innesto. Il raccordo esterno è ben supportato."],
+        ["Verifica aperta sotto coibentazione", "Corpo valvola, porte e freccia non visibili: numero di vie e verso stampigliato non confermati."]
       ]
     },
 
     valvola_sauter: {
-      title: "Valvola Miscelatrice a 3 Vie e Attuatore Termico SAUTER",
-      shortTitle: "2 · Miscelatrice SAUTER (PI)",
-      subtitle: "Regolazione continua della temperatura di mandata ai pavimenti tramite anello chiuso PI (Curva climatica / Anticondensa)",
-      whereInHome: "📍 Nel cavedio tecnico, in alto sul 2° tubo da sinistra: testina cilindrica bianca liscia con scritta «SAUTER» innestata su ghiera M30×1,5 sopra un corpo valvola in ottone a 3 vie.",
+      title: "SAUTER: regolazione primaria a due vie probabile",
+      shortTitle: "2 · Regolazione primaria SAUTER",
+      subtitle: "La valvola dosa la primaria; il ritorno pannelli si unisce nel raccordo esterno a valle, prima del Taco.",
+      whereInHome: "📍 Nel cavedio, sopra il Taco sul ramo pannelli, si vede la testina cilindrica bianca SAUTER. Il corpo sotto la coibentazione non è identificabile dalla sola foto.",
       tags: ["SAUTER", "MOD", "PLC13"],
       manualUrl: "https://www.sauter-controls.com/wp-content/uploads/ImportPDM/1072833.pdf",
-      manualLabel: "Datasheet SAUTER AXT 201/211 (PDF)",
+      manualLabel: "Famiglia AXT 201/211 · scheda di riferimento (PDF)",
       photos: [
         { src: "./media/sauter-axt-prodotto.jpg", badge: "Datasheet SAUTER · Foto", title: "Attuatore elettrotermico SAUTER AXT 201 / 211", desc: "Ritaglio dal datasheet SAUTER: cilindro bianco liscio con anello rosso superiore indicatore di corsa e ghiera a baionetta M30×1,5." },
         { src: "./media/sauter-axt-montaggio.jpg", badge: "Manuale SAUTER · Innesto", title: "Accoppiamento dell'attuatore sul corpo valvola", desc: "Illustrazione dal manuale costruttore dell'innesto sull'adattatore M30×1,5 e della corsa verticale dello stelo." },
@@ -561,40 +562,40 @@ export const SITE_CONTENT = {
       ],
       modes: [
         {
-          label: "1 · Inverno · Miscelazione PI (38,6 °C)",
-          summary: "Lo stelo lavora a corsa intermedia (~64%): nella sezione del corpo valvola vedi entrare da sinistra l'acqua calda primaria (Via A ~43 °C) attraverso la sede obliqua superiore e dal basso il ritorno pannelli (Via B ~31 °C) attraverso la gabbia forata in ottone, miscelandosi verso Via AB (38,6 °C)."
+          label: "1 · Inverno · Apporto di acqua calda",
+          summary: "La valvola regola la primaria calda. Parte del ritorno pannelli, più fresco, raggiunge il raccordo senza attraversare la valvola. Il Taco riceve la miscela; la NTC sulla mandata permette al regolatore di seguire la curva climatica."
         },
         {
-          label: "2 · Estate · Miscelazione Anticondensa (19 °C)",
-          summary: "In estate lo stelo resta più basso (~38%): riduce la luce sulla sede superiore (Via A fredda ~14 °C) e lascia più aperta la gabbia inferiore di ricircolo (Via B ~22 °C), consegnando a Via AB acqua temperata a 19,0 °C ben sopra il punto di rugiada (11,7 °C)."
+          label: "2 · Estate · Apporto di acqua fredda",
+          summary: "Stesso percorso, temperature invertite: il ritorno pannelli è più caldo della primaria fredda. La regolazione limita l'apporto di freddo in funzione della mandata richiesta e della rugiada. Le frecce indicano direzioni, non percentuali di portata."
         },
         {
-          label: "3 · Sezione 1 (Chiusa NC) vs 2 (Aperta 100%)",
-          summary: "Confronto dei due finecorsa della valvola SAUTER: in «1» (NC, 0 V) la molla dell'attuatore preme giù lo stelo chiudendo col cono la sede obliqua A–AB e aprendo al 100% il ricircolo B→AB; in «2» (cera calda) lo stelo risale (+4,5 mm) aprendo al 100% A→AB e chiudendo col pistone inferiore la Via B."
+          label: "3 · Cavedio e progetto tipo",
+          summary: "Nel progetto tipo il ritorno entra nella tre vie e la pompa è sul ritorno. Nel cavedio la lettura più probabile è diversa: la valvola regola solo la primaria e la miscela si forma fuori dal corpo, a monte del Taco sulla mandata."
         }
       ],
       parts: [
         {
-          name: "Attuatore SAUTER AXT (PTC, capsula a cera e indicatore corsa)",
-          desc: "A tensione 0 V (stato NC) la molla interna da 105 N spinge lo stelo verso il basso chiudendo la via primaria A. Alimentando il resistore PTC (impulsi PWM dal PLC), la cera si dilata comprimendo la molla dell'attuatore: la calotta superiore si solleva e libera gradualmente lo stelo della valvola."
+          name: "Testina SAUTER",
+          desc: "L'attuatore agisce sullo stelo della valvola. Le foto di catalogo illustrano la famiglia AXT: non attestano variante elettrica, corsa o posizione di riposo della testina installata."
         },
         {
-          name: "Premistoppa esagonale in ottone, O-ring e stelo coassiale inox",
-          desc: "Avvitato nel collo superiore della valvola con tenuta O-ring: guida lo stelo in acciaio inox (corsa 4,5 mm) su cui sono calettati solidalmente sia l'otturatore conico superiore (per la Via A) sia il pistone inferiore (per la Via B)."
+          name: "Corpo di regolazione della primaria (due vie probabile)",
+          desc: "Nella ricostruzione il corpo ha un ingresso dalla rete e un'uscita verso il raccordo. Ridurre l'apertura limita l'apporto condominiale, senza chiudere il ramo separato di ricircolo."
         },
         {
-          name: "Setto obliquo (Sede A) e gabbia inferiore in ottone (Sede B → AB)",
-          desc: "Quando lo stelo scende (Posizione 1 · NC), il cono chiude il foro sul setto obliquo sbarrando Via A mentre il pistone inferiore apre le finestre della gabbia (100% ricircolo B→AB). Quando lo stelo sale (Posizione 2), si apre Via A→AB e il pistone inferiore chiude Via B. Nelle posizioni intermedie PI i due flussi si sommano nella camera centrale."
+          name: "Raccordo esterno di miscela",
+          desc: "La primaria dosata incontra qui una quota di ritorno pannelli, prima dell'aspirazione del Taco. La forma del raccordo e la ripartizione delle portate non sono misurabili dalla foto."
         },
         {
           name: "Retroazione dalla sonda NTC di mandata e algoritmo PI",
-          desc: "La sonda NTC immersa nel pozzetto subito a valle misura la temperatura effettiva dell'acqua miscelata su Via AB: il PLC P13 confronta il valore col setpoint e modula il duty-cycle PWM (Banda P=50, Ti=300 s)."
+          desc: "La sonda misura la temperatura di mandata miscelata. Il PLC P13 la confronta con il riferimento e adegua la richiesta alla valvola. La posizione della sonda nel disegno è indicativa."
         }
       ],
       logic: [
         {
           title: "Equazione della Curva Climatica Invernale (configurata su P13)",
-          body: "Estremi letti sul pannello: a T_esterna = 0 °C → T_mandata = 42,0 °C; a T_esterna = 20 °C → T_mandata = 30,0 °C. La pendenza vale −0,6 °C per ogni grado esterno: T_set = 42 − 0,6 × T_est. Con 5,6 °C esterni (inviati dal condominio su Modbus Slave 62) il PLC calcola esattamente 42 − 3,36 = 38,64 °C (38,7 °C a display)."
+          body: "Estremi letti sul pannello: a 0 °C esterni il riferimento di mandata è 42 °C; a 20 °C esterni scende a 30 °C. Tra questi estremi, con 5,6 °C esterni, il riferimento è circa 38,6 °C. Non è una misura della miscela né della corsa della valvola."
         },
         {
           title: "Perché «Posizione 0% / 50%» sul display non implica un segnale 0–10 V",
@@ -612,7 +613,7 @@ export const SITE_CONTENT = {
       title: "Circolatore Elettronico Modulante Taco ES2",
       shortTitle: "3 · Circolatore Taco ES2",
       subtitle: "Spinta idraulica variabile per i 12 circuiti radianti dei piani 13 e 14 con ritardo d'avvio di 60 s",
-      whereInHome: "📍 Nel cavedio tecnico, sul 2° tubo da sinistra subito sotto l'attuatore SAUTER: cassa motore nera con ghiera di selezione bianca, simbolo foglia verde e connettore elettrico superiore.",
+      whereInHome: "📍 Nel cavedio, sul 2° tubo da sinistra (mandata pannelli), sotto il raccordo di miscela e sopra la sonda NTC. Nel progetto tipo il circolatore è invece sul ritorno.",
       tags: ["TACO", "MOD", "PLC13"],
       manualUrl: "https://www.tacoitalia.com/it/prodotti/",
       manualLabel: "Documentazione circolatori Taco Italia",
@@ -649,8 +650,8 @@ export const SITE_CONTENT = {
           desc: "Ruota direttamente nel fluido dell'impianto su albero in ceramica e bussole in carbonio/ceramica; richiede che l'impianto sia ben sfiatato per garantire lubrificazione e silenziosità (< 43 dB(A))."
         },
         {
-          name: "Girante centrifuga in tecnopolimero e pozzetto NTC a valle",
-          desc: "Aspira l'acqua miscelata dalla valvola SAUTER superiore e la spinge verso il 2° stacco inferiore, lambendo immediatamente il pozzetto d'ottone della sonda NTC di mandata."
+          name: "Girante centrifuga e misura della mandata",
+          desc: "Aspira acqua già miscelata nel raccordo esterno a valle della valvola e la spinge verso il 2° attacco inferiore."
         }
       ],
       logic: [
@@ -1084,7 +1085,7 @@ export const SITE_CONTENT = {
         },
         {
           name: "Ingressi Analogici NTC (AI1..AI16) e Uscite Modulanti (AO 0–10V / PWM)",
-          desc: "Gli ingressi AI leggono la resistenza variabile con la temperatura delle sonde NTC (come la sonda di mandata pannelli sotto il circolatore Taco); le uscite AO/relè eseguono la regolazione PI (Bp=50, Ti=300 s) della valvola miscelatrice."
+          desc: "Gli ingressi AI leggono le sonde NTC, inclusa quella di mandata pannelli. Il PLC usa questa misura per regolare l'apporto di primaria (PI: Bp=50, Ti=300 s); il tipo di uscita verso la testina resta da verificare."
         },
         {
           name: "Relè elettromeccanici superiori (14 uscite su P13 · 9 uscite su P14)",
@@ -1164,7 +1165,7 @@ export const SITE_CONTENT = {
       logic: [
         {
           title: "Come nasce la «T Media Anticondensa» mostrata sul display",
-          body: "Più l'aria è calda e carica di umidità, più alta è la temperatura di rugiada (con la formula di Magnus: a 26 °C e 65% UR la rugiada sale a ~18,9 °C; se gli RNW 411 asciugano al 48% UR scende a ~14,1 °C!). Domo sorveglia la rugiada delle zone attive per impedire che la valvola SAUTER mandi nei pavimenti acqua più fredda di tale soglia."
+          body: "Più l'aria è calda e carica di umidità, più alta è la temperatura di rugiada (con la formula di Magnus: a 26 °C e 65% UR la rugiada sale a ~18,9 °C; se gli RNW 411 asciugano al 48% UR scende a ~14,1 °C). Domo tiene conto della rugiada delle zone attive nel regolare l'apporto di primaria fredda alla mandata pannelli."
         },
         {
           title: "Indirizzi logici delle 5 sonde Modbus sui due rami indipendenti",

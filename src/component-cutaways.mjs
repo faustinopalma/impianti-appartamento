@@ -321,12 +321,12 @@ export function renderComponentCutaway(machineId, modeIdx = 0, activePart = 0, s
     const isSummer = modeIdx === 1;
     const isCompare = modeIdx === 2;
     const supT = isSummer ? 'link' : 'danger';
-    const mixT = isSummer ? 'link' : 'danger';
+    const mixT = 'accent';
     const retT = isSummer ? 'warning' : 'link';
 
     // Piastra zincata Ulteria reale
     body += `<rect class="machine-card" x="42" y="18" width="796" height="426" rx="18"/>`;
-    body += `<text class="svg-label svg-sub" x="180" y="42" font-size="12.5" text-anchor="middle">PIASTRA CAVEDIO ULTERIA (Vista frontale reale)</text>`;
+    body += `<text class="svg-label svg-sub" x="210" y="42" font-size="12.5" text-anchor="middle">Cavedio fotografato · schema funzionale</text>`;
 
     // Scatola derivazione bianca 13.2 in alto a destra
     body += `<rect class="machine-sub" x="455" y="76" width="142" height="84" rx="8"/>`;
@@ -340,10 +340,9 @@ export function renderComponentCutaway(machineId, modeIdx = 0, activePart = 0, s
     body += `<text class="svg-label svg-temp" x="780" y="34" font-size="12" text-anchor="middle">${isSummer ? 'Mandata ~14 °C' : 'Mandata ~43 °C'}</text>`;
 
     if (isCompare) {
-      // Box confronto schema tipo n.9 vs reale
-      body += `<rect x="576" y="30" width="154" height="52" rx="9" fill="var(--cp-accent-soft)" stroke="var(--cp-accent)" stroke-dasharray="5 3" stroke-width="1.8"/>`;
-      body += `<text class="svg-label svg-temp" x="653" y="51" font-size="11" text-anchor="middle">Schema tipo: Valv. n.9</text>`;
-      body += `<text class="svg-label svg-sub" x="653" y="69" font-size="10.5" text-anchor="middle">prima dello stacco a T</text>`;
+      body += `<rect class="machine-card" x="606" y="88" width="220" height="70" rx="9"/>`;
+      body += `<text class="svg-label svg-title" x="716" y="112" font-size="13" text-anchor="middle">Nel progetto tipo</text>`;
+      body += `<text class="svg-label svg-sub" x="716" y="138" font-size="11" text-anchor="middle">Tre vie e pompa sul ritorno</text>`;
     }
 
     // Ramo 1 (sinistro): Mandata diretta Deumidificatori + TECH
@@ -355,17 +354,18 @@ export function renderComponentCutaway(machineId, modeIdx = 0, activePart = 0, s
       `<text class="svg-label svg-temp" x="0" y="-2" font-size="11" text-anchor="middle">TECH</text></g>`;
     body += badge(116, 252, isSummer ? '230V ON · Aperta' : 'NC · Chiusa', isSummer ? 'success' : 'muted');
 
-    // Ramo 2 (secondo da sx): Miscelatrice 3 vie SAUTER + Taco ES2 + Pozzetto NTC
+    // Tra attuatore e ponte orizzontale resta un tratto verticale distinto.
     body += pipe([[286, 56], [248, 56], [248, 132]], supT, supT);
-    // Ricircolo ("Rimescolamento") dal tubo 3 (Ritorno pannelli) dentro la 3-vie SAUTER
-    body += pipe([[364, 444], [364, 152], [268, 152]], retT, retT, { thin: true, speed: 36, marker: true });
-    body += badge(326, 126, '🔄 Rimescolamento', 'accent', 124);
-    // Corpo 3 vie + cilindro bianco SAUTER
-    body += `<circle class="machine-sub" cx="248" cy="152" r="20"/>`;
+    body += pipe([[248, 132], [248, 196]], supT, supT);
+    body += pipe([[364, 444], [364, 196], [248, 196]], retT, retT, { thin: true });
+    body += badge(360, 152, 'Due vie probabile', 'muted', 122);
+    body += badge(362, 182, 'Raccordo esterno', 'accent', 124);
+    body += `<circle class="machine-sub" cx="248" cy="144" r="15"/>`;
     body += `<rect class="machine-card" x="226" y="86" width="44" height="48" rx="14"/>`;
     body += `<text class="svg-label svg-temp" x="248" y="114" font-size="10.5" text-anchor="middle">SAUTER</text>`;
     // Mandata miscelata verso Taco ES2 e giù al tubo 2
-    body += pipe([[248, 172], [248, 444]], mixT, mixT, { marker: true });
+    body += pipe([[248, 196], [248, 444]], mixT, mixT, { marker: true });
+    body += `<circle cx="248" cy="196" r="6" fill="var(--cp-${mixT})"/>`;
     // Circolatore nero Taco ES2
     body += `<rect class="machine-card" x="212" y="218" width="72" height="72" rx="12"/>`;
     body += impeller(248, 254, 21, 1.8);
@@ -393,9 +393,9 @@ export function renderComponentCutaway(machineId, modeIdx = 0, activePart = 0, s
     // 4 valvole rosse inferiori + etichette reali sx -> dx
     for (const [vx, l1, l2] of [
       [116, '1 · Mand. RNW', isSummer ? '~14 °C' : 'Chiuso'],
-      [248, '2 · Mand. Pann.', isSummer ? '19,0 °C' : '38,6 °C'],
-      [364, '3 · Rit. Pann.', isSummer ? '~23 °C' : '~33 °C'],
-      [476, '4 · Rit. RNW', isSummer ? '~19 °C' : 'Fermo']
+      [248, '2 · Mand. Pann.', 'Miscelata'],
+      [364, '3 · Rit. Pann.', 'Ai due rami'],
+      [476, '4 · Rit. RNW', isSummer ? 'Al contatore' : 'Fermo']
     ]) {
       body += `<rect x="${vx - 12}" y="378" width="24" height="18" rx="4" fill="var(--cp-danger)"/>`;
       body += `<rect x="${vx - 54}" y="401" width="108" height="36" rx="7" fill="var(--cp-surface)" stroke="var(--cp-border)"/>`;
@@ -415,105 +415,54 @@ export function renderComponentCutaway(machineId, modeIdx = 0, activePart = 0, s
     pins += pin(0, 412, 56) + pin(1, 78, 152) + pin(2, 198, 212) + pin(3, 528, 392) + pin(4, 650, 344);
   }
 
-  // 2. VALVOLA MISCELATRICE 3 VIE + ATTUATORE SAUTER (Sezione reale corpo valvola + flussi interni!)
+  // 2. Regolazione primaria: la coibentazione non consente uno spaccato del corpo.
   else if (machineId === 'valvola_sauter') {
     const isSummer = modeIdx === 1;
-    const isCompare12 = modeIdx === 2;
+    const compare = modeIdx === 2;
+    const primary = isSummer ? 'link' : 'danger';
+    const ret = isSummer ? 'warning' : 'link';
+    const label = (x, y, text, cls = 'svg-sub') =>
+      `<text class="svg-label ${cls}" x="${x}" y="${y}" font-size="13" text-anchor="middle">${esc(text)}</text>`;
 
-    if (isCompare12) {
-      // MODO 3: Ricostruzione diretta e comprensibile di "Cross-section of the unit valve" (1 vs 2) con flussi animati!
-      body += `<rect class="machine-card" x="24" y="18" width="402" height="424" rx="16"/>`;
-      body += `<text class="svg-label svg-title" x="225" y="44" font-size="14" text-anchor="middle">1 · Stato NC (0 V · Stelo Premuto GIÙ)</text>`;
-      body += `<text class="svg-label svg-sub" x="225" y="63" font-size="11" text-anchor="middle">Sede A–AB CHIUSA dal cono · Via B→AB APERTA (100% ricircolo)</text>`;
+    body += `<rect class="machine-card" x="24" y="18" width="516" height="424" rx="16"/>`;
+    body += label(282, 46, 'Cavedio · ricostruzione funzionale', 'svg-title');
+    body += pipe([[54, 152], [242, 152]], primary);
+    body += label(120, 132, compare ? 'Primaria' : `Primaria ${isSummer ? 'fredda' : 'calda'}`);
+    body += `<rect class="machine-sub" x="193" y="70" width="98" height="52" rx="14"/>`;
+    body += label(242, 101, 'SAUTER', 'svg-title');
+    body += `<path d="M242 122V138" stroke="var(--cp-border-strong)" stroke-width="5"/>`;
+    body += pipe([[242, 152], [242, 238]], primary);
+    body += `<rect class="machine-sub" x="219" y="138" width="46" height="32" rx="6"/>`;
+    body += label(376, 157, 'Due vie probabile');
+    body += pipe([[498, 238], [242, 238]], ret);
+    body += label(403, 216, 'Dal ritorno pannelli');
+    body += pipe([[242, 238], [242, 411]], 'accent', 'accent', { marker: true });
+    body += `<circle cx="242" cy="238" r="7" fill="var(--cp-accent)"/>`;
+    body += label(131, 242, 'Raccordo esterno');
+    body += impeller(242, 300, 22, 1.8);
+    body += label(376, 305, 'Taco sulla mandata');
+    body += `<rect x="232" y="350" width="28" height="12" rx="3" fill="${cBrass}"/>`;
+    body += label(140, 361, 'NTC mandata');
+    body += label(364, 415, 'Ai pannelli');
 
-      // Tubi esterni verso le 3 bocche della valvola 1 (cx=225, cy=236)
-      body += pipe([[44, 244], [117, 244]], 'danger', 'danger', { animated: false, dim: true, thin: true });
-      body += pipe([[225, 404], [225, 350]], 'link', 'link', { speed: 54, thin: true });
-      body += pipe([[333, 230], [408, 230]], 'link', 'link', { speed: 54, thin: true, marker: true });
-      body += drawSectionedUnitValve(225, 236, 0.0, { threeWay: true, priTone: 'danger', recTone: 'link', outTone: 'link', showQuota: 'NC' });
-
-      body += `<text class="svg-label svg-temp" x="80" y="224" font-size="11" text-anchor="middle">Via A (0%)</text>`;
-      body += `<text class="svg-label svg-sub" x="80" y="274" font-size="10.5" text-anchor="middle">✕ Bloccata</text>`;
-      body += `<text class="svg-label svg-temp" x="372" y="208" font-size="11" text-anchor="middle">Via AB</text>`;
-      body += `<text class="svg-label svg-temp" x="148" y="396" font-size="11" text-anchor="middle">Via B · Ricircolo (100%)</text>`;
-      body += badge(225, 114, 'Molla AXT spinge giù lo stelo ↓', 'muted', 228);
-
-      // Destra: Posizione 2 (Stelo sollevato SU -> A-AB aperta, B chiusa!)
-      body += `<rect class="machine-card" x="454" y="18" width="402" height="424" rx="16"/>`;
-      body += `<text class="svg-label svg-title" x="655" y="44" font-size="14" text-anchor="middle">2 · Stato Aperto (Cera Calda · Stelo SU)</text>`;
-      body += `<text class="svg-label svg-sub" x="655" y="63" font-size="11" text-anchor="middle">Sede A–AB APERTA (100% primaria) · Via B CHIUSA dal pistone</text>`;
-
-      body += pipe([[474, 244], [547, 244]], 'danger', 'danger', { speed: 58, thin: true });
-      body += pipe([[655, 404], [655, 350]], 'link', 'link', { animated: false, dim: true, thin: true });
-      body += pipe([[763, 230], [838, 230]], 'danger', 'danger', { speed: 58, thin: true, marker: true });
-      body += drawSectionedUnitValve(655, 236, 1.0, { threeWay: true, priTone: 'danger', recTone: 'link', outTone: 'danger', showQuota: 'NO' });
-
-      body += `<text class="svg-label svg-temp" x="510" y="224" font-size="11" text-anchor="middle">Via A (100%)</text>`;
-      body += `<text class="svg-label svg-temp" x="802" y="208" font-size="11" text-anchor="middle">Via AB</text>`;
-      body += `<text class="svg-label svg-sub" x="572" y="396" font-size="11" text-anchor="middle">Via B · Chiusa ✕ (0%)</text>`;
-      body += badge(655, 114, 'Cera espansa libera lo stelo ↑ (+4,5 mm)', 'success', 268);
-
-      focus += organBox(0, 140, 128, 170, 96) + organBox(1, 570, 128, 170, 96) +
-        organBox(2, 130, 212, 190, 146) + organBox(3, 560, 212, 190, 146);
-      pins += pin(0, 74, 148) + pin(1, 504, 148) + pin(2, 356, 326) + pin(3, 786, 326);
+    body += `<rect class="machine-card" x="560" y="70" width="296" height="256" rx="16"/>`;
+    if (compare) {
+      body += label(708, 108, 'Progetto tipo · non è un rilievo', 'svg-title');
+      body += label(708, 157, 'Tre vie: primaria e ritorno');
+      body += label(708, 180, 'si uniscono nel corpo valvola.');
+      body += label(708, 239, 'Pompa sul ritorno,');
+      body += label(708, 262, 'non sulla mandata miscelata.');
     } else {
-      // MODI 1 e 2: Assieme completo in sezione (Attuatore SAUTER AXT + Corpo 3 Vie in modulazione intermedia PI + Sonda NTC)
-      const priT = isSummer ? 'link' : 'danger';
-      const recT = isSummer ? 'warning' : 'link';
-      const outT = isSummer ? 'link' : 'danger';
-      const lift = isSummer ? 0.38 : 0.64; // Estate: ~38% fredda A + ~62% tiepida B; Inverno: ~64% calda A + ~36% ritorno B
-
-      // Cilindro SAUTER AXT sezionato sopra il premistoppa (cx=306)
-      const cx = 306, cy = 286;
-      const capLift = Math.round(lift * 8);
-      body += `<rect class="machine-card" x="${cx - 98}" y="22" width="196" height="156" rx="24"/>`;
-      // Calotta indicatore superiore che si solleva quando apre
-      body += `<rect x="${cx - 48}" y="${14 - capLift}" width="96" height="14" rx="6" fill="var(--cp-accent)"/>`;
-      body += `<text class="svg-label svg-title" x="${cx}" y="46" font-size="13.5" text-anchor="middle">Attuatore SAUTER AXT</text>`;
-      // Resistore PTC + Capsula cera espansiva + Molla antagonista 105 N + Ghiera baionetta M30x1,5
-      body += `<rect x="${cx - 38}" y="56" width="76" height="20" rx="5" fill="var(--cp-danger)" fill-opacity=".24" stroke="var(--cp-danger)" stroke-width="1.5"/>`;
-      body += `<text class="svg-label svg-temp" x="${cx}" y="70" font-size="10.5" text-anchor="middle">PTC · PWM PI</text>`;
-      body += `<rect x="${cx - 32}" y="80" width="64" height="44" rx="8" fill="${cBrass}" stroke="${cBrassDark}" stroke-width="1.6"/>`;
-      body += `<text class="svg-label svg-title" x="${cx}" y="106" font-size="11" text-anchor="middle">Cera (${Math.round(lift * 100)}%)</text>`;
-      body += `<path d="M${cx - 68} 90l14 7l-14 7l14 7l-14 7M${cx + 68} 90l-14 7l14 7l-14 7l14 7" fill="none" stroke="var(--cp-border-strong)" stroke-width="2.2"/>`;
-      body += `<rect x="${cx - 56}" y="160" width="112" height="20" rx="4" fill="var(--cp-text)"/>`;
-      body += `<text x="${cx}" y="174" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="var(--cp-bg)" text-anchor="middle">Baionetta M30×1,5</text>`;
-
-      // Tubazioni esterne collegate alle 3 bocche della sezione valvola (cx=306, cy=286)
-      body += pipe([[38, cy + 8], [cx - 108, cy + 8]], priT, priT, { speed: isSummer ? 38 : 58 });
-      body += pipe([[cx, 448], [cx, cy + 114]], recT, recT, { speed: isSummer ? 56 : 38 });
-      body += pipe([[cx + 108, cy - 6], [546, cy - 6], [546, 444]], outT, outT, { speed: 54, marker: true });
-
-      // Corpo valvola 3 vie sezionato con doppia vena fluida che si miscela nella camera centrale!
-      body += drawSectionedUnitValve(cx, cy, lift, { threeWay: true, priTone: priT, recTone: recT, outTone: outT });
-
-      // Etichette chiare delle 3 porte idrauliche
-      body += `<text class="svg-label svg-title" x="112" y="${cy - 18}" font-size="12.5" text-anchor="middle">Via A · Primaria</text>`;
-      body += `<text class="svg-label svg-temp" x="112" y="${cy + 34}" font-size="12" text-anchor="middle">${isSummer ? '~14 °C (~38%)' : '~43 °C (~64%)'}</text>`;
-
-      body += `<text class="svg-label svg-title" x="164" y="420" font-size="12.5" text-anchor="middle">Via B · Ritorno Pannelli</text>`;
-      body += `<text class="svg-label svg-temp" x="164" y="440" font-size="11.5" text-anchor="middle">${isSummer ? '~22 °C (~62% ricircolo)' : '~31 °C (~36% ricircolo)'}</text>`;
-
-      // Pozzetto NTC Mandata sul tubo AB + Anello chiuso PI col PLC P13 a destra
-      body += `<rect x="530" y="352" width="32" height="14" rx="4" fill="${cBrass}" stroke="${cBrassDark}" stroke-width="1.5"/>`;
-      body += `<text class="svg-label svg-title" x="708" y="348" font-size="12.5" text-anchor="middle">Via AB · Mandata Miscelata</text>`;
-      body += `<text class="svg-label svg-temp" x="708" y="368" font-size="12" text-anchor="middle">${isSummer ? '19,0 °C (> 11,7 °C rugiada)' : '38,6 °C (Curva climatica)'}</text>`;
-
-      body += `<rect class="machine-card" x="588" y="44" width="264" height="176" rx="14"/>`;
-      body += `<text class="svg-label svg-title" x="720" y="72" font-size="13.5" text-anchor="middle">Regolatore PI Domo (PLC P13)</text>`;
-      body += `<text class="svg-label svg-temp" x="720" y="96" font-size="11.8" text-anchor="middle">Banda P = 50 · Ti = 300 s</text>`;
-      body += `<text class="svg-label svg-sub" x="720" y="118" font-size="11.2" text-anchor="middle">${isSummer ? 'Setpoint: max(19 °C, T_rugiada)' : 'Climatica: 42 − 0,6 × T_esterna'}</text>`;
-      body += `<text class="svg-label svg-sub" x="720" y="138" font-size="10.8" text-anchor="middle">Entrambe le sedi parzializzate:</text>`;
-      body += `<text class="svg-label svg-temp" x="720" y="156" font-size="11" text-anchor="middle">Q_A + Q_B = Q_AB costante</text>`;
-      body += badge(720, 192, 'Retroazione continua da NTC', 'accent', 216);
-
-      body += pipe([[562, 359], [574, 359], [574, 186], [588, 186]], 'accent', 'accent', { kind: 'bus', thin: true, marker: true });
-      body += pipe([[588, 68], [cx + 98, 68]], 'accent', 'accent', { kind: 'power', thin: true, marker: true });
-
-      focus += organBox(0, cx - 94, 18, 188, 166) + organBox(1, cx - 64, 188, 128, 86) +
-        organBox(2, cx - 110, 220, 220, 188) + organBox(3, 582, 38, 276, 190);
-      pins += pin(0, cx - 114, 72) + pin(1, cx + 114, 212) + pin(2, cx - 84, 344) + pin(3, 608, 34);
+      body += label(708, 108, 'Regolatore PI · PLC P13', 'svg-title');
+      body += label(708, 158, isSummer ? 'Riferimento estivo e rugiada' : 'Riferimento da curva climatica');
+      body += label(708, 212, 'Confronta la NTC col riferimento');
+      body += label(708, 235, 'e regola l’apporto di primaria.');
+      body += pipe([[260, 356], [708, 356], [708, 326]], 'accent', 'accent', { kind: 'bus', thin: true, marker: true });
+      body += pipe([[560, 88], [291, 88]], 'accent', 'accent', { kind: 'bus', thin: true, marker: true });
     }
+    focus += organBox(0, 186, 64, 112, 64) + organBox(1, 212, 132, 60, 44) +
+      organBox(2, 220, 221, 80, 36) + organBox(3, 221, 339, 50, 34);
+    pins += pin(0, 165, 92) + pin(1, 285, 177) + pin(2, 280, 262) + pin(3, 201, 380);
   }
 
   // 3. CIRCOLATORE ELETTRONICO TACO ES2 (Sezione assiale chiocciola + camicia inox rotore bagnato + statore ECM)
@@ -574,7 +523,7 @@ export function renderComponentCutaway(machineId, modeIdx = 0, activePart = 0, s
     // Pozzetto NTC mandata sotto la pompa
     body += `<rect x="204" y="368" width="36" height="14" rx="4" fill="${cBrass}" stroke="${cBrassDark}" stroke-width="1.4"/>`;
     body += `<text class="svg-label svg-temp" x="114" y="380" font-size="11.5" text-anchor="middle">Pozzetto NTC</text>`;
-    body += `<text class="svg-label svg-title" x="112" y="54" font-size="12.5" text-anchor="middle">Da SAUTER</text>`;
+    body += `<text class="svg-label svg-title" x="112" y="54" font-size="12.5" text-anchor="middle">Dal raccordo di miscela</text>`;
     body += `<text class="svg-label svg-title" x="112" y="432" font-size="12.5" text-anchor="middle">Ai Collettori</text>`;
 
     focus += organBox(0, 570, 100, 278, 264) + organBox(1, 300, 114, 246, 236) +
