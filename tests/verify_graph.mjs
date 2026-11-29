@@ -107,6 +107,9 @@ test('Copertura completa dei 12 spaccati interni e vincoli di privacy / tema Cla
   const cavSvg = renderApartmentMap('cavedio', 'winter', 'chkcav');
   assert(cavSvg.includes('data-edge-id="cav-remix"') && cavSvg.includes('RIMESCOLAMENTO'), 'Ponte di rimescolamento mancante nel Cavedio');
   assert(cavSvg.includes('FUORI SCOPE TERMICO'), 'Acqua sanitaria non marcata come fuori scope nel Cavedio');
+  // Verifica che l'estrattore usi solo manuali/schede tecniche e mai le foto scattate nell'appartamento
+  const extractorSrc = readFileSync(path.join(root, 'src', 'extract-photos.py'), 'utf8');
+  assert(!extractorSrc.includes('foto/') && !extractorSrc.includes('_iOS'), 'extract-photos.py deve ritagliare solo dai manuali ufficiali, mai dalle foto amatoriali');
   // Nessun riferimento privato nell'artefatto pubblico
   for (const forbidden of ['Eritrea', 'SAM IMPIANTI', 'BALCONI', 'fonti/foto', 'A.E.132']) {
     assert(!builtHtml.toLowerCase().includes(forbidden.toLowerCase()), `Termine riservato trovato nell'HTML pubblico: ${forbidden}`);
