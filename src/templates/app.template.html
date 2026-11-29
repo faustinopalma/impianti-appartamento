@@ -1,0 +1,777 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Impianto Appartamento P13 · P14 — Mappa Dinamica e Funzionamento Interno</title>
+<script>
+  (() => {
+    const param = new URLSearchParams(window.location.search).get("scoutTheme");
+    const theme =
+      param || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    document.documentElement.setAttribute("data-theme", theme);
+  })();
+</script>
+<style>
+:root {
+  color-scheme: light;
+  --cp-bg: #f7f4ef;
+  --cp-bg-elevated: #fcfbf8;
+  --cp-surface: #ffffff;
+  --cp-surface-soft: #f5f5f5;
+  --cp-border: #dedede;
+  --cp-border-strong: #919191;
+  --cp-text: #242424;
+  --cp-text-muted: #5c5c5c;
+  --cp-text-soft: #6f6f6f;
+  --cp-accent: #b11f4b;
+  --cp-accent-hover: #9a1a41;
+  --cp-accent-soft: rgba(177, 31, 75, 0.08);
+  --cp-accent-fg: #ffffff;
+  --cp-success: #16a34a;
+  --cp-danger: #dc2626;
+  --cp-warning: #f59e0b;
+  --cp-link: #0078d4;
+  --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.12);
+  --cp-overlay: rgba(255, 255, 255, 0.8);
+  --cp-panel: rgba(255, 255, 255, 0.86);
+  --cp-panel-strong: rgba(255, 255, 255, 0.96);
+  --cp-sheen: rgba(255, 255, 255, 0.55);
+  --cp-highlight: rgba(177, 31, 75, 0.12);
+}
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --cp-bg: #3d3b3a;
+  --cp-bg-elevated: #343231;
+  --cp-surface: #292929;
+  --cp-surface-soft: #2e2e2e;
+  --cp-border: #474747;
+  --cp-border-strong: #5f5f5f;
+  --cp-text: #dedede;
+  --cp-text-muted: #919191;
+  --cp-text-soft: #b0b0b0;
+  --cp-accent: #fd8ea1;
+  --cp-accent-hover: #fb7b91;
+  --cp-accent-soft: rgba(253, 142, 161, 0.14);
+  --cp-accent-fg: #1a1a1a;
+  --cp-success: #4ade80;
+  --cp-danger: #f87171;
+  --cp-warning: #fbbf24;
+  --cp-link: #4da6ff;
+  --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.32);
+  --cp-overlay: rgba(41, 41, 41, 0.88);
+  --cp-panel: rgba(41, 41, 41, 0.72);
+  --cp-panel-strong: rgba(41, 41, 41, 0.96);
+  --cp-sheen: rgba(255, 255, 255, 0.04);
+  --cp-highlight: rgba(253, 142, 161, 0.12);
+}
+{{MAP_STYLE}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{width:100%;height:100%;margin:0;overflow:hidden;--safe-top:env(safe-area-inset-top,0px);--safe-right:env(safe-area-inset-right,0px);--safe-bottom:env(safe-area-inset-bottom,0px);--safe-left:env(safe-area-inset-left,0px);--safe-x-sum:calc(var(--safe-left) + var(--safe-right));--safe-y-sum:calc(var(--safe-top) + var(--safe-bottom))}
+body{height:100dvh;background:var(--cp-bg);color:var(--cp-text);font:15px/1.45 "Segoe UI",Aptos,Calibri,-apple-system,BlinkMacSystemFont,sans-serif;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;padding:var(--safe-top) 0 var(--safe-bottom) 0;touch-action:manipulation}
+button,select,input{font:inherit;color:var(--cp-text);background:var(--cp-surface);border:1px solid var(--cp-border);border-radius:.625rem;min-height:38px;padding:4px 10px;transition:border-color .15s ease,background .15s ease}
+button{cursor:pointer;white-space:nowrap}
+button:hover:not(:disabled),select:hover{border-color:var(--cp-accent)}
+button[aria-pressed="true"]{background:var(--cp-accent);color:var(--cp-accent-fg);border-color:var(--cp-accent);font-weight:600}
+button:disabled{opacity:.42;cursor:default}
+:focus-visible{outline:3px solid var(--cp-accent);outline-offset:2px}
+a{color:var(--cp-link)}
+header{display:flex;align-items:center;gap:8px;padding:6px max(var(--safe-right),14px) 6px max(var(--safe-left),14px);background:var(--cp-bg-elevated);border-bottom:1px solid var(--cp-border);min-width:0}
+.brand{font-weight:700;font-size:15.5px;margin-right:2px;white-space:nowrap}
+.stepper{display:flex;align-items:center;gap:4px;background:var(--cp-surface-soft);padding:3px;border-radius:12px;border:1px solid var(--cp-border)}
+.stepper button{min-height:34px;padding:3px 10px;border-radius:9px;font-size:13.5px}
+.stepper .step-arrow{font-weight:700;padding-inline:8px}
+.spacer{flex:1}
+.season-group,.tools-group{display:flex;align-items:center;gap:5px}
+.season-group button,.tools-group button{min-height:36px;font-size:13.2px;padding:4px 9px}
+.pc-context{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:6px max(var(--safe-right),16px) 6px max(var(--safe-left),16px);background:var(--cp-surface);border-bottom:1px solid var(--cp-border);min-width:0}
+.pc-summary{min-width:0;flex:1}
+.pc-summary strong{display:inline;font-size:13.5px;color:var(--cp-accent);margin-right:8px}
+.pc-summary span{font-size:13.5px;color:var(--cp-text-muted)}
+.pc-tags{display:flex;align-items:center;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.pc-tags-label{font-size:11.5px;font-weight:600;color:var(--cp-text-muted);margin-right:2px}
+.tag-chip{min-height:26px;padding:2px 8px;border-radius:999px;font:700 11.5px/1.2 Consolas,"Courier New",monospace;background:var(--cp-accent-soft);color:var(--cp-accent);border:1px solid var(--cp-accent)}
+.tag-chip:hover,.tag-chip[aria-pressed="true"]{background:var(--cp-accent);color:var(--cp-accent-fg)}
+main{position:relative;min-height:0;min-width:0;padding:6px max(var(--safe-right),12px) 6px max(var(--safe-left),12px);display:flex;align-items:center;justify-content:center}
+#viewport{width:100%;height:100%;background:var(--cp-bg-elevated);border:1px solid var(--cp-border);border-radius:14px;padding:4px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#viewport>svg{width:100%;height:100%;max-width:100%;max-height:100%}
+footer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:5px max(var(--safe-right),16px) 5px max(var(--safe-left),16px);background:var(--cp-bg-elevated);border-top:1px solid var(--cp-border);font-size:12.5px;color:var(--cp-text-muted);min-width:0}
+.legend-items{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.legend-items span{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.swatch{width:20px;border-top:4px solid var(--cp-danger);border-radius:2px}
+.swatch.cool{border-color:var(--cp-link)}
+.swatch.air{border-color:var(--cp-success);border-top-style:dashed}
+.swatch.bus{border-color:var(--cp-accent);border-top-style:dashed}
+.swatch.ref{border-top:3px dashed var(--cp-warning);outline:1.4px solid var(--cp-accent);outline-offset:1px}
+.hint-text{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#orientation{display:none}
+
+/* Fullscreen Component Internal Cutaway Laboratory (#machine-site) */
+#machine-site{position:fixed;inset:0;z-index:50;background:var(--cp-bg);display:grid;grid-template-rows:auto minmax(0,1fr);padding:var(--safe-top) 0 var(--safe-bottom) 0}
+.ms-head{display:flex;align-items:center;gap:8px;padding:6px max(var(--safe-right),14px) 6px max(var(--safe-left),14px);background:var(--cp-bg-elevated);border-bottom:1px solid var(--cp-border);min-width:0}
+.ms-back-primary{background:var(--cp-accent);color:var(--cp-accent-fg);border-color:var(--cp-accent);font-weight:700;min-height:36px;padding:4px 12px;font-size:13.5px}
+.ms-back-primary:hover{background:var(--cp-accent-hover);border-color:var(--cp-accent-hover)}
+.ms-select{min-height:36px;max-width:300px;font-weight:600;font-size:13.5px}
+.ms-body{display:grid;grid-template-columns:minmax(0,1.38fr) minmax(320px,1fr);grid-template-rows:minmax(0,1fr);gap:12px;padding:8px max(var(--safe-right),14px) 8px max(var(--safe-left),14px);min-height:0;overflow:hidden}
+.ms-stage-col{display:flex;flex-direction:column;gap:8px;min-height:0;min-width:0}
+.ms-mode-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ms-mode-bar button{min-height:33px;padding:3px 10px;font-size:12.8px}
+.ms-canvas{position:relative;flex:1;min-height:0;background:var(--cp-bg-elevated);border:1px solid var(--cp-border);border-radius:14px;overflow:hidden}
+.ms-canvas>svg{position:absolute;inset:6px;width:calc(100% - 12px);height:calc(100% - 12px);display:block}
+.ms-summary-banner{padding:9px 13px;background:var(--cp-surface);border:1px solid var(--cp-border);border-left:4px solid var(--cp-accent);border-radius:10px;font-size:13.6px;line-height:1.45}
+.ms-info-col{background:var(--cp-surface);border:1px solid var(--cp-border);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+.ms-info-col h2{margin:0;font-size:17px;line-height:1.26}
+.ms-sub{margin:0;font-size:12.5px;color:var(--cp-text-muted)}
+.where-box{padding:8px 11px;background:var(--cp-accent-soft);border:1px solid var(--cp-accent);border-radius:10px;font-size:12.6px;line-height:1.42}
+.ms-tab-bar{display:flex;gap:5px;flex-wrap:wrap;padding-top:2px}
+.ms-tab-bar button{min-height:31px;padding:3px 9px;font-size:12.2px;flex:1}
+.ms-parts-list{display:flex;flex-direction:column;gap:5px}
+.ms-part-btn{display:flex;align-items:center;gap:8px;text-align:left;white-space:normal;min-height:34px;padding:5px 9px;border-radius:10px;font-size:13px;background:var(--cp-bg-elevated)}
+.ms-part-btn .p-num{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:999px;background:var(--cp-accent-soft);color:var(--cp-accent);border:1px solid var(--cp-accent);font:700 12px Consolas,monospace;flex-shrink:0}
+.ms-part-btn[aria-pressed="true"] .p-num{background:var(--cp-accent-fg);color:var(--cp-accent);border-color:var(--cp-accent-fg)}
+.ms-part-detail,.logic-card{padding:10px 12px;background:var(--cp-bg-elevated);border:1px solid var(--cp-border);border-radius:10px;font-size:13.2px;line-height:1.48}
+.logic-card h3{margin:0 0 5px;font-size:13.8px;color:var(--cp-accent)}
+.logic-card p{margin:0}
+.cfg-table{width:100%;border-collapse:collapse;font-size:12.6px}
+.cfg-table td{padding:7px 8px;border-bottom:1px solid var(--cp-border);vertical-align:top}
+.cfg-table td:first-child{font-weight:650;width:38%;color:var(--cp-text)}
+.cfg-table td:last-child{color:var(--cp-text-muted)}
+a.btn-link{display:inline-flex;align-items:center;align-self:flex-start;font-size:12.5px;font-weight:600;text-decoration:none;color:var(--cp-accent);background:var(--cp-accent-soft);border:1px solid var(--cp-accent);border-radius:.625rem;min-height:32px;padding:4px 10px}
+.organ-focus{fill:var(--cp-accent-soft);stroke:var(--cp-accent);stroke-width:2.2;stroke-dasharray:6 4;pointer-events:none}
+.part-pin{cursor:pointer;outline:none}
+.part-pin .pin-ring{fill:var(--cp-surface);stroke:var(--cp-accent);stroke-width:2.4;transition:fill .15s ease}
+.part-pin .pin-num{fill:var(--cp-accent);font:700 13px Consolas,"Courier New",monospace;pointer-events:none}
+.part-pin:hover .pin-ring,.part-pin.active .pin-ring{fill:var(--cp-accent)}
+.part-pin:hover .pin-num,.part-pin.active .pin-num{fill:var(--cp-accent-fg)}
+
+/* Dialogs: Simulator, Tags Explorer & Guide */
+dialog{padding:0;margin:auto;width:min(980px,calc(100vw - var(--safe-x-sum) - 24px));max-width:calc(100vw - var(--safe-x-sum) - 24px);max-height:calc(100dvh - var(--safe-y-sum) - 20px);border:1px solid var(--cp-border-strong);border-radius:16px;background:var(--cp-surface);color:var(--cp-text);box-shadow:var(--cp-shadow);overflow:hidden}
+dialog[open]{display:flex;flex-direction:column}
+dialog::backdrop{background:var(--cp-overlay)}
+.dialog-head{display:flex;align-items:center;gap:10px;padding:11px 16px;background:var(--cp-bg-elevated);border-bottom:1px solid var(--cp-border)}
+.dialog-head h2{margin:0;font-size:18px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#popup-body{padding:14px 16px;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:12px}
+.tags-explorer{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(260px,1fr);gap:14px;min-height:0}
+.tags-left{display:flex;flex-direction:column;gap:8px}
+.cat-bar,.preset-bar{display:flex;gap:5px;flex-wrap:wrap}
+.cat-bar button,.preset-bar button{min-height:30px;padding:3px 9px;font-size:12.2px}
+.tag-grid{display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start}
+.tag-detail-card{background:var(--cp-bg-elevated);border:1px solid var(--cp-border);border-radius:12px;padding:13px;display:flex;flex-direction:column;gap:8px}
+.code-badge{align-self:flex-start;padding:2px 10px;border-radius:999px;background:var(--cp-accent);color:var(--cp-accent-fg);font:700 13px Consolas,monospace}
+.units-line{font-size:12.5px;font-weight:600;color:var(--cp-accent)}
+.action-accent{background:var(--cp-accent-soft);color:var(--cp-accent);border-color:var(--cp-accent);font-weight:600}
+
+/* Simulator Grid */
+.sim-grid{display:grid;grid-template-columns:minmax(260px,.95fr) minmax(0,1.35fr);gap:14px;align-items:start}
+.sim-controls{background:var(--cp-bg-elevated);border:1px solid var(--cp-border);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:9px}
+.sim-row{display:flex;flex-direction:column;gap:3px;font-size:12.8px}
+.sim-row label{display:flex;justify-content:space-between;font-weight:600}
+.sim-row output{font-family:Consolas,monospace;color:var(--cp-accent)}
+.sim-row input[type="range"]{min-height:22px;padding:0;accent-color:var(--cp-accent)}
+.sim-outputs{display:flex;flex-direction:column;gap:9px}
+.kpi-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px}
+.kpi-box{background:var(--cp-bg-elevated);border:1px solid var(--cp-border);border-radius:10px;padding:8px 10px}
+.kpi-box small{display:block;font-size:11px;color:var(--cp-text-muted)}
+.kpi-box strong{font:700 15px Consolas,monospace;color:var(--cp-text)}
+.port-cols{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.port-list{background:var(--cp-bg-elevated);border:1px solid var(--cp-border);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:5px;font-size:12.2px}
+.port-list h4{margin:0 0 4px;font-size:13px}
+.port-item{display:flex;justify-content:space-between;gap:8px;padding:4px 7px;border-radius:6px;background:var(--cp-surface);border:1px solid var(--cp-border)}
+.port-item.on{border-color:var(--cp-success);background:var(--cp-surface)}
+.port-state{font:700 11.5px Consolas,monospace;color:var(--cp-text-muted)}
+.port-item.on .port-state{color:var(--cp-success)}
+
+@media(max-width:1280px){.brand{display:none}}
+@media(max-width:1023px),(max-height:579px){
+  body{grid-template-rows:auto minmax(0,1fr) auto}
+  .pc-context{display:none}
+  header{padding:3px max(var(--safe-right),10px) 3px max(var(--safe-left),10px);gap:4px}
+  .stepper button,.season-group button,.tools-group button{min-height:32px;padding:2px 7px;font-size:11.8px}
+  main{padding:3px max(var(--safe-right),8px) 3px max(var(--safe-left),8px)}
+  footer{padding:2px max(var(--safe-right),10px) 2px max(var(--safe-left),10px);font-size:11px}
+  .hint-text{display:none}
+  .ms-body{grid-template-columns:minmax(0,1.25fr) minmax(240px,1fr);gap:8px;padding:4px 10px}
+  .sim-grid,.tags-explorer,.port-cols{grid-template-columns:1fr}
+}
+@media(orientation:portrait) and (max-width:820px){
+  body{grid-template-rows:auto minmax(0,1fr)}
+  header{flex-wrap:wrap;justify-content:center}
+  .stepper,.season-group,.pc-context,footer,#viewport,#machine-site{display:none!important}
+  #orientation{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px;padding:24px;max-width:440px;margin:auto;background:var(--cp-surface);border:1px solid var(--cp-border);border-radius:16px}
+  #orientation svg{width:88px;height:66px;fill:none;stroke:var(--cp-accent);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+  #orientation h1{font-size:20px;margin:0}
+  #orientation p{margin:0;font-size:14.5px;color:var(--cp-text-muted);line-height:1.5}
+  #orientation .pc-invite{padding:10px 14px;border-radius:10px;background:var(--cp-accent-soft);color:var(--cp-text);border-left:4px solid var(--cp-accent);font-size:13.5px;text-align:left}
+}
+</style>
+</head>
+<body>
+<header>
+  <span class="brand" id="brand"></span>
+  <nav class="stepper" aria-label="Viste dinamiche dell'impianto">
+    <button type="button" class="step-arrow" id="prev-step" aria-label="Vista precedente">◀</button>
+    <button type="button" data-step="0" id="step-tab-0"></button>
+    <button type="button" data-step="1" id="step-tab-1"></button>
+    <button type="button" data-step="2" id="step-tab-2"></button>
+    <button type="button" class="step-arrow" id="next-step" aria-label="Vista successiva">▶</button>
+  </nav>
+  <div class="spacer"></div>
+  <div class="season-group" role="group" aria-label="Regime stagionale">
+    <button type="button" id="season-winter" data-season="winter"></button>
+    <button type="button" id="season-summer" data-season="summer"></button>
+    <button type="button" id="season-peak" data-season="peak"></button>
+  </div>
+  <div class="tools-group">
+    <button type="button" id="sim-btn"></button>
+    <button type="button" id="tags-btn"></button>
+    <button type="button" id="guide-btn"></button>
+    <button type="button" id="theme-btn" aria-label="Cambia tema chiaro/scuro">☀/☾</button>
+  </div>
+</header>
+
+<section class="pc-context" id="pc-context">
+  <div class="pc-summary">
+    <strong id="step-heading"></strong>
+    <span id="step-summary"></span>
+  </div>
+  <div class="pc-tags" id="pc-tags"></div>
+</section>
+
+<main>
+  <div id="viewport"></div>
+  <section id="orientation" role="status">
+    <svg viewBox="0 0 128 84" aria-hidden="true">
+      <rect x="12" y="14" width="30" height="54" rx="5" transform="rotate(-18 27 41)"/>
+      <path d="M46 28a22 22 0 0 1 22 14m-6-2 6 2 2-6"/>
+      <rect x="68" y="18" width="48" height="34" rx="4"/>
+      <path d="M84 52v10m16-10v10m-24 0h32"/>
+    </svg>
+    <h1 id="rotate-title"></h1>
+    <p id="rotate-body"></p>
+    <p class="pc-invite" id="rotate-pc"></p>
+  </section>
+</main>
+
+<footer>
+  <div class="legend-items" id="legend"></div>
+  <span class="hint-text" id="click-hint"></span>
+</footer>
+
+<section id="machine-site" aria-labelledby="ms-title" hidden>
+  <div class="ms-head">
+    <button type="button" class="ms-back-primary" id="ms-to-map"></button>
+    <label for="ms-select" class="pc-tags-label" id="ms-select-lbl"></label>
+    <select id="ms-select" class="ms-select"></select>
+    <div class="spacer"></div>
+    <div class="season-group">
+      <button type="button" data-ms-season="winter" id="ms-winter"></button>
+      <button type="button" data-ms-season="summer" id="ms-summer"></button>
+      <button type="button" data-ms-season="peak" id="ms-peak"></button>
+    </div>
+    <div class="tools-group">
+      <button type="button" id="ms-sim-btn">🎛 Simulatore</button>
+      <button type="button" id="ms-theme" aria-label="Cambia tema chiaro/scuro">☀/☾</button>
+    </div>
+  </div>
+  <div class="ms-body">
+    <div class="ms-stage-col">
+      <div class="ms-mode-bar" id="ms-modes"></div>
+      <div class="ms-canvas" id="ms-canvas"></div>
+      <div class="ms-summary-banner" id="ms-mode-summary"></div>
+    </div>
+    <aside class="ms-info-col">
+      <h2 id="ms-title"></h2>
+      <p class="ms-sub" id="ms-subtitle"></p>
+      <div class="where-box" id="ms-where"></div>
+      <div class="ms-tab-bar" role="tablist">
+        <button type="button" data-ms-tab="organs" id="ms-tab-organs"></button>
+        <button type="button" data-ms-tab="logic" id="ms-tab-logic"></button>
+        <button type="button" data-ms-tab="config" id="ms-tab-config"></button>
+      </div>
+      <div id="ms-panel-content"></div>
+      <div class="pc-tags" id="ms-tags" style="justify-content:flex-start;margin-top:auto"></div>
+    </aside>
+  </div>
+</section>
+
+<dialog id="popup" aria-labelledby="popup-title">
+  <div class="dialog-head">
+    <h2 id="popup-title"></h2>
+    <button type="button" id="close-popup">Chiudi ✕</button>
+  </div>
+  <div id="popup-body"></div>
+</dialog>
+
+<noscript>Attiva JavaScript per esplorare la mappa dinamica e gli spaccati animati dei componenti.</noscript>
+<script>
+(() => {
+  const CONTENT = {{CONTENT}};
+  const renderApartmentMap = {{MAP_RENDERER}};
+  const renderComponentCutaway = {{CUTAWAY_RENDERER}};
+  const createFlowAnimator = {{FLOW_ANIMATOR}};
+  const animator = createFlowAnimator();
+
+  const $ = id => document.getElementById(id);
+  const esc = v => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const U = CONTENT.ui;
+
+  const state = {
+    step: 1, // Parte subito sulla Vista 2: Mappa Dinamica Completa (P13 + P14)!
+    season: 'summer',
+    highlightTag: null,
+    activeMachine: null,
+    machineMode: 0,
+    machinePart: 0,
+    msTab: 'organs',
+    modalKind: null, // 'sim' | 'tags' | 'guide'
+    tagCat: 'all',
+    selectedTag: 'MOD',
+    sim: { ...CONTENT.simulatorPresets[1] }
+  };
+  let opener = null;
+
+  // Formula psicrometrica Magnus-Tetens per il Punto di Rugiada (°C)
+  function calcDewPoint(tempC, rhPct) {
+    const a = 17.62, b = 243.12;
+    const rh = Math.max(5, Math.min(100, rhPct));
+    const gamma = (a * tempC) / (b + tempC) + Math.log(rh / 100);
+    return (b * gamma) / (a - gamma);
+  }
+
+  function highlightSvgByTag(tag) {
+    for (const el of $('viewport').querySelectorAll('.highlighted')) el.classList.remove('highlighted');
+    if (!tag) return;
+    for (const el of $('viewport').querySelectorAll('[data-tags]')) {
+      const list = (el.getAttribute('data-tags') || '').split(/[\s,]+/).filter(Boolean);
+      if (list.includes(tag)) el.classList.add('highlighted');
+    }
+  }
+
+  function render() {
+    const compact = window.matchMedia('(max-width: 1120px)').matches;
+    $('brand').textContent = U.brand;
+    for (let i = 0; i < 3; i++) {
+      const btn = $(`step-tab-${i}`);
+      btn.textContent = compact ? `${i + 1} · ${['Principio', 'Mappa Completa', 'PLC e Bus'][i]}` : U.stepTabs[i];
+      btn.title = U.stepTabs[i];
+      btn.setAttribute('aria-pressed', String(state.step === i));
+    }
+    $('prev-step').disabled = state.step === 0;
+    $('next-step').disabled = state.step === 2;
+
+    for (const s of ['winter', 'summer', 'peak']) {
+      const b = $(`season-${s}`);
+      b.textContent = compact ? U.seasons[s].split('·')[0].trim() : U.seasons[s];
+      b.title = U.seasons[s];
+      b.setAttribute('aria-pressed', String(state.season === s));
+    }
+    $('sim-btn').textContent = U.simBtn;
+    $('tags-btn').textContent = compact ? '🏷 Sigle' : U.tagsBtn;
+    $('guide-btn').textContent = compact ? '📘' : U.guideBtn;
+
+    const st = CONTENT.steps[state.step];
+    $('step-heading').textContent = st.title;
+    $('step-summary').textContent = st.summaries[state.season];
+    $('pc-tags').innerHTML = `<span class="pc-tags-label">${esc(U.activeTagsLabel)}</span>` +
+      st.tags.map(code => `<button type="button" class="tag-chip" data-open-tag="${esc(code)}">${esc(code)}</button>`).join('');
+
+    $('rotate-title').textContent = U.rotateTitle;
+    $('rotate-body').textContent = U.rotateBody;
+    $('rotate-pc').textContent = U.rotatePcHint;
+    $('legend').innerHTML = U.legend.map(it => `<span><i class="swatch ${esc(it.cls)}" aria-hidden="true"></i>${esc(it.label)}</span>`).join('');
+    $('click-hint').textContent = U.clickHint;
+
+    const stepKey = st.id;
+    $('viewport').innerHTML = renderApartmentMap(stepKey, state.season, stepKey);
+    if (state.highlightTag) highlightSvgByTag(state.highlightTag);
+
+    $('machine-site').hidden = !state.activeMachine;
+    if (state.activeMachine) {
+      renderMachineSite();
+      return;
+    }
+    if ($('popup').open) renderModal();
+    animator.refresh($('viewport'));
+  }
+
+  function renderMachineSite() {
+    const m = CONTENT.machines[state.activeMachine];
+    if (!m) { state.activeMachine = null; $('machine-site').hidden = true; return; }
+    $('ms-to-map').textContent = U.backToMap;
+    $('ms-select-lbl').textContent = U.machineSelectLabel;
+    $('ms-select').innerHTML = Object.entries(CONTENT.machines)
+      .map(([id, item]) => `<option value="${esc(id)}">${esc(item.shortTitle)}</option>`).join('');
+    $('ms-select').value = state.activeMachine;
+
+    for (const s of ['winter', 'summer', 'peak']) {
+      const b = $(`ms-${s}`);
+      b.textContent = U.seasons[s].split('·')[0].trim();
+      b.title = U.seasons[s];
+      b.setAttribute('aria-pressed', String(state.season === s));
+    }
+
+    const modeIdx = Math.min(state.machineMode, m.modes.length - 1);
+    const partIdx = Math.min(state.machinePart, m.parts.length - 1);
+    $('ms-modes').innerHTML = m.modes.map((md, idx) =>
+      `<button type="button" data-ms-mode="${idx}" aria-pressed="${modeIdx === idx}">${esc(md.label)}</button>`
+    ).join('');
+
+    $('ms-canvas').innerHTML = renderComponentCutaway(state.activeMachine, modeIdx, partIdx, 'mc');
+    $('ms-mode-summary').textContent = m.modes[modeIdx].summary;
+    $('ms-title').textContent = m.title;
+    $('ms-subtitle').textContent = m.subtitle;
+    $('ms-where').textContent = m.whereInHome;
+
+    for (const t of ['organs', 'logic', 'config']) {
+      const tb = $(`ms-tab-${t}`);
+      tb.textContent = U.msTabs[t];
+      tb.setAttribute('aria-pressed', String(state.msTab === t));
+    }
+
+    if (state.msTab === 'organs') {
+      $('ms-panel-content').innerHTML =
+        `<div class="ms-parts-list">` +
+        m.parts.map((pt, idx) =>
+          `<button type="button" class="ms-part-btn" data-ms-part="${idx}" aria-pressed="${partIdx === idx}"><span class="p-num">${idx + 1}</span><span>${esc(pt.name)}</span></button>`
+        ).join('') +
+        `</div><div class="ms-part-detail" style="margin-top:7px">${esc(m.parts[partIdx].desc)}</div>`;
+    } else if (state.msTab === 'logic') {
+      $('ms-panel-content').innerHTML = m.logic.map(card =>
+        `<div class="logic-card" style="margin-bottom:8px"><h3>${esc(card.title)}</h3><p>${esc(card.body)}</p></div>`
+      ).join('');
+    } else {
+      $('ms-panel-content').innerHTML =
+        `<table class="cfg-table"><tbody>` +
+        m.config.map(([k, v]) => `<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join('') +
+        `</tbody></table>` +
+        `<div style="margin-top:10px"><a class="btn-link" href="${esc(m.manualUrl)}" target="_blank" rel="noopener noreferrer">📄 ${esc(m.manualLabel)} ↗</a></div>`;
+    }
+
+    $('ms-tags').innerHTML = `<span class="pc-tags-label">${esc(U.activeTagsLabel)}</span>` +
+      m.tags.filter(c => CONTENT.tags[c]).map(code => `<button type="button" class="tag-chip" data-open-tag="${esc(code)}">${esc(code)}</button>`).join('');
+
+    animator.refresh($('machine-site'));
+  }
+
+  function openMachine(mId, modeIdx = 0, trigger = null) {
+    if (!CONTENT.machines[mId]) return;
+    if (trigger) opener = trigger;
+    if ($('popup').open) $('popup').close();
+    state.activeMachine = mId;
+    state.machineMode = modeIdx;
+    state.machinePart = 0;
+    state.msTab = 'organs';
+    try {
+      if (window.location.protocol.startsWith('http') && !history.state?.machineSite) {
+        history.pushState({ machineSite: mId }, '');
+      }
+    } catch {}
+    render();
+    $('ms-to-map').focus({ preventScroll: true });
+  }
+
+  function closeMachineToMap(fromPop = false) {
+    if (!state.activeMachine) return;
+    state.activeMachine = null;
+    $('ms-canvas').replaceChildren();
+    if (!fromPop) {
+      try { if (history.state?.machineSite) history.back(); } catch {}
+    }
+    render();
+    if (opener?.isConnected) opener.focus({ preventScroll: true });
+  }
+
+  function renderSimulatorBody() {
+    const s = state.sim;
+    const isWin = s.season === 'winter';
+    const dew13 = calcDewPoint(s.p13Temp, s.p13Rh);
+    const dew14 = calcDewPoint(s.p14Temp, s.p14Rh);
+    const maxDew = Math.max(dew13, dew14);
+    const climSet = Math.min(50, Math.max(25, 42 - 0.6 * Math.max(0, Math.min(20, s.tExt))));
+    const sumSet = Math.max(19.0, maxDew + 1.0);
+    const tMandSet = isWin ? climSet : sumSet;
+
+    // Zone requests (hysteresis 1.0 °C; hysteresis midpoint evaluation)
+    const salaOn = isWin ? s.p13Temp < 21.5 : s.p13Temp > 23.5;
+    const cam1On = isWin ? s.p13Temp < 21.5 : s.p13Temp > 25.0;
+    const bagno1On = isWin && s.p13Temp < 21.5; // Estate = NO!
+    const studioOn = isWin ? s.p14Temp < 21.5 : s.p14Temp > 23.0;
+    const bagno2On = isWin && s.p14Temp < 21.5; // Estate = NO!
+    const cam3On = isWin ? s.p14Temp < 21.5 : s.p14Temp > 25.0;
+    const anyRadOn = salaOn || cam1On || bagno1On || studioOn || bagno2On || cam3On;
+
+    // Dehumidifier requests (summer only; Hysteresis +2% UR / +1 °C)
+    const rnw13Deum = !isWin && s.p13Rh > 59;
+    const rnw13Int = !isWin && s.p13Temp > 27.0;
+    const rnw14_1Deum = !isWin && s.p14Rh > 48;
+    const rnw14_1Int = !isWin && s.p14Temp > 27.0;
+    const rnw14_2Deum = !isWin && s.p14Rh > 61;
+    const rnw14_2Int = !isWin && s.p14Temp > 29.0;
+
+    // RDZ On-board protection check (water <= 23/24 °C)
+    const waterTooWarm = !isWin && s.tWaterIn > 24.0;
+    const p14OnlyCoolWarning = !isWin && (rnw14_1Deum || rnw14_2Deum) && !rnw13Deum;
+
+    const p13Ports = [
+      ['OUT1 · Pompa Taco (rit. 60 s)', anyRadOn],
+      ['OUT2 · Valvola Cool TECH', rnw13Deum || rnw13Int],
+      ['OUT3 · RNW1 P13 Deum (>59%)', rnw13Deum],
+      ['OUT8 · Sala (4×RBM)', salaOn],
+      ['OUT9 · Bagno1 (Est. esclusa)', bagno1On],
+      ['OUT10 · RNW1 P13 Int (>27 °C)', rnw13Int],
+      ['OUT11 · Camera1 (2×RBM)', cam1On]
+    ];
+    const p14Ports = [
+      ['OUT1 · RNW1 P14 Deum (>48%)', rnw14_1Deum],
+      ['OUT3 · RNW1 P14 Int (>27 °C)', rnw14_1Int],
+      ['OUT4 · Studio / Zona scala', studioOn],
+      ['OUT5 · Bagno2 (Est. esclusa)', bagno2On],
+      ['OUT6 · Camera3 / Cam 2', cam3On],
+      ['OUT8 · RNW2 P14 Deum (>61%)', rnw14_2Deum],
+      ['OUT9 · RNW2 P14 Int (>29 °C)', rnw14_2Int]
+    ];
+
+    let note = '';
+    if (waterTooWarm && (rnw13Deum || rnw14_1Deum || rnw14_2Deum)) {
+      note = `⚠ Blocco protezione a bordo scheda RDZ: il PLC chiude il consenso di deumidifica, ma poiché l'acqua in ingresso è a ${s.tWaterIn.toFixed(1)} °C (> 24 °C), la sonda NTC gialla di bordo inibisce il compressore lasciando girare il solo ventilatore (LED verde rapido)!`;
+    } else if (p14OnlyCoolWarning) {
+      note = `🔍 Caso studio attivo: al Piano 14 parte RNW 1 (${s.p14Rh}% > 48% UR) mentre RNW 2 resta fermo (${s.p14Rh}% ≤ 61%) e al P13 non c'è richiesta (${s.p13Rh}% ≤ 59%). Poiché Valvola Cool è configurata solo su P13·OUT2 (=0 su P14), verifica sul campo se il bus CAN comandi comunque P13·OUT2!`;
+    } else if (isWin) {
+      note = `❄ Regime invernale: a ${s.tExt.toFixed(1)} °C esterni la curva climatica (42 − 0,6×T_est) richiede ${tMandSet.toFixed(1)} °C ai pannelli. I 3 deumidificatori restano disabilitati.`;
+    } else {
+      note = `☀ Regime estivo: punto di rugiada max calcolato ${maxDew.toFixed(1)} °C ⇒ mandata pavimenti protetta a ${tMandSet.toFixed(1)} °C (pavimento asciutto) e bagni bloccati.`;
+    }
+
+    return `<div class="preset-bar">` +
+      CONTENT.simulatorPresets.map(pr => `<button type="button" data-sim-preset="${esc(pr.id)}">${esc(pr.label)}</button>`).join('') +
+      `</div><div class="sim-grid">` +
+      `<div class="sim-controls">` +
+      `<div class="cat-bar"><button type="button" data-sim-season="winter" aria-pressed="${isWin}">❄ Inverno</button><button type="button" data-sim-season="summer" aria-pressed="${!isWin}">☀ Estate</button></div>` +
+      `<div class="sim-row"><label><span>T esterna (da BMS Slave 62)</span><output id="o-ext">${s.tExt.toFixed(1)} °C</output></label><input type="range" data-sim-key="tExt" min="-5" max="38" step="0.2" value="${s.tExt}"></div>` +
+      `<div class="sim-row"><label><span>T acqua rete nel cavedio</span><output id="o-win">${s.tWaterIn.toFixed(1)} °C</output></label><input type="range" data-sim-key="tWaterIn" min="11" max="48" step="0.5" value="${s.tWaterIn}"></div>` +
+      `<div class="sim-row"><label><span>Temperatura Piano 13</span><output id="o-t13">${s.p13Temp.toFixed(1)} °C</output></label><input type="range" data-sim-key="p13Temp" min="18" max="32" step="0.1" value="${s.p13Temp}"></div>` +
+      `<div class="sim-row"><label><span>Umidità Relativa Piano 13</span><output id="o-rh13">${s.p13Rh.toFixed(0)} %</output></label><input type="range" data-sim-key="p13Rh" min="30" max="80" step="1" value="${s.p13Rh}"></div>` +
+      `<div class="sim-row"><label><span>Temperatura Piano 14</span><output id="o-t14">${s.p14Temp.toFixed(1)} °C</output></label><input type="range" data-sim-key="p14Temp" min="18" max="32" step="0.1" value="${s.p14Temp}"></div>` +
+      `<div class="sim-row"><label><span>Umidità Relativa Piano 14</span><output id="o-rh14">${s.p14Rh.toFixed(0)} %</output></label><input type="range" data-sim-key="p14Rh" min="30" max="80" step="1" value="${s.p14Rh}"></div>` +
+      `</div>` +
+      `<div class="sim-outputs">` +
+      `<div class="kpi-strip">` +
+      `<div class="kpi-box"><small>Setpoint Mandata SAUTER</small><strong>${tMandSet.toFixed(1)} °C</strong></div>` +
+      `<div class="kpi-box"><small>Rugiada P13 / P14</small><strong>${dew13.toFixed(1)}° / ${dew14.toFixed(1)}°</strong></div>` +
+      `<div class="kpi-box"><small>Stato Schede RDZ</small><strong>${isWin ? 'Stand-by Inv.' : (waterTooWarm ? 'SOLO FAN (>24°)' : 'Comp. Abilitato')}</strong></div>` +
+      `</div>` +
+      `<div class="ms-summary-banner">${esc(note)}</div>` +
+      `<div class="port-cols">` +
+      `<div class="port-list"><h4>PLC Piano 13 (43 I/O)</h4>${p13Ports.map(([l, on]) => `<div class="port-item${on ? ' on' : ''}"><span>${esc(l)}</span><span class="port-state">${on ? 'CHIUSO (ON)' : 'APERTO'}</span></div>`).join('')}</div>` +
+      `<div class="port-list"><h4>PLC Piano 14 (28 I/O)</h4>${p14Ports.map(([l, on]) => `<div class="port-item${on ? ' on' : ''}"><span>${esc(l)}</span><span class="port-state">${on ? 'CHIUSO (ON)' : 'APERTO'}</span></div>`).join('')}</div>` +
+      `</div></div></div>`;
+  }
+
+  function renderModal() {
+    if (state.modalKind === 'sim') {
+      $('popup-title').textContent = '🎛 Simulatore Interattivo Logica Domo, Punto di Rugiada e Schede RDZ';
+      $('popup-body').innerHTML = renderSimulatorBody();
+      return;
+    }
+    if (state.modalKind === 'tags') {
+      $('popup-title').textContent = '🏷 Esplora Componenti, Sigle e Porte PLC';
+      const entries = Object.entries(CONTENT.tags).filter(([, v]) => state.tagCat === 'all' || v.cat === state.tagCat);
+      if (!CONTENT.tags[state.selectedTag] || (state.tagCat !== 'all' && CONTENT.tags[state.selectedTag].cat !== state.tagCat)) {
+        state.selectedTag = entries[0][0];
+      }
+      const sel = CONTENT.tags[state.selectedTag];
+      $('popup-body').innerHTML = `<div class="tags-explorer">` +
+        `<div class="tags-left">` +
+        `<div class="cat-bar">${U.tagCats.map(([id, lbl]) => `<button type="button" data-tag-cat="${esc(id)}" aria-pressed="${state.tagCat === id}">${esc(lbl)}</button>`).join('')}</div>` +
+        `<div class="tag-grid">${entries.map(([code]) => `<button type="button" class="tag-chip" data-select-tag="${esc(code)}" aria-pressed="${state.selectedTag === code}">${esc(code)}</button>`).join('')}</div>` +
+        `</div>` +
+        `<div class="tag-detail-card">` +
+        `<span class="code-badge">${esc(state.selectedTag)}</span>` +
+        `<h3 style="margin:0;font-size:16px">${esc(sel.name)}</h3>` +
+        `<div class="units-line">${esc(sel.units)}</div>` +
+        `<p style="margin:0;font-size:13.8px;line-height:1.5">${esc(sel.body)}</p>` +
+        `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px">` +
+        `<button type="button" class="action-accent" data-open-machine="${esc(sel.machine)}" data-machine-mode="0">${esc(U.openInternalBtn)}</button>` +
+        `<button type="button" data-locate-tag="${esc(state.selectedTag)}">${esc(U.locateOnMap)}</button>` +
+        `</div></div></div>`;
+      return;
+    }
+    $('popup-title').textContent = '📘 Come funziona il progetto e stato delle verifiche';
+    $('popup-body').innerHTML =
+      `<p style="margin:0;font-size:14.5px;line-height:1.55">${esc(CONTENT.guide.intro)}</p>` +
+      CONTENT.guide.levels.map(([h, b]) => `<div class="logic-card"><h3>${esc(h)}</h3><p>${esc(b)}</p></div>`).join('');
+  }
+
+  function openModal(kind, trigger = null) {
+    if (trigger) opener = trigger;
+    state.modalKind = kind;
+    renderModal();
+    if (!$('popup').open) {
+      $('popup').showModal();
+      $('close-popup').focus({ preventScroll: true });
+    }
+  }
+
+  document.addEventListener('click', e => {
+    const openM = e.target.closest('[data-open-machine]');
+    if (openM) {
+      openMachine(openM.dataset.openMachine, Number(openM.dataset.machineMode || 0), openM);
+      return;
+    }
+    const msMode = e.target.closest('[data-ms-mode]');
+    if (msMode) {
+      state.machineMode = Number(msMode.dataset.msMode);
+      renderMachineSite();
+      return;
+    }
+    const msTab = e.target.closest('[data-ms-tab]');
+    if (msTab) {
+      state.msTab = msTab.dataset.msTab;
+      renderMachineSite();
+      return;
+    }
+    const partEl = e.target.closest('[data-ms-part], [data-part-idx]');
+    if (partEl && state.activeMachine) {
+      state.machinePart = Number(partEl.dataset.msPart ?? partEl.dataset.partIdx);
+      state.msTab = 'organs';
+      renderMachineSite();
+      return;
+    }
+    const msSeason = e.target.closest('[data-ms-season]');
+    if (msSeason) {
+      state.season = msSeason.dataset.msSeason;
+      render();
+      return;
+    }
+    const openTag = e.target.closest('[data-open-tag]');
+    if (openTag) {
+      if (state.activeMachine) closeMachineToMap();
+      state.tagCat = 'all';
+      state.selectedTag = openTag.dataset.openTag;
+      openModal('tags', openTag);
+      return;
+    }
+    const catBtn = e.target.closest('[data-tag-cat]');
+    if (catBtn) { state.tagCat = catBtn.dataset.tagCat; renderModal(); return; }
+    const selTag = e.target.closest('[data-select-tag]');
+    if (selTag) { state.selectedTag = selTag.dataset.selectTag; renderModal(); return; }
+    const locBtn = e.target.closest('[data-locate-tag]');
+    if (locBtn) {
+      state.step = 1; // Mappa completa P13+P14
+      state.highlightTag = locBtn.dataset.locateTag;
+      $('popup').close();
+      render();
+      return;
+    }
+    const presetBtn = e.target.closest('[data-sim-preset]');
+    if (presetBtn) {
+      const pr = CONTENT.simulatorPresets.find(p => p.id === presetBtn.dataset.simPreset);
+      if (pr) { state.sim = { ...pr }; renderModal(); }
+      return;
+    }
+    const simSeas = e.target.closest('[data-sim-season]');
+    if (simSeas) {
+      state.sim.season = simSeas.dataset.simSeason;
+      state.sim.tWaterIn = state.sim.season === 'winter' ? 43 : 14.5;
+      renderModal();
+    }
+  });
+
+  document.addEventListener('input', e => {
+    const rng = e.target.closest('input[data-sim-key]');
+    if (rng && state.modalKind === 'sim') {
+      state.sim[rng.dataset.simKey] = Number(rng.value);
+      renderModal();
+      const restored = $('popup-body').querySelector(`input[data-sim-key="${rng.dataset.simKey}"]`);
+      if (restored) restored.focus({ preventScroll: true });
+    }
+  });
+
+  document.addEventListener('mouseover', e => {
+    const chip = e.target.closest('#pc-tags [data-open-tag]');
+    if (chip) highlightSvgByTag(chip.dataset.openTag);
+  });
+  document.addEventListener('mouseout', e => {
+    if (e.target.closest('#pc-tags [data-open-tag]')) highlightSvgByTag(state.highlightTag);
+  });
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && state.activeMachine && !$('popup').open) {
+      e.preventDefault();
+      closeMachineToMap();
+      return;
+    }
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('g[data-open-machine]')) {
+      e.preventDefault();
+      openMachine(e.target.dataset.openMachine, Number(e.target.dataset.machineMode || 0), e.target);
+      return;
+    }
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('g[data-part-idx]')) {
+      e.preventDefault();
+      state.machinePart = Number(e.target.dataset.partIdx);
+      state.msTab = 'organs';
+      renderMachineSite();
+      return;
+    }
+    if (!['SELECT', 'INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName) && !$('popup').open) {
+      if (state.activeMachine) {
+        const m = CONTENT.machines[state.activeMachine];
+        if (m && e.key === 'ArrowRight' && state.machinePart < m.parts.length - 1) { state.machinePart++; state.msTab = 'organs'; renderMachineSite(); }
+        if (m && e.key === 'ArrowLeft' && state.machinePart > 0) { state.machinePart--; state.msTab = 'organs'; renderMachineSite(); }
+      } else {
+        if (e.key === 'ArrowRight' && state.step < 2) { state.step++; state.highlightTag = null; render(); }
+        if (e.key === 'ArrowLeft' && state.step > 0) { state.step--; state.highlightTag = null; render(); }
+      }
+    }
+  });
+
+  for (let i = 0; i < 3; i++) {
+    $(`step-tab-${i}`).addEventListener('click', () => { state.step = i; state.highlightTag = null; render(); });
+  }
+  $('prev-step').addEventListener('click', () => { if (state.step > 0) { state.step--; state.highlightTag = null; render(); } });
+  $('next-step').addEventListener('click', () => { if (state.step < 2) { state.step++; state.highlightTag = null; render(); } });
+  for (const s of ['winter', 'summer', 'peak']) {
+    $(`season-${s}`).addEventListener('click', () => { state.season = s; render(); });
+  }
+  $('sim-btn').addEventListener('click', e => openModal('sim', e.currentTarget));
+  $('ms-sim-btn').addEventListener('click', e => openModal('sim', e.currentTarget));
+  $('tags-btn').addEventListener('click', e => openModal('tags', e.currentTarget));
+  $('guide-btn').addEventListener('click', e => openModal('guide', e.currentTarget));
+
+  const toggleTheme = () => {
+    const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+  };
+  $('theme-btn').addEventListener('click', toggleTheme);
+  $('ms-theme').addEventListener('click', toggleTheme);
+
+  $('ms-to-map').addEventListener('click', () => closeMachineToMap(false));
+  $('ms-select').addEventListener('change', e => {
+    state.activeMachine = e.target.value;
+    state.machineMode = 0;
+    state.machinePart = 0;
+    renderMachineSite();
+  });
+
+  $('close-popup').addEventListener('click', () => $('popup').close());
+  $('popup').addEventListener('click', e => {
+    const r = $('popup').getBoundingClientRect();
+    if (e.target === $('popup') && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) {
+      $('popup').close();
+    }
+  });
+  $('popup').addEventListener('close', () => {
+    $('popup-body').replaceChildren();
+    if (opener?.isConnected) opener.focus({ preventScroll: true });
+  });
+
+  window.addEventListener('popstate', () => { if (state.activeMachine) closeMachineToMap(true); });
+  window.matchMedia('(max-width: 1120px)').addEventListener('change', render);
+  window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', () => animator.refresh(document));
+
+  render();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,100 @@
+{
+  "meta": {
+    "title": "Impianto climatizzazione, deumidificazione e regolazione su due livelli (P13 e P14)",
+    "floors": [13, 14],
+    "zonesCount": 6,
+    "radiantLoopsCount": { "p13": 7, "p14": 5, "total": 12 },
+    "dehumidifiersCount": { "p13": 1, "p14": 2, "total": 3 }
+  },
+  "nodes": {
+    "COND_SUP": { "type": "boundary", "domain": "water_thermal", "tag": "RETE", "machine": "modulo_utenza", "label": "Mandata centralizzata condominiale" },
+    "COND_RET": { "type": "boundary", "domain": "water_thermal", "tag": "RETE", "machine": "modulo_utenza", "label": "Ritorno centralizzato condominiale" },
+    "MOD_TEE": { "type": "junction", "domain": "water_thermal", "tag": "MOD", "machine": "modulo_utenza", "label": "Stacco superiore nel modulo d'utenza" },
+    "SAUTER_3W": { "type": "valve_3way", "domain": "water_thermal", "tag": "SAUTER", "machine": "valvola_sauter", "ports": ["pri_in", "rec_in", "mix_out"], "label": "Valvola miscelatrice 3 vie con attuatore SAUTER" },
+    "TACO_ES2": { "type": "pump", "domain": "water_thermal", "tag": "TACO", "machine": "pompa_taco", "ports": ["in", "out"], "label": "Circolatore elettronico Taco ES2" },
+    "NTC_MAND": { "type": "sensor_inline", "domain": "water_thermal", "tag": "NTC-M", "machine": "valvola_sauter", "ports": ["in", "out"], "label": "Pozzetto sonda NTC mandata pannelli" },
+    "RAD_SPLIT": { "type": "junction", "domain": "water_thermal", "tag": "MOD", "machine": "modulo_utenza", "label": "Diramazione colonna pannelli P13 / P14" },
+    "TECH_COOL": { "type": "valve_2way", "domain": "water_thermal", "tag": "TECH", "machine": "valvola_tech", "ports": ["in", "out"], "label": "Valvola intercettazione freddo TECH 230V NC" },
+    "DEUM_SPLIT": { "type": "junction", "domain": "water_thermal", "tag": "MOD", "machine": "valvola_tech", "label": "Diramazione acqua refrigerata deumidificatori P13 / P14" },
+    "COL13_SUP": { "type": "manifold", "domain": "water_thermal", "tag": "COL13", "machine": "collettore_rbm", "ports": ["in", "sala_out", "bagno1_out", "cam1_out"], "label": "Collettore mandata P13 (7 flussometri)" },
+    "Z13_SALA": { "type": "radiant_zone", "domain": "water_thermal", "tag": "Z13", "machine": "pavimento_radiante", "loops": 4, "summerActive": true, "setWinter": 21.5, "setSummer": 23.5, "plc": "PLC13", "out": 8 },
+    "Z13_BAGNO1": { "type": "radiant_zone", "domain": "water_thermal", "tag": "Z13", "machine": "pavimento_radiante", "loops": 1, "summerActive": false, "setWinter": 21.5, "setSummer": 24.5, "plc": "PLC13", "out": 9 },
+    "Z13_CAM1": { "type": "radiant_zone", "domain": "water_thermal", "tag": "Z13", "machine": "pavimento_radiante", "loops": 2, "summerActive": true, "setWinter": 21.5, "setSummer": 25.0, "plc": "PLC13", "out": 11 },
+    "COL13_RET": { "type": "manifold", "domain": "water_thermal", "tag": "COL13", "machine": "collettore_rbm", "ports": ["sala_in", "bagno1_in", "cam1_in", "out"], "label": "Collettore ritorno P13 (7 testine RBM 230V NC)" },
+    "COL14_SUP": { "type": "manifold", "domain": "water_thermal", "tag": "COL14", "machine": "collettore_rbm", "ports": ["in", "studio_out", "bagno2_out", "cam3_out"], "label": "Collettore mandata P14 (5 flussometri)" },
+    "Z14_STUDIO": { "type": "radiant_zone", "domain": "water_thermal", "tag": "Z14", "machine": "pavimento_radiante", "loops": null, "summerActive": true, "setWinter": 21.5, "setSummer": 23.0, "plc": "PLC14", "out": 4 },
+    "Z14_BAGNO2": { "type": "radiant_zone", "domain": "water_thermal", "tag": "Z14", "machine": "pavimento_radiante", "loops": null, "summerActive": false, "setWinter": 21.5, "setSummer": 25.5, "plc": "PLC14", "out": 5 },
+    "Z14_CAM3": { "type": "radiant_zone", "domain": "water_thermal", "tag": "Z14", "machine": "pavimento_radiante", "loops": null, "summerActive": true, "setWinter": 21.5, "setSummer": 25.0, "plc": "PLC14", "out": 6 },
+    "COL14_RET": { "type": "manifold", "domain": "water_thermal", "tag": "COL14", "machine": "collettore_rbm", "ports": ["studio_in", "bagno2_in", "cam3_in", "out"], "label": "Collettore ritorno P14 (5 testine RBM 230V NC)" },
+    "RAD_RET_JOIN": { "type": "junction", "domain": "water_thermal", "tag": "MOD", "machine": "modulo_utenza", "label": "Ritorno pannelli e stacco ricircolo verso 3 vie" },
+    "RNW13_1": { "type": "dehumidifier", "domain": "coupled_air_water", "tag": "RNW13", "machine": "deumidificatore_rnw", "plc": "PLC13", "group": "Unico", "outDeum": 3, "outCool": 10, "outValve": 2, "rhSet": 59, "tIntSet": 27 },
+    "RNW14_1": { "type": "dehumidifier", "domain": "coupled_air_water", "tag": "RNW14-1", "machine": "deumidificatore_rnw", "plc": "PLC14", "group": "Notte", "outDeum": 1, "outCool": 3, "outValve": 0, "rhSet": 48, "tIntSet": 27 },
+    "RNW14_2": { "type": "dehumidifier", "domain": "coupled_air_water", "tag": "RNW14-2", "machine": "deumidificatore_rnw", "plc": "PLC14", "group": "Notte", "outDeum": 8, "outCool": 9, "outValve": 0, "rhSet": 61, "tIntSet": 29 },
+    "DEUM_RET_JOIN": { "type": "junction", "domain": "water_thermal", "tag": "MOD", "machine": "modulo_utenza", "label": "Riunione ritorni batterie deumidificatori" },
+    "COMMON_RET_JOIN": { "type": "junction", "domain": "water_thermal", "tag": "MOD", "machine": "modulo_utenza", "label": "Riunione ritorni pannelli e deumidificatori" },
+    "ELF2": { "type": "heat_meter", "domain": "water_thermal", "tag": "ELF2", "machine": "contatore_elf2", "ports": ["in", "out"], "label": "Contatore di energia termica Apator ELF 2" },
+    "AFS_IN": { "type": "boundary", "domain": "water_sanitary", "tag": "AFS", "machine": "modulo_utenza", "label": "Ingresso acqua fredda sanitaria condominiale" },
+    "AFS_OUT": { "type": "boundary", "domain": "water_sanitary", "tag": "AFS", "machine": "modulo_utenza", "label": "Utenze acqua sanitaria appartamento" },
+    "DRAIN_PP32": { "type": "drain", "domain": "condensate", "tag": "PP32", "machine": "deumidificatore_rnw", "label": "Scarico condensa sifonato PP32 verso bagno" },
+    "QEA_Q3": { "type": "breaker", "domain": "power_230v", "tag": "QE-A", "machine": "quadro_qea", "spec": "RCBO 10A Curva C 30mA Tipo A" },
+    "QEA_TR3": { "type": "transformer", "domain": "power_24v", "tag": "TR3", "machine": "quadro_qea", "spec": "100 VA · 230V / 12-24V SELV (F3.1 / F3.2)" },
+    "QEA_Q4": { "type": "breaker", "domain": "power_230v", "tag": "QE-A", "machine": "quadro_qea", "spec": "RCBO 10A Curva C 30mA Tipo A" },
+    "PLC13": { "type": "plc", "domain": "control", "tag": "PLC13", "machine": "plc_evco", "model": "EVCO c-pro 3 giga PLUS AO (43 I/O)", "relays": 14, "wiredRelays": [1, 2, 3, 8, 9, 10, 11], "modbusSlave": { "port": "A1/B1", "addr": 62, "baud": 9600, "frame": "8N2" }, "modbusMaster": { "port": "A2/B2", "baud": 19200, "frame": "8N1" } },
+    "PLC14": { "type": "plc", "domain": "control", "tag": "PLC14", "machine": "plc_evco", "model": "EVCO c-pro 3 giga BASIC (28 I/O)", "relays": 9, "wiredRelays": [1, 3, 4, 5, 6, 8, 9], "modbusSlave": null, "modbusMaster": { "port": "A2/B2", "baud": 19200, "frame": "8N1" } },
+    "EPJGRAPH": { "type": "hmi_sensor", "domain": "canbus", "tag": "EPJ", "machine": "pannello_epj_sonde", "bus": "CAN", "node": 99, "zone": "Z13_SALA" },
+    "SND_13_1": { "type": "room_sensor", "domain": "modbus", "tag": "SND", "machine": "pannello_epj_sonde", "plc": "PLC13", "addr": 1, "zone": "Z13_CAM1" },
+    "SND_13_2": { "type": "room_sensor", "domain": "modbus", "tag": "SND", "machine": "pannello_epj_sonde", "plc": "PLC13", "addr": 2, "zone": "Z13_BAGNO1" },
+    "SND_14_1": { "type": "room_sensor", "domain": "modbus", "tag": "SND", "machine": "pannello_epj_sonde", "plc": "PLC14", "addr": 1, "zone": "Z14_STUDIO" },
+    "SND_14_2": { "type": "room_sensor", "domain": "modbus", "tag": "SND", "machine": "pannello_epj_sonde", "plc": "PLC14", "addr": 2, "zone": "Z14_BAGNO2" },
+    "SND_14_3": { "type": "room_sensor", "domain": "modbus", "tag": "SND", "machine": "pannello_epj_sonde", "plc": "PLC14", "addr": 3, "zone": "Z14_CAM3" },
+    "BMS_COND": { "type": "supervisor", "domain": "modbus_cond", "tag": "BMS", "machine": "plc_evco", "label": "Linea centralizzata condominiale (T est. + Stagione)" }
+  },
+  "hydraulicRuns": [
+    ["COND_SUP", "MOD_TEE", "SAUTER_3W", "TACO_ES2", "NTC_MAND", "RAD_SPLIT"],
+    ["RAD_SPLIT", "COL13_SUP", "Z13_SALA", "COL13_RET", "RAD_RET_JOIN"],
+    ["COL13_SUP", "Z13_BAGNO1", "COL13_RET"],
+    ["COL13_SUP", "Z13_CAM1", "COL13_RET"],
+    ["RAD_SPLIT", "COL14_SUP", "Z14_STUDIO", "COL14_RET", "RAD_RET_JOIN"],
+    ["COL14_SUP", "Z14_BAGNO2", "COL14_RET"],
+    ["COL14_SUP", "Z14_CAM3", "COL14_RET"],
+    ["RAD_RET_JOIN", "SAUTER_3W"],
+    ["RAD_RET_JOIN", "COMMON_RET_JOIN"],
+    ["MOD_TEE", "TECH_COOL", "DEUM_SPLIT"],
+    ["DEUM_SPLIT", "RNW13_1", "DEUM_RET_JOIN"],
+    ["DEUM_SPLIT", "RNW14_1", "DEUM_RET_JOIN"],
+    ["DEUM_SPLIT", "RNW14_2", "DEUM_RET_JOIN"],
+    ["DEUM_RET_JOIN", "COMMON_RET_JOIN", "ELF2", "COND_RET"],
+    ["AFS_IN", "AFS_OUT"]
+  ],
+  "condensateRuns": [
+    ["RNW13_1", "DRAIN_PP32"],
+    ["RNW14_1", "DRAIN_PP32"],
+    ["RNW14_2", "DRAIN_PP32"]
+  ],
+  "busLinks": [
+    { "bus": "CAN", "nodes": ["EPJGRAPH", "PLC13", "PLC14"], "wires": "CAN+ / CAN-", "purpose": "Selezione piano sul pannello unico + invio T/UR Sala + coordinamento inter-piano" },
+    { "bus": "MODBUS_SLAVE_P13", "nodes": ["BMS_COND", "PLC13"], "wires": "A1/+ · B1/-", "spec": "Indirizzo 62 · 9600 8N2", "purpose": "Ricezione T esterna (5,6 °C) e cambio stagione Estate/Inverno dal centralizzato" },
+    { "bus": "MODBUS_MASTER_P13", "nodes": ["PLC13", "SND_13_1", "SND_13_2"], "wires": "A2/+ · B2/-", "spec": "19200 8N1 (FC 03/06)", "purpose": "Lettura T, UR e rugiada delle sonde 503 Camera1 e Bagno1" },
+    { "bus": "MODBUS_MASTER_P14", "nodes": ["PLC14", "SND_14_1", "SND_14_2", "SND_14_3"], "wires": "A2/+ · B2/-", "spec": "19200 8N1 (FC 03/06)", "purpose": "Lettura T, UR e rugiada delle sonde 503 Studio, Bagno2 e Camera3" }
+  ],
+  "plcOutputs": {
+    "PLC13": [
+      { "out": 1, "target": "TACO_ES2", "role": "Consenso circolatore pannelli", "detail": "Delay On 60 s", "verified": "config+wire" },
+      { "out": 2, "target": "TECH_COOL", "role": "Valvola Cool (acqua refrigerata RNW)", "detail": "Unica Valvola Cool assegnata sui due piani", "verified": "config+wire_dest_open" },
+      { "out": 3, "target": "RNW13_1", "role": "Consenso Deumidificazione RNW 1 (P13)", "detail": "Gruppo Unico · Soglia 59% UR (diff. 2%)", "verified": "config+wire" },
+      { "out": 8, "target": "Z13_SALA", "role": "4 testine RBM Sala (S, S, S, S)", "detail": "21,5 °C inv / 23,5 °C est · Sonda EPJ CAN", "verified": "config+wire+labels" },
+      { "out": 9, "target": "Z13_BAGNO1", "role": "1 testina RBM Bagno1 (B.1)", "detail": "21,5 °C inv · Estate ESCLUSA · Sonda Modbus 2", "verified": "config+wire+labels" },
+      { "out": 10, "target": "RNW13_1", "role": "Consenso Integrazione freddo RNW 1 (P13)", "detail": "Gruppo Unico · Soglia 27,0 °C (diff. 1 °C)", "verified": "config+wire" },
+      { "out": 11, "target": "Z13_CAM1", "role": "2 testine RBM Camera1 (C.1, C.1)", "detail": "21,5 °C inv / 25,0 °C est · Sonda Modbus 1", "verified": "config+wire+labels" }
+    ],
+    "PLC14": [
+      { "out": 1, "target": "RNW14_1", "role": "Consenso Deumidificazione RNW 1 (P14)", "detail": "Gruppo Notte · Soglia 48% UR (diff. 2%)", "verified": "config+wire" },
+      { "out": 3, "target": "RNW14_1", "role": "Consenso Integrazione freddo RNW 1 (P14)", "detail": "Gruppo Notte · Soglia 27,0 °C (diff. 1 °C)", "verified": "config+wire" },
+      { "out": 4, "target": "Z14_STUDIO", "role": "Testine RBM Studio (Zona scala)", "detail": "21,5 °C inv / 23,0 °C est · Sonda Modbus 1", "verified": "config+wire_loops_open" },
+      { "out": 5, "target": "Z14_BAGNO2", "role": "Testina RBM Bagno2 (WC)", "detail": "21,5 °C inv · Estate ESCLUSA · Sonda Modbus 2", "verified": "config+wire_loops_open" },
+      { "out": 6, "target": "Z14_CAM3", "role": "Testine RBM Camera3 (Cam 2)", "detail": "21,5 °C inv / 25,0 °C est · Sonda Modbus 3", "verified": "config+wire_loops_open" },
+      { "out": 8, "target": "RNW14_2", "role": "Consenso Deumidificazione RNW 2 (P14)", "detail": "Gruppo Notte · Soglia 61% UR (2° stadio)", "verified": "config+wire" },
+      { "out": 9, "target": "RNW14_2", "role": "Consenso Integrazione freddo RNW 2 (P14)", "detail": "Gruppo Notte · Soglia 29,0 °C (diff. 1 °C)", "verified": "config+wire" }
+    ]
+  }
+}

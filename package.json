@@ -1,0 +1,12 @@
+{
+  "name": "impianti-appartamento",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Mappa dinamica e laboratorio interattivo sul funzionamento interno dell'impianto termico, aeraulico, elettrico e di controllo su due piani",
+  "scripts": {
+    "build": "node src/build.mjs",
+    "test": "node --test tests/verify_graph.mjs",
+    "verify": "python tests/verify_site.py"
+  }
+}
