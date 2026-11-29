@@ -80,8 +80,9 @@ export const SITE_CONTENT = {
     },
     msTabs: {
       organs: "⚙ Organi interni",
-      logic: "⚡ Fisica, Elettronica e Logica",
-      config: "📋 Dati in Casa e Verifiche"
+      photos: "📷 Foto e Documenti",
+      logic: "⚡ Fisica e Logica",
+      config: "📋 Dati e Verifiche"
     },
     tagCats: [
       ["all", "Tutte"],
@@ -487,6 +488,11 @@ export const SITE_CONTENT = {
       tags: ["MOD", "SAUTER", "TACO", "TECH", "ELF2"],
       manualUrl: "https://www.ulteria.it/servizi/moduli-di-contabilizzazione-utenza",
       manualLabel: "Scheda moduli d'utenza Ulteria",
+      photos: [
+        { src: "./media/mod-vista-generale.jpg", badge: "Foto reale · Cavedio", title: "Piastra Modulo Ulteria 13.2 completa", desc: "Aprendo lo sportello sul pianerottolo vedi in alto i raccordi coibentati, al centro SAUTER + pompa Taco ES2, a sinistra la testina TECH e a destra il contatore ELF 2." },
+        { src: "./media/mod-rami-inferiori.jpg", badge: "Foto reale · Etichette", title: "4 attacchi inferiori verso l'appartamento", desc: "Da sinistra a destra: Mandata Deumidificatore, Mandata Pannelli, Ritorno Pannelli (che risale verso la SAUTER) e Ritorno Deumidificatore." },
+        { src: "./media/mod-ritorni-cavedio.jpg", badge: "Foto reale · Ritorni", title: "Etichette sui rami di ritorno e linee sanitarie", desc: "Mostra la distinzione fisica tra i tubi coibentati del circuito termico chiuso e i tubi inferiori dell'acqua sanitaria." }
+      ],
       modes: [
         {
           label: "1 · Inverno (Solo Riscaldamento)",
@@ -548,6 +554,11 @@ export const SITE_CONTENT = {
       tags: ["SAUTER", "MOD", "PLC13"],
       manualUrl: "https://www.sauter-controls.com/wp-content/uploads/ImportPDM/1072833.pdf",
       manualLabel: "Datasheet SAUTER AXT 201/211 (PDF)",
+      photos: [
+        { src: "./media/sauter-nel-modulo.jpg", badge: "Foto reale · Cavedio", title: "Attuatore cilindrico bianco SAUTER nel cavedio", desc: "Si riconosce per il cappuccio cilindrico bianco con scritta SAUTER montato verticalmente sopra il circolatore nero Taco ES2." },
+        { src: "./media/sauter-scheda-axt211.jpg", badge: "Manuale costruttore", title: "SAUTER AXT 201 / 211 con indicatore di corsa", desc: "Mostra l'indicatore anulare superiore che si solleva quando l'elemento termico a cera apre la valvola (ghiera M30×1,5)." },
+        { src: "./media/sauter-curva-climatica.jpg", badge: "Display reale · P13", title: "Curva climatica impostata sul PLC P13", desc: "Schermata Domo che governa la valvola SAUTER: T esterna 0→20 °C, T mandata 42→30 °C (calcolata 38,7 °C a 5,6 °C esterni)." }
+      ],
       modes: [
         {
           label: "1 · Inverno · Curva Climatica (38,6 °C)",
@@ -605,6 +616,11 @@ export const SITE_CONTENT = {
       tags: ["TACO", "MOD", "PLC13"],
       manualUrl: "https://www.tacoitalia.com/it/prodotti/",
       manualLabel: "Documentazione circolatori Taco Italia",
+      photos: [
+        { src: "./media/taco-nel-modulo.jpg", badge: "Foto reale · Cavedio", title: "Circolatore Taco ES2 sotto la valvola SAUTER", desc: "Corpo motore nero compatto installato sul ramo di mandata miscelata dei pannelli radianti, subito sotto l'attuatore SAUTER." },
+        { src: "./media/taco-scheda-es2.jpg", badge: "Manuale costruttore", title: "Frontale e selettore curva Taco ES2", desc: "Illustra la manopola centrale di selezione della curva idraulica (Δp-v, Δp-c o velocità fissa) e il LED multicolore di stato." },
+        { src: "./media/taco-setup-domo.jpg", badge: "Display reale · P13", title: "Configurazione consenso pompa (OUT 1 · 60 s)", desc: "Pagina Domo «Setup Pompa»: uscita relè PLC 1 con ritardo all'avvio di 60 secondi per attendere l'apertura delle testine." }
+      ],
       modes: [
         {
           label: "1 · Modulazione Inverter ECM (1–12 anelli)",
@@ -662,6 +678,11 @@ export const SITE_CONTENT = {
       tags: ["TECH", "MOD", "RNW13", "RNW14-1", "RNW14-2", "PLC13"],
       manualUrl: "https://rbm.eu/it/prodotto/serie-306",
       manualLabel: "Riferimento attuatori elettrotermici 230 V NC",
+      photos: [
+        { src: "./media/tech-targhetta-230v.jpg", badge: "Foto reale · Targhetta", title: "Testina TECH 230 V · 2,5 W · NC", desc: "Primo piano della testina bianca squadrata con cavo bianco: sulla stampigliatura si leggono chiaramente 230 V, 2,5 W e NC (normalmente chiusa)." },
+        { src: "./media/tech-nel-cavedio.jpg", badge: "Foto reale · Confronto", title: "Posizione TECH (sx) rispetto a SAUTER e Taco (dx)", desc: "A sinistra sul tubo verticale diretto ai deumidificatori trovi la testina squadrata TECH; al centro-destra la cilindrica SAUTER." },
+        { src: "./media/tech-foglio-rbm.jpg", badge: "Foglio istruzioni", title: "Manuale attuatore elettrotermico TECH / RBM", desc: "Foglio istruzioni originale: descrive la capsula termostatica a cera, il grado IP54 e la finestrella meccanica di apertura." }
+      ],
       modes: [
         {
           label: "1 · Chiusa (Inverno o Estate senza richiesta UR)",
@@ -715,6 +736,10 @@ export const SITE_CONTENT = {
       tags: ["ELF2", "MOD"],
       manualUrl: "https://www.apator.com/en/products-and-services/water-and-heat/heat-metering/heat-meters/elf-2-dn15-20",
       manualLabel: "Pagina prodotto e manuale Apator ELF 2",
+      photos: [
+        { src: "./media/elf2-contatore-reale.jpg", badge: "Foto reale · Cavedio", title: "Contatore termico compatto Apator ELF 2", desc: "Installato sul lato destro del modulo 13.2 lungo il ritorno verso il condominio; sul fronte ha il quadrante LCD e il pulsante di scorrimento letture." },
+        { src: "./media/elf2-contesto-destro.jpg", badge: "Foto reale · Attacchi", title: "Raccordi e sonde sul lato destro del modulo", desc: "Vista del lato destro con gli stacchi verso la colonna condominiale, la sonda di temperatura e le valvole a sfera di intercettazione." }
+      ],
       modes: [
         {
           label: "1 · Conteggio Calore Invernale (Tm > Tr)",
@@ -768,6 +793,12 @@ export const SITE_CONTENT = {
       tags: ["COL13", "COL14", "Z13", "Z14", "PLC13", "PLC14"],
       manualUrl: "https://rbm.eu/it/prodotto/serie-306",
       manualLabel: "Scheda tecnica RBM Serie 306 (306.00.02)",
+      photos: [
+        { src: "./media/rbm-collettore-p13.jpg", badge: "Foto reale · Piano 13", title: "Collettore RBM 7 vie P13 (ingressi da sinistra)", desc: "Sulle 7 testine bianche in alto (barra blu di ritorno) si leggono da sinistra a destra: S, S, S, S, B1, C1, C1; sotto ci sono i 7 flussimetri." },
+        { src: "./media/rbm-collettore-p14.jpg", badge: "Foto reale · Piano 14", title: "Cassetta «14.2» Collettore RBM 5 vie P14 (ingressi da destra)", desc: "Al Piano 14 i tubi principali entrano da destra e sulla lamiera zincata in alto a destra è scritto a pennarello «14.2»." },
+        { src: "./media/rbm-testina-dettaglio.jpg", badge: "Foto reale · Testina", title: "Dettaglio testina elettrotermica e flussimetro", desc: "Mostra la ghiera di fissaggio, la finestrella anteriore di stato e il misuratore di portata trasparente graduato sulla barra inferiore." },
+        { src: "./media/rbm-termometri-sfiato.jpg", badge: "Foto reale · Termometro", title: "Termometro analogico di barra e flussimetro RBM", desc: "Termometro bimetallico con ghiera rossa sulla barra di mandata per leggere a colpo d'occhio la temperatura reale dell'acqua in ingresso." }
+      ],
       modes: [
         {
           label: "1 · Apertura Zona (es. Sala P13·OUT8 → 4 testine)",
@@ -829,6 +860,11 @@ export const SITE_CONTENT = {
       tags: ["Z13", "Z14", "COL13", "COL14"],
       manualUrl: "https://rbm.eu/it/",
       manualLabel: "Sistemi radianti RBM Kilma",
+      photos: [
+        { src: "./media/pav-tavola-p13.jpg", badge: "Tavola progetto · P13", title: "Schema anelli radianti a pavimento Piano 13", desc: "Tavola meccanica dei circuiti sotto pavimento al P13: mostra lo sviluppo delle serpentine nei singoli locali e l'esclusione del piatto doccia." },
+        { src: "./media/pav-tavola-p14.jpg", badge: "Tavola progetto · P14", title: "Schema anelli radianti a pavimento Piano 14", desc: "Tavola meccanica dei 5 anelli radianti al P14 (Studio/Soppalco, Bagno 2 e Camera matrimoniale) collegati al collettore 14.2." },
+        { src: "./media/pav-scheda-rbm306.jpg", badge: "Scheda tecnica RBM", title: "Quote e accoppiamento RBM Serie 306 / Kilma", desc: "Disegno tecnico quotato del servomotore elettrotermico RBM per i collettori polimerici dei pannelli radianti Kilma." }
+      ],
       modes: [
         {
           label: "1 · Irraggiamento Invernale (38,6 → 33 °C)",
@@ -882,6 +918,11 @@ export const SITE_CONTENT = {
       tags: ["RNW13", "RNW14-1", "RNW14-2", "TECH", "RDZ", "PP32"],
       manualUrl: "https://www.rdz.it/sites/default/files/catalogo/file/FAG0CA029AB.05_ManualeTecnico_RNW411_0.pdf",
       manualLabel: "Manuale tecnico ufficiale RDZ RNW 411 (PDF)",
+      photos: [
+        { src: "./media/rnw-disegno-componenti.jpg", badge: "Manuale RDZ · Esploso", title: "Mappa attacchi e componenti RDZ RNW 411", desc: "Vista tecnica dell'unità da controsoffitto: mostra dove trovare il quadro elettrico laterale, gli attacchi acqua 1/2\" e lo scarico condensa Ø14 mm." },
+        { src: "./media/rnw-copertina-unita.jpg", badge: "Manuale RDZ · Esterno", title: "Aspetto esterno della cassa in lamiera RNW 411", desc: "Così appare il corpo macchina orizzontale in acciaio zincato quando apri la botola d'ispezione nel controsoffitto ribassato (h. 2,40 m)." },
+        { src: "./media/rnw-soglie-display.jpg", badge: "Display reale · Soglie", title: "Soglie di intervento RNW sul pannello Domo", desc: "Schermata reale delle soglie impostate (48% UR / 27 °C su RNW 1 P14; analoghe schermate fissano 61% / 29 °C su RNW 2 P14 e 59% / 27 °C al P13)." }
+      ],
       modes: [
         {
           label: "1 · Deumidifica Isotermica (Aria Neutra ~26 °C)",
@@ -947,6 +988,11 @@ export const SITE_CONTENT = {
       tags: ["RDZ", "RNW13", "RNW14-1", "RNW14-2", "PLC13", "PLC14", "QE-A"],
       manualUrl: "https://www.rdz.it/sites/default/files/catalogo/file/FAG0CA029AB.05_ManualeTecnico_RNW411_0.pdf",
       manualLabel: "Manuale RDZ RNW 411 — pp. 18–26 (Schemi e LED)",
+      photos: [
+        { src: "./media/rdz-scheda-viva1.jpg", badge: "Foto reale · Scheda PCB", title: "Scheda verde RDZ a bordo macchina con LED accesi", desc: "Aprendo il coperchio laterale dell'RNW 411 riconosci la scheda verde con i morsetti a vite inferiori e i LED diagnostici rossi." },
+        { src: "./media/rdz-scheda-viva2.jpg", badge: "Foto reale · Cablaggio", title: "Vano elettrico interno: sonde, relè e autotrasformatore", desc: "Mostra il cablaggio reale dei cavi di consenso provenienti dal PLC, dei sensori NTC (acqua/aria) e dell'alimentazione ventilatore." },
+        { src: "./media/rdz-schema-elettrico.jpg", badge: "Schema ufficiale RDZ", title: "Schema elettrico RDZ 0701801.03 (ID1/ID2/ID3 e 6 tap)", desc: "Schema del costruttore incollato anche sul coperchio macchina: identifica i morsetti consensi, la sonda acqua, il pressostato HP e le 6 prese dell'autotrasformatore." }
+      ],
       modes: [
         {
           label: "1 · Sequenza Avvio Deumidifica (ID2)",
@@ -1008,6 +1054,12 @@ export const SITE_CONTENT = {
       tags: ["PLC13", "PLC14", "BMS", "EPJ", "SND", "SAUTER", "TACO", "TECH", "COL13", "COL14"],
       manualUrl: "https://www.evco.it/assets/doc/104CP3GE203.pdf",
       manualLabel: "Datasheet EVCO c-pro 3 giga 43 I/O (PDF)",
+      photos: [
+        { src: "./media/plc-p13-43io.jpg", badge: "Foto reale · PLC P13", title: "PLC EVCO c-pro 3 del Piano 13 (43 I/O · morsettiera estesa)", desc: "Incassato nella scatola arancione: in alto si nota la doppia fila di uscite relè fino a NO14, in basso i connettori verdi CANbus e RS-485." },
+        { src: "./media/plc-p14-28io.jpg", badge: "Foto reale · PLC P14", title: "PLC EVCO c-pro 3 del Piano 14 (21/28 I/O)", desc: "Controllore del piano superiore nella propria scatola arancione: si distingue dal P13 per la morsettiera uscite superiore più corta (fino a NO9)." },
+        { src: "./media/plc-appunto-p13.jpg", badge: "Foto reale · Legenda P13", title: "Legenda manoscritta uscite Piano 13", desc: "Appunto originale dell'installatore per il P13: «Viola NO8 = Sogg · Bianco NO9 = Bagno 1 · Arancio NO11 = Cam 1»." },
+        { src: "./media/plc-appunto-p14.jpg", badge: "Foto reale · Legenda P14", title: "Legenda manoscritta uscite Piano 14", desc: "Appunto originale per il P14: «Rosso NO4 = Zona scala (Studio) · Bianco NO5 = Bagno 2 · Arancio NO6 = Cam 2 (Camera 3)»." }
+      ],
       modes: [
         {
           label: "1 · Mappa Uscite Piano 13 (PLUS AO · 43 punti)",
@@ -1069,6 +1121,11 @@ export const SITE_CONTENT = {
       tags: ["EPJ", "SND", "PLC13", "PLC14", "Z13", "Z14"],
       manualUrl: "https://www.newtohm.it/smart-sensor-temperatura-e-umidita-modbus-snd-mth/",
       manualLabel: "Scheda tecnica sonda NewtOhm SND-mTH",
+      photos: [
+        { src: "./media/epj-display-sala.jpg", badge: "Foto reale · Sala", title: "Display touch EVCO EPJgraph a parete in Sala", desc: "Unico pannello utente dell'abitazione: schermo grafico blu retroilluminato da cui commuti tra «Primo Inferiore» (P13) e «Piano Superiore» (P14)." },
+        { src: "./media/sonda-newtohm-fronte.jpg", badge: "Manuale NewtOhm · 503", title: "Sonda da incasso 503 NewtOhm SMART SND-mTH", desc: "Mostra l'aspetto del frutto forato nelle placche 503 delle stanze (BTicino/Vimar/Gewiss), la tabella DIP-switch indirizzi 1–15 e i 4 morsetti." },
+        { src: "./media/sonda-newtohm-registri.jpg", badge: "Manuale NewtOhm · Modbus", title: "Cablaggio RS-485 / 24V SELV e registri Modbus", desc: "Retro del foglio tecnico originale: riporta la configurazione seriale 19200 8N1 e la tabella completa dei registri 1000–1047 (incluso punto di rugiada)." }
+      ],
       modes: [
         {
           label: "1 · Pannello EPJgraph su CANbus (Cambio Piano)",
@@ -1130,6 +1187,10 @@ export const SITE_CONTENT = {
       tags: ["QE-A", "TR3", "PLC13", "PLC14", "RDZ", "SND"],
       manualUrl: "https://catalogo.bticino.it/",
       manualLabel: "Catalogo protezioni modulari BTicino Btdin",
+      photos: [
+        { src: "./media/qea-schema-unifilare.jpg", badge: "Schema elettrico · QE-A", title: "Schema unifilare partenze Q3, Trasformatore TR3 e Q4", desc: "Estratto dallo schema del quadro QE-A: mostra Q3 (Termoregolazione), i fusibili F3.1/F3.2 col trasformatore TR3 230→12/24V 100VA, F3.3 (DOMO 43) e Q4 (Deumidificatore)." },
+        { src: "./media/qea-tabella-moduli.jpg", badge: "Tabella componenti · QE-A", title: "Sigle degli interruttori BTicino da cercare nel quadro", desc: "Per identificarli nel quadro del ripostiglio: Q3 e Q4 sono magnetotermici differenziali BTicino GA8813A10 (10 A, 30 mA Tipo A); F3.1–F3.3 sono portafusibili BTicino F321N." }
+      ],
       modes: [
         {
           label: "1 · Linea Q3: Regolazione 230 V + Rete 24 V SELV",

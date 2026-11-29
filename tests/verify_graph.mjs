@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SITE_CONTENT } from '../src/data/site-content.mjs';
@@ -63,6 +63,12 @@ test('Copertura completa dei 12 spaccati interni e vincoli di privacy / tema Cla
     const m = SITE_CONTENT.machines[id];
     assert(m.modes.length >= 2, `${id} deve avere almeno 2 modi operativi`);
     assert(m.parts.length >= 4, `${id} deve avere almeno 4 organi interni numerati`);
+    assert(Array.isArray(m.photos) && m.photos.length >= 2, `${id} deve avere almeno 2 foto/estratti documentali`);
+    for (const ph of m.photos) {
+      const rel = ph.src.replace(/^\.\//, '');
+      const st = statSync(path.join(root, 'docs', rel));
+      assert(st.size > 5000, `Immagine troppo piccola o vuota per ${id}: ${ph.src}`);
+    }
     for (let mi = 0; mi < m.modes.length; mi++) {
       const svg = renderComponentCutaway(id, mi, 0, 'test');
       assert(svg.includes('data-part-idx="0"'), `Pin organo mancante in ${id} modo ${mi}`);

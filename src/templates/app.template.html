@@ -148,8 +148,30 @@ footer{display:flex;align-items:center;justify-content:space-between;gap:10px;pa
 .ms-info-col h2{margin:0;font-size:17px;line-height:1.26}
 .ms-sub{margin:0;font-size:12.5px;color:var(--cp-text-muted)}
 .where-box{padding:8px 11px;background:var(--cp-accent-soft);border:1px solid var(--cp-accent);border-radius:10px;font-size:12.6px;line-height:1.42}
+.ms-quick-photos{display:flex;flex-direction:column;gap:5px;padding:7px 9px;background:var(--cp-bg-elevated);border:1px solid var(--cp-border);border-radius:10px}
+.ms-quick-hd{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:11.6px;font-weight:700;color:var(--cp-text-muted)}
+.ms-quick-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:6px}
+.ms-thumb-btn{padding:0;border-radius:8px;overflow:hidden;border:1px solid var(--cp-border-strong);background:var(--cp-surface);display:flex;flex-direction:column;align-items:stretch;text-align:left;min-height:0}
+.ms-thumb-btn:hover{border-color:var(--cp-accent)}
+.ms-thumb-btn img{width:100%;height:58px;object-fit:cover;display:block;background:var(--cp-surface-soft)}
+.ms-thumb-lbl{padding:3px 5px;font-size:10.4px;font-weight:600;line-height:1.2;color:var(--cp-text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ms-photo-list{display:flex;flex-direction:column;gap:9px}
+.ms-photo-card{padding:0;border-radius:11px;overflow:hidden;border:1px solid var(--cp-border-strong);background:var(--cp-bg-elevated);display:flex;flex-direction:column;align-items:stretch;text-align:left;white-space:normal}
+.ms-photo-card:hover{border-color:var(--cp-accent)}
+.ms-photo-card img{width:100%;height:178px;object-fit:cover;display:block;background:var(--cp-surface-soft);border-bottom:1px solid var(--cp-border)}
+.ms-photo-meta{padding:9px 11px;display:flex;flex-direction:column;gap:4px}
+.ms-photo-badge{align-self:flex-start;padding:1px 8px;border-radius:999px;background:var(--cp-accent-soft);border:1px solid var(--cp-accent);color:var(--cp-accent);font-size:10.8px;font-weight:700}
+.ms-photo-meta strong{font-size:13.2px;color:var(--cp-text)}
+.ms-photo-meta span{font-size:12.2px;line-height:1.42;color:var(--cp-text-muted);font-weight:400}
+#photo-dialog{width:min(1080px,calc(100vw - var(--safe-x-sum) - 20px));max-width:calc(100vw - var(--safe-x-sum) - 20px)}
+.pd-body{padding:12px 16px 14px;display:flex;flex-direction:column;gap:10px;min-height:0;overflow-y:auto}
+.pd-stage{display:flex;align-items:center;justify-content:center;background:var(--cp-bg-elevated);border:1px solid var(--cp-border);border-radius:12px;padding:8px;min-height:220px}
+.pd-stage img{max-width:100%;max-height:min(66dvh,640px);object-fit:contain;border-radius:8px;display:block}
+.pd-caption{padding:9px 12px;background:var(--cp-bg-elevated);border:1px solid var(--cp-border);border-left:4px solid var(--cp-accent);border-radius:10px;font-size:13.2px;line-height:1.45}
+.pd-nav{display:flex;align-items:center;gap:6px}
+.pd-counter{font:700 12px Consolas,monospace;color:var(--cp-text-muted);padding:0 4px}
 .ms-tab-bar{display:flex;gap:5px;flex-wrap:wrap;padding-top:2px}
-.ms-tab-bar button{min-height:31px;padding:3px 9px;font-size:12.2px;flex:1}
+.ms-tab-bar button{min-height:31px;padding:3px 7px;font-size:11.8px;flex:1}
 .ms-parts-list{display:flex;flex-direction:column;gap:5px}
 .ms-part-btn{display:flex;align-items:center;gap:8px;text-align:left;white-space:normal;min-height:34px;padding:5px 9px;border-radius:10px;font-size:13px;background:var(--cp-bg-elevated)}
 .ms-part-btn .p-num{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:999px;background:var(--cp-accent-soft);color:var(--cp-accent);border:1px solid var(--cp-accent);font:700 12px Consolas,monospace;flex-shrink:0}
@@ -330,8 +352,10 @@ dialog::backdrop{background:var(--cp-overlay)}
       <h2 id="ms-title"></h2>
       <p class="ms-sub" id="ms-subtitle"></p>
       <div class="where-box" id="ms-where"></div>
+      <div class="ms-quick-photos" id="ms-quick-photos" hidden></div>
       <div class="ms-tab-bar" role="tablist">
         <button type="button" data-ms-tab="organs" id="ms-tab-organs"></button>
+        <button type="button" data-ms-tab="photos" id="ms-tab-photos"></button>
         <button type="button" data-ms-tab="logic" id="ms-tab-logic"></button>
         <button type="button" data-ms-tab="config" id="ms-tab-config"></button>
       </div>
@@ -340,6 +364,23 @@ dialog::backdrop{background:var(--cp-overlay)}
     </aside>
   </div>
 </section>
+
+<dialog id="photo-dialog" aria-labelledby="pd-title">
+  <div class="dialog-head">
+    <span class="ms-photo-badge" id="pd-badge"></span>
+    <h2 id="pd-title"></h2>
+    <div class="pd-nav">
+      <button type="button" id="pd-prev" aria-label="Foto precedente">◀</button>
+      <span class="pd-counter" id="pd-counter"></span>
+      <button type="button" id="pd-next" aria-label="Foto successiva">▶</button>
+    </div>
+    <button type="button" id="close-photo-dialog">Chiudi ✕</button>
+  </div>
+  <div class="pd-body">
+    <div class="pd-stage"><img id="pd-img" alt=""/></div>
+    <div class="pd-caption" id="pd-desc"></div>
+  </div>
+</dialog>
 
 <dialog id="popup" aria-labelledby="popup-title">
   <div class="dialog-head">
@@ -373,6 +414,7 @@ dialog::backdrop{background:var(--cp-overlay)}
     activeMachine: null,
     machineMode: 0,
     machinePart: 0,
+    photoIdx: 0,
     msTab: 'organs',
     modalKind: null, // 'sim' | 'tags' | 'guide'
     tagCat: 'all',
@@ -629,9 +671,25 @@ dialog::backdrop{background:var(--cp-overlay)}
     $('ms-subtitle').textContent = m.subtitle;
     $('ms-where').textContent = m.whereInHome;
 
-    for (const t of ['organs', 'logic', 'config']) {
+    const photos = m.photos || [];
+    const qp = $('ms-quick-photos');
+    if (photos.length && state.msTab !== 'photos') {
+      qp.hidden = false;
+      qp.innerHTML =
+        `<div class="ms-quick-hd"><span>📷 Foto reali e schemi (${photos.length}) · clicca per ingrandire</span></div>` +
+        `<div class="ms-quick-row">` +
+        photos.map((ph, idx) =>
+          `<button type="button" class="ms-thumb-btn" data-open-photo="${idx}" title="${esc(ph.title)}"><img src="${esc(ph.src)}" alt="${esc(ph.title)}" loading="eager"/><span class="ms-thumb-lbl">${esc(ph.badge)}</span></button>`
+        ).join('') +
+        `</div>`;
+    } else {
+      qp.hidden = true;
+      qp.innerHTML = '';
+    }
+
+    for (const t of ['organs', 'photos', 'logic', 'config']) {
       const tb = $(`ms-tab-${t}`);
-      tb.textContent = U.msTabs[t];
+      tb.textContent = t === 'photos' ? `📷 Foto (${photos.length})` : U.msTabs[t];
       tb.setAttribute('aria-pressed', String(state.msTab === t));
     }
 
@@ -642,6 +700,13 @@ dialog::backdrop{background:var(--cp-overlay)}
           `<button type="button" class="ms-part-btn" data-ms-part="${idx}" aria-pressed="${partIdx === idx}"><span class="p-num">${idx + 1}</span><span>${esc(pt.name)}</span></button>`
         ).join('') +
         `</div><div class="ms-part-detail" style="margin-top:7px">${esc(m.parts[partIdx].desc)}</div>`;
+    } else if (state.msTab === 'photos') {
+      $('ms-panel-content').innerHTML =
+        `<div class="ms-photo-list">` +
+        photos.map((ph, idx) =>
+          `<button type="button" class="ms-photo-card" data-open-photo="${idx}"><img src="${esc(ph.src)}" alt="${esc(ph.title)}" loading="eager"/><div class="ms-photo-meta"><span class="ms-photo-badge">${esc(ph.badge)} · 🔍 Ingrandisci</span><strong>${esc(ph.title)}</strong><span>${esc(ph.desc)}</span></div></button>`
+        ).join('') +
+        `</div>`;
     } else if (state.msTab === 'logic') {
       $('ms-panel-content').innerHTML = m.logic.map(card =>
         `<div class="logic-card" style="margin-bottom:8px"><h3>${esc(card.title)}</h3><p>${esc(card.body)}</p></div>`
@@ -855,6 +920,11 @@ dialog::backdrop{background:var(--cp-overlay)}
       renderMachineSite();
       return;
     }
+    const phBtn = e.target.closest('[data-open-photo]');
+    if (phBtn && state.activeMachine) {
+      openPhotoLightbox(Number(phBtn.dataset.openPhoto));
+      return;
+    }
     const partEl = e.target.closest('[data-ms-part], [data-part-idx]');
     if (partEl && state.activeMachine) {
       state.machinePart = Number(partEl.dataset.msPart ?? partEl.dataset.partIdx);
@@ -925,6 +995,27 @@ dialog::backdrop{background:var(--cp-overlay)}
   });
 
   document.addEventListener('keydown', e => {
+    if ($('photo-dialog').open) {
+      const photos = CONTENT.machines[state.activeMachine]?.photos || [];
+      if (e.key === 'ArrowRight' && photos.length > 1) {
+        e.preventDefault();
+        state.photoIdx = (state.photoIdx + 1) % photos.length;
+        syncPhotoLightbox();
+        return;
+      }
+      if (e.key === 'ArrowLeft' && photos.length > 1) {
+        e.preventDefault();
+        state.photoIdx = (state.photoIdx - 1 + photos.length) % photos.length;
+        syncPhotoLightbox();
+        return;
+      }
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        $('photo-dialog').close();
+        return;
+      }
+      return;
+    }
     if (e.key === 'Escape' && state.activeMachine && !$('popup').open) {
       e.preventDefault();
       closeMachineToMap();
@@ -1090,6 +1181,41 @@ dialog::backdrop{background:var(--cp-overlay)}
     state.machineMode = 0;
     state.machinePart = 0;
     renderMachineSite();
+  });
+
+  function syncPhotoLightbox() {
+    const photos = CONTENT.machines[state.activeMachine]?.photos || [];
+    if (!photos.length) return;
+    const idx = ((state.photoIdx % photos.length) + photos.length) % photos.length;
+    state.photoIdx = idx;
+    const ph = photos[idx];
+    $('pd-badge').textContent = ph.badge;
+    $('pd-title').textContent = ph.title;
+    $('pd-counter').textContent = `${idx + 1} / ${photos.length}`;
+    $('pd-img').src = ph.src;
+    $('pd-img').alt = ph.title;
+    $('pd-desc').textContent = ph.desc;
+    $('pd-prev').disabled = photos.length <= 1;
+    $('pd-next').disabled = photos.length <= 1;
+  }
+
+  function openPhotoLightbox(idx = 0) {
+    const photos = CONTENT.machines[state.activeMachine]?.photos || [];
+    if (!photos.length) return;
+    state.photoIdx = idx;
+    syncPhotoLightbox();
+    const dlg = $('photo-dialog');
+    if (!dlg.open) dlg.showModal();
+  }
+
+  $('pd-prev').addEventListener('click', () => { state.photoIdx--; syncPhotoLightbox(); });
+  $('pd-next').addEventListener('click', () => { state.photoIdx++; syncPhotoLightbox(); });
+  $('close-photo-dialog').addEventListener('click', () => $('photo-dialog').close());
+  $('photo-dialog').addEventListener('click', e => {
+    const r = $('photo-dialog').getBoundingClientRect();
+    if (e.target === $('photo-dialog') && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) {
+      $('photo-dialog').close();
+    }
   });
 
   $('close-popup').addEventListener('click', () => $('popup').close());

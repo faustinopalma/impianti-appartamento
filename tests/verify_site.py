@@ -282,9 +282,31 @@ def main():
             if pins > 1:
                 page.locator('#ms-canvas .part-pin').nth(1).click()
                 assert page.locator('#ms-canvas .organ-focus').count() >= 1
-            for tab in ['logic', 'config', 'organs']:
+            for tab in ['photos', 'logic', 'config', 'organs']:
                 page.locator(f'#ms-tab-{tab}').click()
-                assert len(page.locator('#ms-panel-content').inner_text().strip()) > 30
+                if tab == 'photos':
+                    imgs_ok = page.evaluate("""() => {
+                      const imgs = [...document.querySelectorAll('#ms-panel-content .ms-photo-card img')];
+                      return imgs.length >= 2 && imgs.every(i => i.complete && i.naturalWidth >= 300);
+                    }""")
+                    assert imgs_ok, f'Foto non caricate correttamente nel tab Foto per {mid}'
+                else:
+                    assert len(page.locator('#ms-panel-content').inner_text().strip()) > 30
+            # Verifica anche la striscia rapida di miniature e il Lightbox ingrandibile
+            quick_ok = page.evaluate("""() => {
+              const imgs = [...document.querySelectorAll('#ms-quick-photos img')];
+              return imgs.length >= 2 && imgs.every(i => i.complete && i.naturalWidth >= 300);
+            }""")
+            assert quick_ok, f'Miniature rapide non caricate per {mid}'
+        # Testa apertura/scorrimento/chiusura Lightbox fotografico senza uscire dallo spaccato
+        page.locator('#ms-quick-photos [data-open-photo="0"]').click()
+        assert page.locator('#photo-dialog').evaluate('d => d.open'), 'Il Lightbox foto non si è aperto'
+        assert page.evaluate('document.getElementById("pd-img").complete && document.getElementById("pd-img").naturalWidth >= 400')
+        page.locator('#pd-next').click()
+        assert page.locator('#pd-counter').inner_text().startswith('2 /')
+        page.keyboard.press('Escape')
+        assert not page.locator('#photo-dialog').evaluate('d => d.open'), 'Esc deve chiudere prima il Lightbox foto'
+        assert not page.locator('#machine-site').is_hidden(), 'Chiuso il Lightbox, lo spaccato deve restare aperto'
         assert not all_cutaway_clashes, 'Sovrapposizioni negli spaccati:\n' + '\n'.join(all_cutaway_clashes)
 
         # Torna alla mappa con Esc
