@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Impianto Appartamento P13 · P14 — Mappa Dinamica e Funzionamento Interno</title>
+<title>Impianto Appartamento P13 · P14 — Schema Semplificato e Mappa Completa Pan &amp; Zoom</title>
 <script>
   (() => {
     const param = new URLSearchParams(window.location.search).get("scoutTheme");
@@ -77,14 +77,14 @@ button[aria-pressed="true"]{background:var(--cp-accent);color:var(--cp-accent-fg
 button:disabled{opacity:.42;cursor:default}
 :focus-visible{outline:3px solid var(--cp-accent);outline-offset:2px}
 a{color:var(--cp-link)}
-header{display:flex;align-items:center;gap:8px;padding:6px max(var(--safe-right),14px) 6px max(var(--safe-left),14px);background:var(--cp-bg-elevated);border-bottom:1px solid var(--cp-border);min-width:0}
-.brand{font-weight:700;font-size:15.5px;margin-right:2px;white-space:nowrap}
-.stepper{display:flex;align-items:center;gap:4px;background:var(--cp-surface-soft);padding:3px;border-radius:12px;border:1px solid var(--cp-border)}
-.stepper button{min-height:34px;padding:3px 10px;border-radius:9px;font-size:13.5px}
-.stepper .step-arrow{font-weight:700;padding-inline:8px}
+header{display:flex;align-items:center;gap:6px;padding:5px max(var(--safe-right),12px) 5px max(var(--safe-left),12px);background:var(--cp-bg-elevated);border-bottom:1px solid var(--cp-border);min-width:0}
+.brand{font-weight:700;font-size:15px;margin-right:2px;white-space:nowrap}
+.stepper{display:flex;align-items:center;gap:3px;background:var(--cp-surface-soft);padding:3px;border-radius:12px;border:1px solid var(--cp-border)}
+.stepper button{min-height:33px;padding:3px 9px;border-radius:9px;font-size:13px}
+.stepper .step-arrow{font-weight:700;padding-inline:7px}
 .spacer{flex:1}
-.season-group,.tools-group{display:flex;align-items:center;gap:5px}
-.season-group button,.tools-group button{min-height:36px;font-size:13.2px;padding:4px 9px}
+.season-group,.tools-group{display:flex;align-items:center;gap:4px}
+.season-group button,.tools-group button{min-height:34px;font-size:12.8px;padding:3px 8px}
 .pc-context{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:6px max(var(--safe-right),16px) 6px max(var(--safe-left),16px);background:var(--cp-surface);border-bottom:1px solid var(--cp-border);min-width:0}
 .pc-summary{min-width:0;flex:1}
 .pc-summary strong{display:inline;font-size:13.5px;color:var(--cp-accent);margin-right:8px}
@@ -94,10 +94,16 @@ header{display:flex;align-items:center;gap:8px;padding:6px max(var(--safe-right)
 .tag-chip{min-height:26px;padding:2px 8px;border-radius:999px;font:700 11.5px/1.2 Consolas,"Courier New",monospace;background:var(--cp-accent-soft);color:var(--cp-accent);border:1px solid var(--cp-accent)}
 .tag-chip:hover,.tag-chip[aria-pressed="true"]{background:var(--cp-accent);color:var(--cp-accent-fg)}
 main{position:relative;min-height:0;min-width:0;padding:6px max(var(--safe-right),12px) 6px max(var(--safe-left),12px);display:flex;align-items:center;justify-content:center}
-#viewport{width:100%;height:100%;background:var(--cp-bg-elevated);border:1px solid var(--cp-border);border-radius:14px;padding:4px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#viewport{position:relative;width:100%;height:100%;background:var(--cp-bg-elevated);border:1px solid var(--cp-border);border-radius:14px;padding:4px;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:grab;touch-action:none}
+#viewport.is-panning{cursor:grabbing}
 #viewport>svg{width:100%;height:100%;max-width:100%;max-height:100%}
-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:5px max(var(--safe-right),16px) 5px max(var(--safe-left),16px);background:var(--cp-bg-elevated);border-top:1px solid var(--cp-border);font-size:12.5px;color:var(--cp-text-muted);min-width:0}
-.legend-items{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.pz-hud{display:flex;align-items:center;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+.pz-group{display:flex;align-items:center;gap:3px}
+.pz-sep{width:1px;height:20px;background:var(--cp-border)}
+.pz-hud button,.pz-hud select{min-height:28px;padding:2px 7px;font-size:11.8px;border-radius:8px}
+.pz-zoom-readout{min-width:44px;text-align:center;font:700 11.8px Consolas,"Courier New",monospace;color:var(--cp-accent);padding:0 2px}
+footer{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px max(var(--safe-right),14px) 4px max(var(--safe-left),14px);background:var(--cp-bg-elevated);border-top:1px solid var(--cp-border);font-size:12px;color:var(--cp-text-muted);min-width:0}
+.legend-items{display:flex;align-items:center;gap:11px;flex-wrap:wrap}
 .legend-items span{display:flex;align-items:center;gap:6px;white-space:nowrap}
 .swatch{width:20px;border-top:4px solid var(--cp-danger);border-radius:2px}
 .swatch.cool{border-color:var(--cp-link)}
@@ -189,7 +195,9 @@ dialog::backdrop{background:var(--cp-overlay)}
   header{padding:3px max(var(--safe-right),10px) 3px max(var(--safe-left),10px);gap:4px}
   .stepper button,.season-group button,.tools-group button{min-height:32px;padding:2px 7px;font-size:11.8px}
   main{padding:3px max(var(--safe-right),8px) 3px max(var(--safe-left),8px)}
-  footer{padding:2px max(var(--safe-right),10px) 2px max(var(--safe-left),10px);font-size:11px}
+  .pz-hud button,.pz-hud select{min-height:25px;padding:1px 6px;font-size:10.8px}
+  .legend-items{display:none}
+  footer{justify-content:center;padding:2px max(var(--safe-right),10px) 2px max(var(--safe-left),10px);font-size:11px}
   .hint-text{display:none}
   .ms-body{grid-template-columns:minmax(0,1.25fr) minmax(240px,1fr);gap:8px;padding:4px 10px}
   .sim-grid,.tags-explorer,.port-cols{grid-template-columns:1fr}
@@ -197,7 +205,7 @@ dialog::backdrop{background:var(--cp-overlay)}
 @media(orientation:portrait) and (max-width:820px){
   body{grid-template-rows:auto minmax(0,1fr)}
   header{flex-wrap:wrap;justify-content:center}
-  .stepper,.season-group,.pc-context,footer,#viewport,#machine-site{display:none!important}
+  .stepper,.season-group,.pc-context,footer,#viewport,.pz-hud,#machine-site{display:none!important}
   #orientation{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px;padding:24px;max-width:440px;margin:auto;background:var(--cp-surface);border:1px solid var(--cp-border);border-radius:16px}
   #orientation svg{width:88px;height:66px;fill:none;stroke:var(--cp-accent);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
   #orientation h1{font-size:20px;margin:0}
@@ -209,12 +217,11 @@ dialog::backdrop{background:var(--cp-overlay)}
 <body>
 <header>
   <span class="brand" id="brand"></span>
-  <nav class="stepper" aria-label="Viste dinamiche dell'impianto">
-    <button type="button" class="step-arrow" id="prev-step" aria-label="Vista precedente">◀</button>
+  <nav class="stepper" aria-label="Versioni dello schema impianto">
+    <button type="button" class="step-arrow" id="prev-step" aria-label="Versione precedente">◀</button>
     <button type="button" data-step="0" id="step-tab-0"></button>
     <button type="button" data-step="1" id="step-tab-1"></button>
-    <button type="button" data-step="2" id="step-tab-2"></button>
-    <button type="button" class="step-arrow" id="next-step" aria-label="Vista successiva">▶</button>
+    <button type="button" class="step-arrow" id="next-step" aria-label="Versione successiva">▶</button>
   </nav>
   <div class="spacer"></div>
   <div class="season-group" role="group" aria-label="Regime stagionale">
@@ -255,7 +262,18 @@ dialog::backdrop{background:var(--cp-overlay)}
 
 <footer>
   <div class="legend-items" id="legend"></div>
-  <span class="hint-text" id="click-hint"></span>
+  <div class="pz-hud" id="pz-hud" role="toolbar" aria-label="Controlli Pan, Zoom e Livelli Mappa">
+    <div class="pz-group" id="pz-cameras"></div>
+    <span class="pz-sep" aria-hidden="true"></span>
+    <div class="pz-group">
+      <button type="button" id="pz-out" title="Riduci zoom (−)" aria-label="Riduci zoom">−</button>
+      <span class="pz-zoom-readout" id="pz-readout">100%</span>
+      <button type="button" id="pz-in" title="Ingrandisci (+)" aria-label="Ingrandisci">+</button>
+    </div>
+    <span class="pz-sep" aria-hidden="true"></span>
+    <select id="pz-layer" aria-label="Filtra flussi visualizzati"></select>
+  </div>
+  <span class="hint-text" id="click-hint" hidden></span>
 </footer>
 
 <section id="machine-site" aria-labelledby="ms-title" hidden>
@@ -317,8 +335,9 @@ dialog::backdrop{background:var(--cp-overlay)}
   const U = CONTENT.ui;
 
   const state = {
-    step: 1, // Parte subito sulla Vista 2: Mappa Dinamica Completa (P13 + P14)!
+    step: 0, // Home Page predefinita: Versione 1 · Schema Semplificato (1 Piano + 1 Deumidificatore, zero incroci)
     season: 'summer',
+    layerFilter: 'all',
     highlightTag: null,
     activeMachine: null,
     machineMode: 0,
@@ -327,9 +346,107 @@ dialog::backdrop{background:var(--cp-overlay)}
     modalKind: null, // 'sim' | 'tags' | 'guide'
     tagCat: 'all',
     selectedTag: 'MOD',
-    sim: { ...CONTENT.simulatorPresets[1] }
+    sim: { ...CONTENT.simulatorPresets[1] },
+    cams: {
+      semplificato: { baseW: 1780, baseH: 940, x: 0, y: 0, w: 1780, h: 940, preset: 'fit' },
+      completo: { baseW: 2940, baseH: 1960, x: 0, y: 0, w: 2940, h: 1960, preset: 'fit' }
+    }
   };
   let opener = null;
+  let suppressClickUntil = 0;
+
+  function activeCam() {
+    return state.cams[CONTENT.steps[state.step].id];
+  }
+
+  function clampCam(c) {
+    const minW = c.baseW / 5.5;
+    c.w = Math.max(minW, Math.min(c.baseW, c.w));
+    c.h = c.w * (c.baseH / c.baseW);
+    const padX = Math.min(80, c.w * 0.08), padY = Math.min(80, c.h * 0.08);
+    c.x = Math.max(-padX, Math.min(c.baseW - c.w + padX, c.x));
+    c.y = Math.max(-padY, Math.min(c.baseH - c.h + padY, c.y));
+  }
+
+  function applyCamToDom() {
+    const svg = $('viewport').querySelector('svg.vector-map');
+    const c = activeCam();
+    if (!svg || !c) return;
+    clampCam(c);
+    svg.setAttribute('viewBox', `${c.x.toFixed(1)} ${c.y.toFixed(1)} ${c.w.toFixed(1)} ${c.h.toFixed(1)}`);
+    const pct = Math.round((c.baseW / c.w) * 100);
+    $('pz-readout').textContent = `${pct}%`;
+    for (const btn of $('pz-cameras').querySelectorAll('button[data-cam-id]')) {
+      btn.setAttribute('aria-pressed', String(btn.dataset.camId === c.preset));
+    }
+  }
+
+  function setCameraBox(box, presetId = '') {
+    const c = activeCam();
+    const [bx, by, bw, bh] = box;
+    const aspect = c.baseW / c.baseH;
+    let nw = bw, nh = bh;
+    if (nw / nh > aspect) nh = nw / aspect;
+    else nw = nh * aspect;
+    if (nw > c.baseW) { nw = c.baseW; nh = c.baseH; }
+    c.w = nw;
+    c.h = nh;
+    c.x = bx + (bw - nw) / 2;
+    c.y = by + (bh - nh) / 2;
+    c.preset = presetId;
+    applyCamToDom();
+  }
+
+  function zoomAroundPoint(factor, clientX = null, clientY = null) {
+    const svg = $('viewport').querySelector('svg.vector-map');
+    const c = activeCam();
+    if (!svg || !c) return;
+    const r = svg.getBoundingClientRect();
+    if (r.width < 10 || r.height < 10) return;
+    const cx = clientX ?? (r.left + r.width / 2);
+    const cy = clientY ?? (r.top + r.height / 2);
+    const unitsPerPx = Math.max(c.w / r.width, c.h / r.height);
+    const rendW = c.w / unitsPerPx, rendH = c.h / unitsPerPx;
+    const offX = (r.width - rendW) / 2, offY = (r.height - rendH) / 2;
+    const relX = Math.max(0, Math.min(1, (cx - r.left - offX) / Math.max(1, rendW)));
+    const relY = Math.max(0, Math.min(1, (cy - r.top - offY) / Math.max(1, rendH)));
+    const focusX = c.x + relX * c.w;
+    const focusY = c.y + relY * c.h;
+
+    const minW = c.baseW / 5.5;
+    const nextW = Math.max(minW, Math.min(c.baseW, c.w / factor));
+    const nextH = nextW * (c.baseH / c.baseW);
+    c.w = nextW;
+    c.h = nextH;
+    c.x = focusX - relX * nextW;
+    c.y = focusY - relY * nextH;
+    c.preset = Math.abs(c.w - c.baseW) < 2 ? 'fit' : '';
+    applyCamToDom();
+  }
+
+  function focusHighlightedOnMap() {
+    const svg = $('viewport').querySelector('svg.vector-map');
+    if (!svg) return;
+    const targets = [...svg.querySelectorAll('.highlighted')];
+    if (!targets.length) return;
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (const el of targets) {
+      try {
+        const b = el.getBBox();
+        if (b.width > 0 && b.height > 0) {
+          x0 = Math.min(x0, b.x);
+          y0 = Math.min(y0, b.y);
+          x1 = Math.max(x1, b.x + b.width);
+          y1 = Math.max(y1, b.y + b.height);
+        }
+      } catch {}
+    }
+    if (!Number.isFinite(x0)) return;
+    const margin = 170;
+    const bw = Math.max(680, (x1 - x0) + margin * 2);
+    const bh = Math.max(460, (y1 - y0) + margin * 2);
+    setCameraBox([x0 - (bw - (x1 - x0)) / 2, y0 - (bh - (y1 - y0)) / 2, bw, bh], '');
+  }
 
   // Formula psicrometrica Magnus-Tetens per il Punto di Rugiada (°C)
   function calcDewPoint(tempC, rhPct) {
@@ -349,16 +466,16 @@ dialog::backdrop{background:var(--cp-overlay)}
   }
 
   function render() {
-    const compact = window.matchMedia('(max-width: 1120px)').matches;
+    const compact = window.matchMedia('(max-width: 1180px)').matches;
     $('brand').textContent = U.brand;
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; i < 2; i++) {
       const btn = $(`step-tab-${i}`);
-      btn.textContent = compact ? `${i + 1} · ${['Principio', 'Mappa Completa', 'PLC e Bus'][i]}` : U.stepTabs[i];
+      btn.textContent = compact ? U.stepTabsCompact[i] : U.stepTabs[i];
       btn.title = U.stepTabs[i];
       btn.setAttribute('aria-pressed', String(state.step === i));
     }
     $('prev-step').disabled = state.step === 0;
-    $('next-step').disabled = state.step === 2;
+    $('next-step').disabled = state.step === 1;
 
     for (const s of ['winter', 'summer', 'peak']) {
       const b = $(`season-${s}`);
@@ -383,10 +500,23 @@ dialog::backdrop{background:var(--cp-overlay)}
     $('click-hint').textContent = U.clickHint;
 
     const stepKey = st.id;
-    $('viewport').innerHTML = renderApartmentMap(stepKey, state.season, stepKey);
+    const camDefs = U.cameras[stepKey] || [];
+    $('pz-cameras').innerHTML = camDefs.map(cd =>
+      `<button type="button" data-cam-id="${esc(cd.id)}">${esc(cd.label)}</button>`
+    ).join('');
+    $('pz-layer').innerHTML = U.layerFilters.map(([val, lbl]) =>
+      `<option value="${esc(val)}">${esc(lbl)}</option>`
+    ).join('');
+    $('pz-layer').value = state.layerFilter;
+
+    $('viewport').innerHTML = renderApartmentMap(stepKey, state.season, stepKey, CONTENT.p14ValveLabels);
+    const svg = $('viewport').querySelector('svg.vector-map');
+    if (svg) svg.setAttribute('data-layer-filter', state.layerFilter);
+    applyCamToDom();
     if (state.highlightTag) highlightSvgByTag(state.highlightTag);
 
     $('machine-site').hidden = !state.activeMachine;
+    $('pz-hud').hidden = Boolean(state.activeMachine);
     if (state.activeMachine) {
       renderMachineSite();
       return;
@@ -614,6 +744,18 @@ dialog::backdrop{background:var(--cp-overlay)}
   }
 
   document.addEventListener('click', e => {
+    if (performance.now() < suppressClickUntil && e.target.closest('#viewport')) {
+      e.preventDefault();
+      e.stopPropagation();
+      return;
+    }
+    const camBtn = e.target.closest('[data-cam-id]');
+    if (camBtn) {
+      const stepKey = CONTENT.steps[state.step].id;
+      const found = (U.cameras[stepKey] || []).find(c => c.id === camBtn.dataset.camId);
+      if (found) setCameraBox(found.box, found.id);
+      return;
+    }
     const openM = e.target.closest('[data-open-machine]');
     if (openM) {
       openMachine(openM.dataset.openMachine, Number(openM.dataset.machineMode || 0), openM);
@@ -662,6 +804,7 @@ dialog::backdrop{background:var(--cp-overlay)}
       state.highlightTag = locBtn.dataset.locateTag;
       $('popup').close();
       render();
+      focusHighlightedOnMap();
       return;
     }
     const presetBtn = e.target.closest('[data-sim-preset]');
@@ -720,17 +863,109 @@ dialog::backdrop{background:var(--cp-overlay)}
         if (m && e.key === 'ArrowRight' && state.machinePart < m.parts.length - 1) { state.machinePart++; state.msTab = 'organs'; renderMachineSite(); }
         if (m && e.key === 'ArrowLeft' && state.machinePart > 0) { state.machinePart--; state.msTab = 'organs'; renderMachineSite(); }
       } else {
-        if (e.key === 'ArrowRight' && state.step < 2) { state.step++; state.highlightTag = null; render(); }
+        if (e.key === 'ArrowRight' && state.step < 1) { state.step++; state.highlightTag = null; render(); }
         if (e.key === 'ArrowLeft' && state.step > 0) { state.step--; state.highlightTag = null; render(); }
+        if (e.key === '+' || e.key === '=') { e.preventDefault(); zoomAroundPoint(1.25); }
+        if (e.key === '-' || e.key === '_') { e.preventDefault(); zoomAroundPoint(1 / 1.25); }
+        if (e.key === '0') {
+          const stepKey = CONTENT.steps[state.step].id;
+          const fit = (U.cameras[stepKey] || [])[0];
+          if (fit) setCameraBox(fit.box, fit.id);
+        }
       }
     }
   });
 
-  for (let i = 0; i < 3; i++) {
+  for (let i = 0; i < 2; i++) {
     $(`step-tab-${i}`).addEventListener('click', () => { state.step = i; state.highlightTag = null; render(); });
   }
   $('prev-step').addEventListener('click', () => { if (state.step > 0) { state.step--; state.highlightTag = null; render(); } });
-  $('next-step').addEventListener('click', () => { if (state.step < 2) { state.step++; state.highlightTag = null; render(); } });
+  $('next-step').addEventListener('click', () => { if (state.step < 1) { state.step++; state.highlightTag = null; render(); } });
+  $('pz-in').addEventListener('click', () => zoomAroundPoint(1.3));
+  $('pz-out').addEventListener('click', () => zoomAroundPoint(1 / 1.3));
+  $('pz-layer').addEventListener('change', e => {
+    state.layerFilter = e.target.value;
+    const svg = $('viewport').querySelector('svg.vector-map');
+    if (svg) svg.setAttribute('data-layer-filter', state.layerFilter);
+    animator.refresh($('viewport'));
+  });
+
+  // Controller Pan & Zoom interattivo su #viewport (trascinamento mouse/touch + wheel zoom sul puntatore + pinch)
+  (() => {
+    const vp = $('viewport');
+    const pointers = new Map();
+    let dragStart = null;
+    let pinchStartDist = 0;
+    let pinchStartW = 0;
+
+    vp.addEventListener('wheel', e => {
+      if (state.activeMachine || $('popup').open) return;
+      e.preventDefault();
+      const factor = e.deltaY < 0 ? 1.18 : (1 / 1.18);
+      zoomAroundPoint(factor, e.clientX, e.clientY);
+    }, { passive: false });
+
+    vp.addEventListener('pointerdown', e => {
+      if (e.button !== undefined && e.button !== 0) return;
+      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      const c = activeCam();
+      if (pointers.size === 1) {
+        dragStart = { x: e.clientX, y: e.clientY, camX: c.x, camY: c.y, moved: false };
+      } else if (pointers.size === 2) {
+        const [p1, p2] = [...pointers.values()];
+        pinchStartDist = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+        pinchStartW = c.w;
+        dragStart = null;
+      }
+    });
+
+    window.addEventListener('pointermove', e => {
+      if (!pointers.has(e.pointerId)) return;
+      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      const svg = vp.querySelector('svg.vector-map');
+      const c = activeCam();
+      if (!svg || !c) return;
+
+      if (pointers.size === 2 && pinchStartDist > 12) {
+        const [p1, p2] = [...pointers.values()];
+        const dist = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+        const mx = (p1.x + p2.x) / 2, my = (p1.y + p2.y) / 2;
+        const targetFactor = (c.w / pinchStartW) * (dist / pinchStartDist);
+        if (Math.abs(targetFactor - 1) > 0.015) zoomAroundPoint(targetFactor, mx, my);
+        suppressClickUntil = performance.now() + 180;
+        return;
+      }
+
+      if (pointers.size === 1 && dragStart) {
+        const dx = e.clientX - dragStart.x;
+        const dy = e.clientY - dragStart.y;
+        if (!dragStart.moved && Math.hypot(dx, dy) > 5) {
+          dragStart.moved = true;
+          vp.classList.add('is-panning');
+        }
+        if (dragStart.moved) {
+          const r = svg.getBoundingClientRect();
+          const unitsPerPx = Math.max(c.w / Math.max(1, r.width), c.h / Math.max(1, r.height));
+          c.x = dragStart.camX - dx * unitsPerPx;
+          c.y = dragStart.camY - dy * unitsPerPx;
+          c.preset = '';
+          applyCamToDom();
+        }
+      }
+    });
+
+    const endPointer = e => {
+      if (!pointers.has(e.pointerId)) return;
+      pointers.delete(e.pointerId);
+      if (dragStart?.moved) suppressClickUntil = performance.now() + 160;
+      if (pointers.size === 0) {
+        dragStart = null;
+        vp.classList.remove('is-panning');
+      }
+    };
+    window.addEventListener('pointerup', endPointer);
+    window.addEventListener('pointercancel', endPointer);
+  })();
   for (const s of ['winter', 'summer', 'peak']) {
     $(`season-${s}`).addEventListener('click', () => { state.season = s; render(); });
   }

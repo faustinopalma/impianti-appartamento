@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, rmSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { SITE_CONTENT } from './data/site-content.mjs';
@@ -29,20 +29,20 @@ if (/\{\{[A-Z_]+\}\}/.test(html)) {
 
 const docsDir = path.join(root, 'docs');
 const diagDir = path.join(docsDir, 'diagrams');
+if (existsSync(diagDir)) rmSync(diagDir, { recursive: true, force: true });
 mkdirSync(diagDir, { recursive: true });
 writeFileSync(path.join(docsDir, 'index.html'), html, 'utf8');
 writeFileSync(path.join(docsDir, '.nojekyll'), '', 'utf8');
 
-// Esporta anche le 3 viste vettoriali SVG standalone con colori risolti per apertura in Inkscape
+// Esporta le 2 versioni vettoriali SVG standalone senza incroci con colori risolti per Inkscape
 const lightBlock = template.split('html[data-theme="dark"]')[0];
 const colours = Object.fromEntries([...lightBlock.matchAll(/--cp-([\w-]+):\s*([^;]+);/g)].map(m => [m[1], m[2].trim()]));
 
 for (const [stepId, fileName] of [
-  ['step1', 'vista1-principio-fisico.svg'],
-  ['step2', 'vista2-mappa-completa-p13-p14.svg'],
-  ['step3', 'vista3-quadro-bus-plc.svg']
+  ['semplificato', 'schema-semplificato-1-piano.svg'],
+  ['completo', 'impianto-completo-p13-p14.svg']
 ]) {
-  const rawSvg = renderApartmentMap(stepId, 'summer', stepId)
+  const rawSvg = renderApartmentMap(stepId, 'summer', stepId, SITE_CONTENT.p14ValveLabels)
     .replace('>', `><style>${mapStyle}</style>`)
     .replace(/var\(--cp-([\w-]+)\)/g, (_, key) => {
       if (!colours[key]) throw new Error(`Variabile colore mancante: --cp-${key}`);
@@ -51,4 +51,4 @@ for (const [stepId, fileName] of [
   writeFileSync(path.join(diagDir, fileName), rawSvg, 'utf8');
 }
 
-console.log(`Build completata: ${Object.keys(graph.nodes).length} nodi grafo, ${Object.keys(SITE_CONTENT.machines).length} spaccati interni, 3 viste dinamiche generate in docs/index.html.`);
+console.log(`Build completata: ${Object.keys(graph.nodes).length} nodi grafo, ${Object.keys(SITE_CONTENT.machines).length} spaccati interni, 2 mappe planari (0 incroci) generate in docs/index.html.`);

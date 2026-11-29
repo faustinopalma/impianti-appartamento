@@ -1,11 +1,15 @@
 export const SITE_CONTENT = {
-  title: "Impianto Appartamento P13 · P14 — Mappa Dinamica e Funzionamento Interno",
+  title: "Impianto Appartamento P13 · P14 — Schema Semplificato e Mappa Completa Pan & Zoom",
+  p14ValveLabels: ["#1 Studio*", "#2 Studio*", "#3 WC*", "#4 Cam3*", "#5 Cam3*"],
   ui: {
     brand: "Impianto P13 · P14",
     stepTabs: [
-      "1 · Principio Fisico",
-      "2 · Mappa Completa (P13+P14)",
-      "3 · Quadro, Bus e Porte PLC"
+      "1 · Home Semplificata",
+      "2 · Mappa Completa (Pan & Zoom)"
+    ],
+    stepTabsCompact: [
+      "1 · Semplificata",
+      "2 · Completa (Pan)"
     ],
     seasons: {
       winter: "❄ Inverno · Caldo",
@@ -19,17 +23,36 @@ export const SITE_CONTENT = {
     backToMap: "◀ Torna alla mappa",
     machineSelectLabel: "Componente:",
     activeTagsLabel: "Sigle collegate:",
-    clickHint: "Tocca qualsiasi oggetto reale sulla mappa per entrare nello spaccato animato e studiarne fisica, elettronica e logica",
+    clickHint: "Trascina per fare Pan · Usa la rotellina o +/− per Zoom · Clicca qualsiasi componente per entrare nello spaccato interno",
     rotateTitle: "Ruota il dispositivo in orizzontale",
-    rotateBody: "La mappa dinamica collega in continuità cavedio tecnico, collettori dei piani 13 e 14, deumidificatori, quadro elettrico e bus dati.",
-    rotatePcHint: "Su schermo orizzontale o PC puoi seguire contemporaneamente tubazioni, canali aria, morsettiere PLC e spaccati interni animati.",
+    rotateBody: "La mappa dinamica collega senza incroci cavedio tecnico, collettori RBM anello per anello, serpentine nei locali, deumidificatori, quadro elettrico e bus dati.",
+    rotatePcHint: "Su schermo orizzontale o PC puoi fare Pan & Zoom sulla tavola completa dei piani 13 e 14 ed entrare negli spaccati interni animati.",
     legend: [
-      { cls: "hot", label: "Acqua calda / ritorno tiepido" },
-      { cls: "cool", label: "Acqua refrigerata / fredda" },
-      { cls: "air", label: "Aria trattata e scarico condensa PP32" },
-      { cls: "bus", label: "Bus CAN / Modbus RS-485 e comandi PLC" },
-      { cls: "ref", label: "Ciclo frigorifero interno RDZ" }
+      { cls: "hot", label: "Acqua calda / ritorno" },
+      { cls: "cool", label: "Acqua fredda" },
+      { cls: "air", label: "Aria + condensa PP32" },
+      { cls: "bus", label: "Bus CAN / RS-485 / PLC" }
     ],
+    layerFilters: [
+      ["all", "Tutti i flussi"],
+      ["hyd", "Acqua + Aria"],
+      ["elec", "Elettrico + Bus"]
+    ],
+    cameras: {
+      semplificato: [
+        { id: "fit", label: "Adatta tutto", box: [0, 0, 1780, 940] },
+        { id: "cavedio", label: "Cavedio", box: [10, 14, 520, 912] },
+        { id: "collettore", label: "Collettore + Stanze", box: [518, 14, 656, 700] },
+        { id: "deum", label: "Deumidificatore", box: [518, 708, 1250, 224] }
+      ],
+      completo: [
+        { id: "fit", label: "Panoramica", box: [0, 0, 2940, 1960] },
+        { id: "cavedio", label: "Cavedio", box: [12, 8, 636, 1120] },
+        { id: "p14", label: "Piano 14", box: [628, 20, 1400, 920] },
+        { id: "p13", label: "Piano 13", box: [628, 954, 1410, 986] },
+        { id: "rnw", label: "3 × Deumidif.", box: [2040, 20, 880, 1920] }
+      ]
+    },
     msTabs: {
       organs: "⚙ Organi interni",
       logic: "⚡ Fisica, Elettronica e Logica",
@@ -42,39 +65,29 @@ export const SITE_CONTENT = {
       ["aria", "Deumidificatori e Aria"],
       ["controllo", "Quadro, Bus e PLC"]
     ],
-    locateOnMap: "📍 Evidenzia sulla Mappa Completa",
+    locateOnMap: "📍 Evidenzia e inquadra sulla Mappa Completa",
     openInternalBtn: "⚙ Entra nel componente (spaccato animato)"
   },
   steps: [
     {
-      id: "step1",
-      title: "Vista 1 · Principio fisico: pavimento radiante + deumidificazione e barriera del punto di rugiada",
+      id: "semplificato",
+      title: "Versione 1 (Home) · Schema Semplificato (1 Piano + 1 Deumidificatore · Zero incroci)",
       summaries: {
-        winter: "In inverno la valvola a 3 vie invia acqua a temperatura climatica (~38,6 °C con 5,6 °C esterni) nei tubi del massetto; i deumidificatori a soffitto restano spenti.",
-        summer: "In estate i compiti si dividono: il pavimento assorbe calore sensibile con acqua limitata sopra il punto di rugiada (19 °C > 11,7 °C, restando asciutto), mentre l'RNW 411 riceve acqua diretta a ~14 °C, condensa l'umidità sotto rugiada e restituisce aria neutra (~26 °C).",
-        peak: "Se in estate oltre all'umidità sale anche la temperatura oltre 27–29 °C, il secondo consenso PLC attiva l'integrazione sull'RNW 411 (300 m³/h), che abbatte anche il calore sensibile con aria fresca (~19 °C)."
+        winter: "Tutti gli elementi dell'impianto riuniti in un unico schema senza incroci: SAUTER + Taco inviano acqua climatica (~38,6 °C) ai flussometri RBM, ogni anello percorre la stanza e risale alla propria testina sul ritorno fino ad Apator ELF 2.",
+        summer: "Divisione estiva senza condensa: il pavimento riceve acqua protetta sopra rugiada (19 °C > 11,7 °C, Bagno escluso), mentre la valvola TECH apre l'acqua diretta a ~14 °C verso l'RNW 411 che deumidifica in modo isotermico (~26 °C).",
+        peak: "Con afa intensa (>27 °C) il secondo consenso PLC commuta la scheda RDZ in integrazione (300 m³/h), affiancando al pavimento radiante anche aria fresca (~19 °C) mentre la condensa scende nello scarico sifonato PP32."
       },
-      tags: ["SAUTER", "TACO", "COL13", "Z13", "TECH", "RNW13", "PP32", "EPJ", "PLC13"]
+      tags: ["MOD", "SAUTER", "TACO", "TECH", "ELF2", "COL13", "Z13", "RNW13", "RDZ", "PP32", "EPJ", "SND", "BMS", "PLC13", "QE-A", "TR3"]
     },
     {
-      id: "step2",
-      title: "Vista 2 · Mappa dinamica completa dell'abitazione: Cavedio + Piano 14 + Piano 13",
+      id: "completo",
+      title: "Versione 2 · Impianto Completo Abitazione (Piani 13 e 14 + 3 Deumidificatori · Pan & Zoom)",
       summaries: {
-        winter: "Un solo ingresso condominiale nel cavedio alimenta tramite SAUTER + Taco ES2 sia il collettore P14 (5 anelli: Studio, Bagno2, Camera3) sia il collettore P13 (7 anelli: 4×Sala, 1×Bagno1, 2×Camera1). Ritorno unico su Apator ELF 2; TECH chiusa.",
-        summer: "Il ramo sinistro apre la TECH (P13·OUT2) portando acqua a ~14 °C ai 3 RNW 411 (2 al P14 + 1 al P13, scarichi PP32). Il ramo centrale miscela a 19 °C per i pavimenti, escludendo automaticamente Bagno1 (OUT9) e Bagno2 (OUT5).",
-        peak: "Massimo carico estivo: al P14 entrano in marcia entrambi gli RNW 411 del gruppo Notte (soglie scalate 48% e 61% UR) con ventilatori a 300 m³/h in integrazione (OUT3 e OUT9 P14; OUT10 P13) in parallelo ai pannelli radianti."
+        winter: "Tavola completa 2940×1960 senza incroci: un unico ingresso nel cavedio alimenta i 5 anelli P14 (Studio, Bagno2, Camera3) e i 7 anelli P13 (4×Sala, 1×Bagno1, 2×Camera1), con ritorni ad archi annidati su Apator ELF 2.",
+        summer: "TECH (P13·OUT2) invia acqua a ~14 °C ai 3 RNW 411 (2 al P14 + 1 al P13); SAUTER miscela a 19 °C per i collettori RBM escludendo Bagno1 (OUT9) e Bagno2 (OUT5). Usa Pan & Zoom o i salti rapidi in basso per esplorare ogni zona.",
+        peak: "Massimo carico estivo sui due piani: al P14 lavorano in cascata entrambi gli RNW 411 (48% e 61% UR) a 300 m³/h (OUT3, OUT9) insieme all'RNW P13 (OUT10), coordinati da PLC13, PLC14 ed EPJgraph tramite dorsale CANbus."
       },
-      tags: ["MOD", "SAUTER", "TACO", "TECH", "ELF2", "COL14", "Z14", "RNW14-1", "RNW14-2", "COL13", "Z13", "RNW13", "PP32", "EPJ", "SND", "PLC13", "PLC14", "QE-A"]
-    },
-    {
-      id: "step3",
-      title: "Vista 3 · Architettura elettrica, reti digitali (CAN + Modbus) e morsettiere dei due PLC",
-      summaries: {
-        winter: "Q3 alimenta a 230 V i due EVCO c-pro 3 (F3.3) e tramite TR3 100 VA la linea 24 V SELV delle 5 sonde Modbus (F3.2). P13 riceve T esterna 5,6 °C su A1/B1 (Slave 62), dialoga su CAN con EPJgraph e P14, e pilota testine RBM + consenso pompa OUT1 (ritardo 60 s).",
-        summer: "Su CANbus l'unico display EPJgraph commuta tra nodo P13 e nodo P14; ciascun PLC legge le proprie sonde 503 su A2/B2 (19200 8N1), blocca i relè dei bagni (P13·OUT9, P14·OUT5) e chiude i consensi Deumidifica verso le schede RDZ alimentate da Q4.",
-        peak: "Oltre ai consensi Deumidifica (P13·OUT3, P14·OUT1, P14·OUT8) si chiudono i relè Integrazione (P13·OUT10, P14·OUT3, P14·OUT9), commutando sulle schede RDZ la presa 2 dell'autotrasformatore ventilatore (300 m³/h)."
-      },
-      tags: ["QE-A", "TR3", "EPJ", "SND", "BMS", "PLC13", "PLC14", "RDZ", "SAUTER", "TACO", "TECH", "COL13", "COL14", "RNW13", "RNW14-1", "RNW14-2"]
+      tags: ["MOD", "SAUTER", "TACO", "TECH", "ELF2", "COL14", "Z14", "RNW14-1", "RNW14-2", "COL13", "Z13", "RNW13", "RDZ", "PP32", "EPJ", "SND", "BMS", "PLC13", "PLC14", "QE-A", "TR3"]
     }
   ],
   tags: {

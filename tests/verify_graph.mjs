@@ -68,11 +68,19 @@ test('Copertura completa dei 12 spaccati interni e vincoli di privacy / tema Cla
       assert(svg.includes('data-part-idx="0"'), `Pin organo mancante in ${id} modo ${mi}`);
     }
   }
-  for (const step of ['step1', 'step2', 'step3']) {
+  for (const step of ['semplificato', 'completo']) {
     for (const season of ['winter', 'summer', 'peak']) {
-      const svg = renderApartmentMap(step, season, 't');
+      const svg = renderApartmentMap(step, season, 't', SITE_CONTENT.p14ValveLabels);
       assert(svg.includes('data-open-machine='), `Nodi interattivi mancanti in ${step}/${season}`);
     }
+  }
+  // Verifica che tutti i 12 circuiti RBM siano fisicamente collegati in andata e ritorno nella mappa completa
+  const fullSvg = renderApartmentMap('completo', 'summer', 'chk', SITE_CONTENT.p14ValveLabels);
+  for (let i = 0; i < 5; i++) {
+    assert(fullSvg.includes(`data-edge-id="p14-loop-${i}"`) && fullSvg.includes(`data-edge-id="p14-ret-${i}"`), `Circuito P14 #${i} incompleto`);
+  }
+  for (let i = 0; i < 7; i++) {
+    assert(fullSvg.includes(`data-edge-id="p13-loop-${i}"`) && fullSvg.includes(`data-edge-id="p13-ret-${i}"`), `Circuito P13 #${i} incompleto`);
   }
   // Nessun riferimento privato nell'artefatto pubblico
   for (const forbidden of ['Eritrea', 'SAM IMPIANTI', 'BALCONI', 'fonti/foto', 'A.E.132']) {
