@@ -336,8 +336,11 @@ def main():
         assert page.locator('#orientation').is_visible()
 
         assert not errors, f'Errori JS rilevati: {errors}'
-        print('VERIFICA COMPLETA MS EDGE SUPERATA: 5 Viste Drill-Down (Insieme, Cavedio, P13, P14, Controllo), 12 spaccati interni, 0 incroci e 0 sovrapposizioni OK!')
+        print('VERIFICA COMPLETA MS EDGE SUPERATA: 5 Viste Drill-Down (Insieme, Cavedio, P13, P14, Controllo), 12 spaccati interni, 0 incroci e 0 sovrapposizioni OK!', flush=True)
+        page.close()
         browser.close()
+    import os
+    os._exit(0)
 
 if __name__ == '__main__':
     main()

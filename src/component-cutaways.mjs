@@ -146,6 +146,135 @@ export function renderComponentCutaway(machineId, modeIdx = 0, activePart = 0, s
     return `<g opacity="${dim ? '.32' : '1'}"><path d="${d}" class="pipe-casing${cls}"/><path d="${d}" class="pipe-core${cls}" style="stroke:${stroke}"${anim}${mEnd}/><path d="${d}" class="pipe-sheen"/></g>`;
   };
 
+  // Colori meccanici per gli spaccati (100% variabili tema Clawpilot var(--cp-*), zero colori hardcoded)
+  const cBrass = 'color-mix(in srgb, var(--cp-warning) 50%, var(--cp-surface))';
+  const cBrassDark = 'color-mix(in srgb, var(--cp-warning) 76%, var(--cp-text))';
+  const cCastWall = 'color-mix(in srgb, var(--cp-link) 66%, var(--cp-text))';
+  const cWetCavity = 'color-mix(in srgb, var(--cp-link) 15%, var(--cp-surface))';
+  const cSteel = 'color-mix(in srgb, var(--cp-border-strong) 45%, var(--cp-surface))';
+
+  // Vena fluida interna alle camere sezionate (senza camicia nera esterna, con particelle animate)
+  const stream = (pts, fromT, toT = fromT, opts = {}) => {
+    const { animated = true, speed = 46, marker = false, width = 7 } = opts;
+    const isProg = fromT !== toT && pts.length >= 2;
+    const geom = isProg ? buildRoundedPieces(pts, 10) : null;
+    const d = geom ? geom.dFull : roundPath(pts);
+    const stroke = isProg
+      ? makeStopGrad(pts[0], pts.at(-1), `var(--cp-${fromT})`, `var(--cp-${toT})`)
+      : `var(--cp-${fromT})`;
+    const anim = animated
+      ? ` data-flow-path="1" data-fluid-kind="water" data-speed="${speed}" data-temp-start="${fromT}" data-temp-end="${toT}"`
+      : '';
+    const mEnd = marker ? ` marker-end="url(#${pfx}-arr-${toT})"` : '';
+    return `<path d="${d}" fill="none" stroke="${stroke}" stroke-width="${width}" stroke-opacity=".55" stroke-linecap="round" stroke-linejoin="round"${anim}${mEnd}/>`;
+  };
+
+  // Ricostruzione vettoriale fedele e leggibile della sezione corpo valvola ("Cross-section of the unit valve" SAUTER):
+  // liftFrac = 0 -> Posizione 1 (NC: stelo premuto GIÙ -> cono chiude Sede A superiore, pistone apre gabbia Via B inferiore)
+  // liftFrac = 1 -> Posizione 2 (NO / 100% aperta: stelo sollevato SU -> cono apre Sede A->AB, pistone chiude Via B inferiore)
+  const drawSectionedUnitValve = (cx, cy, liftFrac, cfg = {}) => {
+    const {
+      threeWay = true,
+      priTone = 'danger',
+      recTone = 'link',
+      outTone = 'danger',
+      showStreams = true,
+      showQuota = null // 'NC' | 'NO' | null
+    } = cfg;
+    const lf = Math.max(0, Math.min(1, liftFrac));
+    // Escursione verticale dello stelo: lf=0 -> dy=+16 (premuto giù su sede A); lf=1 -> dy=0 (sollevato su)
+    const dy = Math.round((1 - lf) * 16);
+    const aOpen = lf > 0.06;
+    const bOpen = threeWay && lf < 0.94;
+    let g = '';
+
+    // 1) Cavità bagnata interna (azzurro tenue) + pareti sezionate blu-acciaio del corpo valvola fuso
+    const botY = threeWay ? cy + 114 : cy + 68;
+    g += `<path d="M${cx - 108} ${cy - 14} H${cx - 56} V${cy - 54} H${cx + 56} V${cy - 26} H${cx + 108} V${cy + 18} H${cx + 56} V${botY} H${cx - 56} V${cy + 30} H${cx - 108} Z" fill="${cWetCavity}" stroke="none"/>`;
+
+    // Pareti metalliche sezionate esterne + setto divisorio obliquo interno (esattamente come nello spaccato SAUTER!)
+    g += `<path d="M${cx - 108} ${cy - 24} H${cx - 64} V${cy - 62} H${cx - 44} V${cy - 14} H${cx - 108} Z" fill="${cCastWall}"/>`;
+    g += `<path d="M${cx + 44} ${cy - 62} H${cx + 64} V${cy - 36} H${cx + 108} V${cy - 26} H${cx + 44} Z" fill="${cCastWall}"/>`;
+    g += `<path d="M${cx + 56} ${cy + 18} H${cx + 108} V${cy + 28} H${cx + 66} V${botY} H${cx + 34} V${cy + 48} H${cx + 56} Z" fill="${cCastWall}"/>`;
+    if (threeWay) {
+      g += `<path d="M${cx - 108} ${cy + 30} H${cx - 56} V${botY} H${cx - 34} V${cy + 48} H${cx - 66} V${cy + 40} H${cx - 108} Z" fill="${cCastWall}"/>`;
+    } else {
+      // Fondo cieco per valvola a 2 vie (es. TECH)
+      g += `<path d="M${cx - 108} ${cy + 30} H${cx - 56} V${cy + 58} H${cx + 56} V${cy + 68} H${cx - 66} V${cy + 40} H${cx - 108} Z" fill="${cCastWall}"/>`;
+    }
+
+    // Setto obliquo interno con SEDE CONICA SUPERIORE (separa ingresso sinistro Via A da uscita destra Via AB)
+    // A sinistra del setto (sotto y=cy+8) entra Via A; il foro centrale è x = cx-22 .. cx+22 a quota y = cy+8!
+    g += `<path d="M${cx - 56} ${cy + 32} L${cx - 24} ${cy + 8} H${cx - 20} V${cy + 16} L${cx - 50} ${cy + 40} Z" fill="${cCastWall}"/>`;
+    g += `<path d="M${cx + 20} ${cy + 8} H${cx + 42} L${cx + 58} ${cy + 20} V${cy + 28} L${cx + 38} ${cy + 16} H${cx + 20} Z" fill="${cCastWall}"/>`;
+    // Diaframma orizzontale che isola la camera di Via A dalla bocca inferiore Via B (eccetto passaggio stelo e finestre destre verso AB)
+    if (threeWay) {
+      g += `<rect x="${cx - 56}" y="${cy + 42}" width="84" height="8" rx="2" fill="${cCastWall}"/>`;
+    }
+
+    // 2) Gabbia inferiore forata in ottone (sede di Via B)
+    if (threeWay) {
+      g += `<rect x="${cx - 30}" y="${cy + 50}" width="60" height="58" rx="5" fill="${cBrass}" stroke="${cBrassDark}" stroke-width="1.6"/>`;
+      // Finestre laterali della gabbia attraverso cui l'acqua di Via B esce verso la camera destra AB
+      g += `<rect x="${cx - 18}" y="${cy + 56}" width="36" height="24" rx="3" fill="${cWetCavity}" stroke="${cBrassDark}" stroke-width="1"/>`;
+      g += `<rect x="${cx + 14}" y="${cy + 56}" width="16" height="22" rx="2" fill="${cWetCavity}"/>`;
+    }
+
+    // 3) Vene fluide animate DENTRO le camere sezionate (disegnate prima dell'otturatore così scorrono attorno allo stelo!)
+    if (showStreams) {
+      if (aOpen) {
+        g += stream([[cx - 106, cy + 8], [cx - 36, cy + 8], [cx - 12, cy - 8], [cx + 42, cy - 8], [cx + 106, cy - 6]],
+          priTone, bOpen ? outTone : priTone, { speed: bOpen ? 50 : 60, width: bOpen ? 6.5 : 8 });
+      } else {
+        // Fluido fermo a monte della sede chiusa
+        g += `<path d="M${cx - 106} ${cy + 8} H${cx - 30}" fill="none" stroke="var(--cp-${priTone})" stroke-width="7" stroke-opacity=".35" stroke-linecap="round"/>`;
+      }
+      if (bOpen) {
+        g += stream([[cx, cy + 114], [cx, cy + 68], [cx + 44, cy + 64], [cx + 44, cy - 4], [cx + 106, cy - 4]],
+          recTone, aOpen ? outTone : recTone, { speed: aOpen ? 44 : 56, width: aOpen ? 6 : 7.5 });
+      } else if (threeWay) {
+        g += `<path d="M${cx} ${cy + 114} V${cy + 94}" fill="none" stroke="var(--cp-${recTone})" stroke-width="7" stroke-opacity=".32" stroke-linecap="round"/>`;
+      }
+    }
+
+    // 4) Premistoppa esagonale superiore in ottone tornito + O-ring nero di tenuta sul collo valvola
+    g += `<rect x="${cx - 44}" y="${cy - 58}" width="88" height="34" rx="6" fill="${cBrass}" stroke="${cBrassDark}" stroke-width="1.6"/>`;
+    g += `<rect x="${cx - 47}" y="${cy - 46}" width="94" height="7" rx="3.5" fill="var(--cp-text)"/>`;
+    g += `<rect x="${cx - 34}" y="${cy - 72}" width="68" height="15" rx="3" fill="${cBrass}" stroke="${cBrassDark}" stroke-width="1.5"/>`;
+    g += `<polygon points="${cx - 24},${cy - 72} ${cx + 24},${cy - 72} ${cx + 20},${cy - 84} ${cx - 20},${cy - 84}" fill="${cBrassDark}"/>`;
+
+    // 5) Gruppo mobile coassiale: Stelo inox + Otturatore superiore conico con anello EPDM + Pistone inferiore con O-ring
+    const stemTop = cy - 96 + dy; // a lf=0 -> cy-80 (a filo dado = NC); a lf=1 -> cy-96 (sporgente +16px = NO!)
+    g += `<rect x="${cx - 5}" y="${stemTop}" width="10" height="${(threeWay ? 182 : 132)}" rx="3" fill="${cSteel}" stroke="var(--cp-border-strong)" stroke-width="1.2"/>`;
+
+    // Piattello superiore in ottone + guarnizione morbida EPDM + cono otturatore (chiude Sede A quando dy=+16, apre quando dy=0!)
+    const plugY = cy - 22 + dy;
+    g += `<rect x="${cx - 28}" y="${plugY}" width="56" height="8" rx="3" fill="${cBrass}" stroke="${cBrassDark}" stroke-width="1.3"/>`;
+    g += `<rect x="${cx - 29}" y="${plugY + 7}" width="58" height="6" rx="2.5" fill="var(--cp-text)"/>`;
+    g += `<polygon points="${cx - 26},${plugY + 13} ${cx + 26},${plugY + 13} ${cx + 14},${plugY + 25} ${cx - 14},${plugY + 25}" fill="${cBrass}" stroke="${cBrassDark}" stroke-width="1.3"/>`;
+
+    // Pistone inferiore nella gabbia (quando dy=0 sale a chiudere la gola inferiore di Via B; quando dy=+16 scende aprendo le finestre!)
+    if (threeWay) {
+      const lowY = cy + 78 + dy;
+      g += `<rect x="${cx - 19}" y="${lowY}" width="38" height="14" rx="3" fill="${cBrass}" stroke="${cBrassDark}" stroke-width="1.3"/>`;
+      g += `<rect x="${cx - 21}" y="${lowY + 4}" width="42" height="5.5" rx="2.5" fill="var(--cp-text)"/>`;
+    }
+
+    // 6) Indicazione quota meccanica NC / NO (come nel disegno SAUTER)
+    if (showQuota === 'NC') {
+      g += `<line x1="${cx - 88}" y1="${cy - 84}" x2="${cx - 22}" y2="${cy - 84}" stroke="var(--cp-text-muted)" stroke-width="1.2"/>`;
+      g += `<line x1="${cx - 88}" y1="${cy - 58}" x2="${cx - 46}" y2="${cy - 58}" stroke="var(--cp-text-muted)" stroke-width="1.2"/>`;
+      g += `<line x1="${cx - 80}" y1="${cy - 84}" x2="${cx - 80}" y2="${cy - 58}" stroke="var(--cp-accent)" stroke-width="1.8"/>`;
+      g += `<text class="svg-label svg-temp" x="${cx - 102}" y="${cy - 67}" font-size="11.5" text-anchor="middle">NC</text>`;
+    } else if (showQuota === 'NO') {
+      g += `<line x1="${cx + 8}" y1="${stemTop}" x2="${cx + 90}" y2="${stemTop}" stroke="var(--cp-text-muted)" stroke-width="1.2"/>`;
+      g += `<line x1="${cx + 46}" y1="${cy - 58}" x2="${cx + 90}" y2="${cy - 58}" stroke="var(--cp-text-muted)" stroke-width="1.2"/>`;
+      g += `<line x1="${cx + 80}" y1="${stemTop}" x2="${cx + 80}" y2="${cy - 58}" stroke="var(--cp-accent)" stroke-width="1.8"/>`;
+      g += `<text class="svg-label svg-temp" x="${cx + 104}" y="${cy - 73}" font-size="11.5" text-anchor="middle">NO</text>`;
+    }
+    return g;
+  };
+
   const heatWave = (x1, y1, x2, y2) =>
     `<path class="thermal-track" data-thermal-path="1" d="M${x1} ${y1}L${x2} ${y2}" marker-end="url(#${pfx}-arr-warning)"/>`;
 
@@ -241,7 +370,8 @@ export function renderComponentCutaway(machineId, modeIdx = 0, activePart = 0, s
     body += `<rect class="machine-card" x="212" y="218" width="72" height="72" rx="12"/>`;
     body += impeller(248, 254, 21, 1.8);
     body += `<circle cx="273" cy="229" r="5" fill="var(--cp-success)"/>`;
-    body += `<text class="svg-label svg-temp" x="248" y="307" font-size="11.5" text-anchor="middle">Taco ES2</text>`;
+    body += `<rect x="212" y="293" width="72" height="18" rx="6" fill="var(--cp-surface)" stroke="var(--cp-border)"/>`;
+    body += `<text class="svg-label svg-temp" x="248" y="306" font-size="11" text-anchor="middle">Taco ES2</text>`;
     // Pozzetto NTC mandata sotto Taco ES2
     body += `<rect x="240" y="326" width="28" height="12" rx="3" fill="var(--cp-warning)"/>`;
     body += pipe([[268, 332], [455, 332], [455, 160]], 'accent', 'accent', { kind: 'bus', thin: true, speed: 44 });
@@ -268,8 +398,9 @@ export function renderComponentCutaway(machineId, modeIdx = 0, activePart = 0, s
       [476, '4 · Rit. RNW', isSummer ? '~19 °C' : 'Fermo']
     ]) {
       body += `<rect x="${vx - 12}" y="378" width="24" height="18" rx="4" fill="var(--cp-danger)"/>`;
-      body += `<text class="svg-label svg-title" x="${vx}" y="416" font-size="11.5" text-anchor="middle">${esc(l1)}</text>`;
-      body += `<text class="svg-label svg-temp" x="${vx}" y="433" font-size="11" text-anchor="middle">${esc(l2)}</text>`;
+      body += `<rect x="${vx - 54}" y="401" width="108" height="36" rx="7" fill="var(--cp-surface)" stroke="var(--cp-border)"/>`;
+      body += `<text class="svg-label svg-title" x="${vx}" y="416" font-size="11.2" text-anchor="middle">${esc(l1)}</text>`;
+      body += `<text class="svg-label svg-temp" x="${vx}" y="432" font-size="10.8" text-anchor="middle">${esc(l2)}</text>`;
     }
 
     // Linea acqua fredda sanitaria a destra: rappresentata attenuata e chiaramente FUORI SCOPE
@@ -284,189 +415,278 @@ export function renderComponentCutaway(machineId, modeIdx = 0, activePart = 0, s
     pins += pin(0, 412, 56) + pin(1, 78, 152) + pin(2, 198, 212) + pin(3, 528, 392) + pin(4, 650, 344);
   }
 
-  // 2. VALVOLA MISCELATRICE 3 VIE + ATTUATORE SAUTER
+  // 2. VALVOLA MISCELATRICE 3 VIE + ATTUATORE SAUTER (Sezione reale corpo valvola + flussi interni!)
   else if (machineId === 'valvola_sauter') {
     const isSummer = modeIdx === 1;
-    const isPWM = modeIdx === 2;
-    const priT = isSummer ? 'link' : 'danger';
-    const recT = isSummer ? 'warning' : 'link';
-    const outT = isSummer ? 'link' : 'danger';
-    const stemShift = isSummer ? 14 : 7;
+    const isCompare12 = modeIdx === 2;
 
-    // Cilindro SAUTER superiore in spaccato
-    body += `<rect class="machine-card" x="288" y="24" width="224" height="196" rx="28"/>`;
-    body += `<text class="svg-label svg-title" x="400" y="50" font-size="15" text-anchor="middle">Attuatore Termico SAUTER AXT</text>`;
-    // Pastiglia PTC + Capsula a cera
-    body += `<rect x="358" y="68" width="84" height="24" rx="6" fill="var(--cp-danger)" fill-opacity=".25" stroke="var(--cp-danger)" stroke-width="1.8"/>`;
-    body += `<text class="svg-label svg-temp" x="400" y="84" font-size="11.5" text-anchor="middle">PTC 2,5–3 W</text>`;
-    body += `<g data-recip="1" data-dx="0" data-dy="${isPWM ? 6 : 2}">` +
-      `<rect x="366" y="96" width="68" height="54" rx="10" fill="var(--cp-warning)" fill-opacity=".34" stroke="var(--cp-warning)" stroke-width="2"/>` +
-      `<text class="svg-label svg-title" x="400" y="127" font-size="12" text-anchor="middle">Cera espansiva</text>` +
-      `<rect x="393" y="150" width="14" height="${112 + stemShift}" rx="4" fill="var(--cp-accent)"/>` +
-      `<polygon points="374,${262 + stemShift} 426,${262 + stemShift} 414,${286 + stemShift} 386,${286 + stemShift}" fill="var(--cp-accent)"/></g>`;
-    // Molla antagonista
-    body += `<path d="M342 158l16 8l-16 8l16 8l-16 8l16 8M458 158l-16 8l16 8l-16 8l16 8l-16 8" fill="none" stroke="var(--cp-border-strong)" stroke-width="2.4"/>`;
-    body += `<rect class="machine-sub" x="342" y="216" width="116" height="22" rx="5"/>`;
-    body += `<text class="svg-label svg-temp" x="400" y="231" font-size="11" text-anchor="middle">Ghiera M30×1,5 · 4,5 mm</text>`;
+    if (isCompare12) {
+      // MODO 3: Ricostruzione diretta e comprensibile di "Cross-section of the unit valve" (1 vs 2) con flussi animati!
+      body += `<rect class="machine-card" x="24" y="18" width="402" height="424" rx="16"/>`;
+      body += `<text class="svg-label svg-title" x="225" y="44" font-size="14" text-anchor="middle">1 · Stato NC (0 V · Stelo Premuto GIÙ)</text>`;
+      body += `<text class="svg-label svg-sub" x="225" y="63" font-size="11" text-anchor="middle">Sede A–AB CHIUSA dal cono · Via B→AB APERTA (100% ricircolo)</text>`;
 
-    // Corpo valvola miscelatrice a 3 vie (A + B -> AB)
-    body += `<rect class="machine-card" x="284" y="238" width="232" height="122" rx="18"/>`;
-    // Porta A sinistra: Primaria dal condominio
-    body += pipe([[52, 272], [368, 272]], priT, priT, { marker: true, speed: isSummer ? 36 : 58 });
-    body += `<text class="svg-label svg-title" x="148" y="248" font-size="13" text-anchor="middle">Via A · Primaria Rete</text>`;
-    body += `<text class="svg-label svg-temp" x="148" y="302" font-size="13" text-anchor="middle">${isSummer ? '~14,0 °C (Fredda)' : '~43,0 °C (Calda)'}</text>`;
+      // Tubi esterni verso le 3 bocche della valvola 1 (cx=225, cy=236)
+      body += pipe([[44, 244], [117, 244]], 'danger', 'danger', { animated: false, dim: true, thin: true });
+      body += pipe([[225, 404], [225, 350]], 'link', 'link', { speed: 54, thin: true });
+      body += pipe([[333, 230], [408, 230]], 'link', 'link', { speed: 54, thin: true, marker: true });
+      body += drawSectionedUnitValve(225, 236, 0.0, { threeWay: true, priTone: 'danger', recTone: 'link', outTone: 'link', showQuota: 'NC' });
 
-    // Porta B destra: Ricircolo dal ritorno pannelli
-    body += pipe([[828, 304], [432, 304]], recT, recT, { marker: true, speed: isSummer ? 54 : 34 });
-    body += `<text class="svg-label svg-title" x="724" y="280" font-size="13" text-anchor="middle">Via B · Ricircolo Ritorno</text>`;
-    body += `<text class="svg-label svg-temp" x="724" y="332" font-size="13" text-anchor="middle">${isSummer ? '~23,0 °C (Tiepida)' : '~33,0 °C (Ritorno)'}</text>`;
+      body += `<text class="svg-label svg-temp" x="80" y="224" font-size="11" text-anchor="middle">Via A (0%)</text>`;
+      body += `<text class="svg-label svg-sub" x="80" y="274" font-size="10.5" text-anchor="middle">✕ Bloccata</text>`;
+      body += `<text class="svg-label svg-temp" x="372" y="208" font-size="11" text-anchor="middle">Via AB</text>`;
+      body += `<text class="svg-label svg-temp" x="148" y="396" font-size="11" text-anchor="middle">Via B · Ricircolo (100%)</text>`;
+      body += badge(225, 114, 'Molla AXT spinge giù lo stelo ↓', 'muted', 228);
 
-    // Porta AB in basso: Mandata miscelata + Sonda NTC -> PI loop
-    body += pipe([[400, 322], [400, 444]], outT, outT, { marker: true });
-    body += `<rect x="388" y="392" width="38" height="14" rx="4" fill="var(--cp-warning)"/>`;
-    body += `<text class="svg-label svg-title" x="246" y="428" font-size="13.5" text-anchor="middle">Via AB · Mandata Miscelata</text>`;
-    body += `<text class="svg-label svg-temp" x="598" y="428" font-size="13.5" text-anchor="middle">${isSummer ? 'Setpoint 19,0 °C (> 11,7 °C rugiada)' : 'Climatica 38,6 °C (a 5,6 °C est.)'}</text>`;
+      // Destra: Posizione 2 (Stelo sollevato SU -> A-AB aperta, B chiusa!)
+      body += `<rect class="machine-card" x="454" y="18" width="402" height="424" rx="16"/>`;
+      body += `<text class="svg-label svg-title" x="655" y="44" font-size="14" text-anchor="middle">2 · Stato Aperto (Cera Calda · Stelo SU)</text>`;
+      body += `<text class="svg-label svg-sub" x="655" y="63" font-size="11" text-anchor="middle">Sede A–AB APERTA (100% primaria) · Via B CHIUSA dal pistone</text>`;
 
-    // Anello retroazione PI a destra
-    body += `<rect class="machine-card" x="596" y="54" width="242" height="142" rx="14"/>`;
-    body += `<text class="svg-label svg-title" x="717" y="82" font-size="13.5" text-anchor="middle">Regolatore PI Domo (PLC P13)</text>`;
-    body += `<text class="svg-label svg-temp" x="717" y="108" font-size="12" text-anchor="middle">Banda P = 50 · Ti = 300 s</text>`;
-    body += `<text class="svg-label svg-sub" x="717" y="132" font-size="11.5" text-anchor="middle">${isSummer ? 'T_set = max(19 °C, T_rugiada)' : 'T_set = 42 − 0,6 × T_esterna'}</text>`;
-    body += badge(717, 166, isPWM ? 'Impulsi PWM su PTC' : 'Correzione continua errore ΔT', 'accent', 206);
-    body += pipe([[426, 399], [566, 399], [566, 152], [596, 152]], 'accent', 'accent', { kind: 'bus', thin: true, marker: true });
-    body += pipe([[596, 82], [512, 82]], 'accent', 'accent', { kind: 'power', thin: true, marker: true });
+      body += pipe([[474, 244], [547, 244]], 'danger', 'danger', { speed: 58, thin: true });
+      body += pipe([[655, 404], [655, 350]], 'link', 'link', { animated: false, dim: true, thin: true });
+      body += pipe([[763, 230], [838, 230]], 'danger', 'danger', { speed: 58, thin: true, marker: true });
+      body += drawSectionedUnitValve(655, 236, 1.0, { threeWay: true, priTone: 'danger', recTone: 'link', outTone: 'danger', showQuota: 'NO' });
 
-    focus += organBox(0, 348, 60, 104, 98) + organBox(1, 326, 150, 148, 88) +
-      organBox(2, 276, 236, 248, 130) + organBox(3, 588, 46, 258, 158);
-    pins += pin(0, 322, 88) + pin(1, 482, 184) + pin(2, 268, 336) + pin(3, 616, 42);
+      body += `<text class="svg-label svg-temp" x="510" y="224" font-size="11" text-anchor="middle">Via A (100%)</text>`;
+      body += `<text class="svg-label svg-temp" x="802" y="208" font-size="11" text-anchor="middle">Via AB</text>`;
+      body += `<text class="svg-label svg-sub" x="572" y="396" font-size="11" text-anchor="middle">Via B · Chiusa ✕ (0%)</text>`;
+      body += badge(655, 114, 'Cera espansa libera lo stelo ↑ (+4,5 mm)', 'success', 268);
+
+      focus += organBox(0, 140, 128, 170, 96) + organBox(1, 570, 128, 170, 96) +
+        organBox(2, 130, 212, 190, 146) + organBox(3, 560, 212, 190, 146);
+      pins += pin(0, 74, 148) + pin(1, 504, 148) + pin(2, 356, 326) + pin(3, 786, 326);
+    } else {
+      // MODI 1 e 2: Assieme completo in sezione (Attuatore SAUTER AXT + Corpo 3 Vie in modulazione intermedia PI + Sonda NTC)
+      const priT = isSummer ? 'link' : 'danger';
+      const recT = isSummer ? 'warning' : 'link';
+      const outT = isSummer ? 'link' : 'danger';
+      const lift = isSummer ? 0.38 : 0.64; // Estate: ~38% fredda A + ~62% tiepida B; Inverno: ~64% calda A + ~36% ritorno B
+
+      // Cilindro SAUTER AXT sezionato sopra il premistoppa (cx=306)
+      const cx = 306, cy = 286;
+      const capLift = Math.round(lift * 8);
+      body += `<rect class="machine-card" x="${cx - 98}" y="22" width="196" height="156" rx="24"/>`;
+      // Calotta indicatore superiore che si solleva quando apre
+      body += `<rect x="${cx - 48}" y="${14 - capLift}" width="96" height="14" rx="6" fill="var(--cp-accent)"/>`;
+      body += `<text class="svg-label svg-title" x="${cx}" y="46" font-size="13.5" text-anchor="middle">Attuatore SAUTER AXT</text>`;
+      // Resistore PTC + Capsula cera espansiva + Molla antagonista 105 N + Ghiera baionetta M30x1,5
+      body += `<rect x="${cx - 38}" y="56" width="76" height="20" rx="5" fill="var(--cp-danger)" fill-opacity=".24" stroke="var(--cp-danger)" stroke-width="1.5"/>`;
+      body += `<text class="svg-label svg-temp" x="${cx}" y="70" font-size="10.5" text-anchor="middle">PTC · PWM PI</text>`;
+      body += `<rect x="${cx - 32}" y="80" width="64" height="44" rx="8" fill="${cBrass}" stroke="${cBrassDark}" stroke-width="1.6"/>`;
+      body += `<text class="svg-label svg-title" x="${cx}" y="106" font-size="11" text-anchor="middle">Cera (${Math.round(lift * 100)}%)</text>`;
+      body += `<path d="M${cx - 68} 90l14 7l-14 7l14 7l-14 7M${cx + 68} 90l-14 7l14 7l-14 7l14 7" fill="none" stroke="var(--cp-border-strong)" stroke-width="2.2"/>`;
+      body += `<rect x="${cx - 56}" y="160" width="112" height="20" rx="4" fill="var(--cp-text)"/>`;
+      body += `<text x="${cx}" y="174" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="var(--cp-bg)" text-anchor="middle">Baionetta M30×1,5</text>`;
+
+      // Tubazioni esterne collegate alle 3 bocche della sezione valvola (cx=306, cy=286)
+      body += pipe([[38, cy + 8], [cx - 108, cy + 8]], priT, priT, { speed: isSummer ? 38 : 58 });
+      body += pipe([[cx, 448], [cx, cy + 114]], recT, recT, { speed: isSummer ? 56 : 38 });
+      body += pipe([[cx + 108, cy - 6], [546, cy - 6], [546, 444]], outT, outT, { speed: 54, marker: true });
+
+      // Corpo valvola 3 vie sezionato con doppia vena fluida che si miscela nella camera centrale!
+      body += drawSectionedUnitValve(cx, cy, lift, { threeWay: true, priTone: priT, recTone: recT, outTone: outT });
+
+      // Etichette chiare delle 3 porte idrauliche
+      body += `<text class="svg-label svg-title" x="112" y="${cy - 18}" font-size="12.5" text-anchor="middle">Via A · Primaria</text>`;
+      body += `<text class="svg-label svg-temp" x="112" y="${cy + 34}" font-size="12" text-anchor="middle">${isSummer ? '~14 °C (~38%)' : '~43 °C (~64%)'}</text>`;
+
+      body += `<text class="svg-label svg-title" x="164" y="420" font-size="12.5" text-anchor="middle">Via B · Ritorno Pannelli</text>`;
+      body += `<text class="svg-label svg-temp" x="164" y="440" font-size="11.5" text-anchor="middle">${isSummer ? '~22 °C (~62% ricircolo)' : '~31 °C (~36% ricircolo)'}</text>`;
+
+      // Pozzetto NTC Mandata sul tubo AB + Anello chiuso PI col PLC P13 a destra
+      body += `<rect x="530" y="352" width="32" height="14" rx="4" fill="${cBrass}" stroke="${cBrassDark}" stroke-width="1.5"/>`;
+      body += `<text class="svg-label svg-title" x="708" y="348" font-size="12.5" text-anchor="middle">Via AB · Mandata Miscelata</text>`;
+      body += `<text class="svg-label svg-temp" x="708" y="368" font-size="12" text-anchor="middle">${isSummer ? '19,0 °C (> 11,7 °C rugiada)' : '38,6 °C (Curva climatica)'}</text>`;
+
+      body += `<rect class="machine-card" x="588" y="44" width="264" height="176" rx="14"/>`;
+      body += `<text class="svg-label svg-title" x="720" y="72" font-size="13.5" text-anchor="middle">Regolatore PI Domo (PLC P13)</text>`;
+      body += `<text class="svg-label svg-temp" x="720" y="96" font-size="11.8" text-anchor="middle">Banda P = 50 · Ti = 300 s</text>`;
+      body += `<text class="svg-label svg-sub" x="720" y="118" font-size="11.2" text-anchor="middle">${isSummer ? 'Setpoint: max(19 °C, T_rugiada)' : 'Climatica: 42 − 0,6 × T_esterna'}</text>`;
+      body += `<text class="svg-label svg-sub" x="720" y="138" font-size="10.8" text-anchor="middle">Entrambe le sedi parzializzate:</text>`;
+      body += `<text class="svg-label svg-temp" x="720" y="156" font-size="11" text-anchor="middle">Q_A + Q_B = Q_AB costante</text>`;
+      body += badge(720, 192, 'Retroazione continua da NTC', 'accent', 216);
+
+      body += pipe([[562, 359], [574, 359], [574, 186], [588, 186]], 'accent', 'accent', { kind: 'bus', thin: true, marker: true });
+      body += pipe([[588, 68], [cx + 98, 68]], 'accent', 'accent', { kind: 'power', thin: true, marker: true });
+
+      focus += organBox(0, cx - 94, 18, 188, 166) + organBox(1, cx - 64, 188, 128, 86) +
+        organBox(2, cx - 110, 220, 220, 188) + organBox(3, 582, 38, 276, 190);
+      pins += pin(0, cx - 114, 72) + pin(1, cx + 114, 212) + pin(2, cx - 84, 344) + pin(3, 608, 34);
+    }
   }
 
-  // 3. CIRCOLATORE ELETTRONICO TACO ES2
+  // 3. CIRCOLATORE ELETTRONICO TACO ES2 (Sezione assiale chiocciola + camicia inox rotore bagnato + statore ECM)
   else if (machineId === 'pompa_taco') {
     const waiting = modeIdx === 1;
     const rpm = waiting ? 0 : 2.2;
 
-    // Tubazione verticale mandata pannelli + chiocciola
-    body += pipe([[238, 28], [238, 232], [238, 442]], 'danger', 'danger', { animated: !waiting, speed: 62, marker: !waiting, dim: waiting });
-    body += `<rect x="190" y="148" width="96" height="168" rx="24" fill="var(--cp-warning)" fill-opacity=".16" stroke="var(--cp-border-strong)" stroke-width="2.2"/>`;
-    body += impeller(238, 232, 32, rpm);
+    // Tubazione verticale + Chiocciola idraulica in ghisa sezionata (cx=216, cy=232)
+    body += pipe([[216, 20], [216, 134]], 'danger', 'danger', { animated: !waiting, speed: 60, dim: waiting });
+    body += pipe([[216, 330], [216, 444]], 'danger', 'danger', { animated: !waiting, speed: 60, marker: !waiting, dim: waiting });
 
-    // Corpo motore ECM + camicia rotore bagnato
-    body += `<rect class="machine-card" x="286" y="122" width="276" height="220" rx="18"/>`;
-    body += `<rect class="machine-sub" x="316" y="140" width="214" height="38" rx="7"/>`;
-    body += `<rect class="machine-sub" x="316" y="286" width="214" height="38" rx="7"/>`;
-    body += `<text class="svg-label svg-sub" x="423" y="164" font-size="12" text-anchor="middle">Statore ECM avvolto a secco (4,3–40 W)</text>`;
-    // Camicia di separazione inox/composito con rotore PM bagnato
-    body += `<rect x="286" y="190" width="252" height="84" rx="12" fill="var(--cp-link)" fill-opacity=".16" stroke="var(--cp-accent)" stroke-width="2.6" stroke-dasharray="7 3"/>`;
-    body += `<line x1="238" y1="232" x2="526" y2="232" stroke="var(--cp-border-strong)" stroke-width="5"/>`;
-    body += `<rect class="plate-pack" x="308" y="218" width="14" height="28" rx="3"/><rect class="plate-pack" x="506" y="218" width="14" height="28" rx="3"/>`;
-    body += `<g data-pulse="1" data-cx="414" data-cy="232" data-amp="${waiting ? 0 : 0.03}"><rect class="tag-pill-bg" x="342" y="206" width="144" height="52" rx="9"/>` +
-      `<text class="svg-label svg-title" x="414" y="236" font-size="12.5" text-anchor="middle">Rotore PM bagnato</text></g>`;
-    body += `<text class="svg-label svg-sub" x="423" y="310" font-size="11.5" text-anchor="middle">Albero e cuscinetti in ceramica lubrificati ad acqua</text>`;
+    // Corpo chiocciola in ghisa sezionato con camera acqua interna
+    body += `<rect x="144" y="130" width="144" height="204" rx="30" fill="${cCastWall}"/>`;
+    body += `<rect x="158" y="142" width="126" height="180" rx="22" fill="${cWetCavity}"/>`;
+    if (!waiting) {
+      body += stream([[216, 136], [192, 188], [192, 276], [216, 326]], 'danger', 'danger', { speed: 62, width: 7.5 });
+    }
+    // Girante centrifuga in tecnopolimero vista in sezione radiale
+    body += impeller(216, 232, 36, rpm);
+    body += `<text class="svg-label svg-temp" x="92" y="226" font-size="11.5" text-anchor="middle">Chiocciola</text>`;
+    body += `<text class="svg-label svg-sub" x="92" y="244" font-size="10.8" text-anchor="middle">+ Girante</text>`;
 
-    // Scatola inverter frontale con manopola e foglia verde
-    body += `<rect class="machine-card" x="562" y="106" width="184" height="252" rx="18"/>`;
-    body += `<circle cx="654" cy="186" r="32" class="machine-sub"/><line x1="654" y1="186" x2="674" y2="168" stroke="var(--cp-accent)" stroke-width="3.5" stroke-linecap="round"/>`;
-    body += `<circle cx="716" cy="140" r="8" fill="var(--cp-${waiting ? 'warning' : 'success'})"/>`;
-    body += `<text class="svg-label svg-title" x="654" y="242" font-size="14" text-anchor="middle">Taco ES2 Inverter</text>`;
-    body += `<text class="svg-label svg-temp" x="654" y="266" font-size="12" text-anchor="middle">${waiting ? 'ATTESA RITARDO 60 s' : 'Δp-c / Δp-v ATTIVO'}</text>`;
-    body += relaySwitch(615, 294, 'P13 · OUT1', !waiting, 'success');
+    // Carcassa motore in alluminio + avvolgimenti Statore ECM asciutti (sopra e sotto la camicia)
+    body += `<rect class="machine-card" x="284" y="106" width="278" height="252" rx="18"/>`;
+    body += `<rect x="308" y="122" width="230" height="48" rx="8" fill="${cBrass}" stroke="${cBrassDark}" stroke-width="1.6"/>`;
+    body += `<rect x="308" y="294" width="230" height="48" rx="8" fill="${cBrass}" stroke="${cBrassDark}" stroke-width="1.6"/>`;
+    for (let sx = 322; sx <= 524; sx += 16) {
+      body += `<line x1="${sx}" y1="124" x2="${sx}" y2="168" stroke="${cBrassDark}" stroke-width="1.6"/>`;
+      body += `<line x1="${sx}" y1="296" x2="${sx}" y2="340" stroke="${cBrassDark}" stroke-width="1.6"/>`;
+    }
+    body += `<text class="svg-label svg-title" x="423" y="94" font-size="12.5" text-anchor="middle">Statore ECM avvolto a secco (4,3 ÷ 40 W)</text>`;
 
-    // Pozzetto sonda NTC mandata subito sotto la pompa
-    body += `<rect x="228" y="366" width="36" height="14" rx="4" fill="var(--cp-warning)"/>`;
-    body += `<text class="svg-label svg-temp" x="122" y="378" font-size="12" text-anchor="middle">Pozzetto NTC Mandata</text>`;
-    body += `<text class="svg-label svg-title" x="120" y="76" font-size="13" text-anchor="middle">Da valvola SAUTER</text>`;
-    body += `<text class="svg-label svg-title" x="120" y="424" font-size="13" text-anchor="middle">Verso Collettori P13/P14</text>`;
+    // Camicia ermetica inox/composito allagata dall'acqua + Rotore PM + Albero e cuscinetti in ceramica
+    body += `<rect x="276" y="178" width="268" height="108" rx="12" fill="${cWetCavity}" stroke="var(--cp-accent)" stroke-width="2.6" stroke-dasharray="8 3"/>`;
+    // Cuscinetti radiali in ceramica/grafite + albero cavo ceramico
+    body += `<rect x="304" y="214" width="18" height="36" rx="3" fill="var(--cp-text)"/>`;
+    body += `<rect x="504" y="214" width="18" height="36" rx="3" fill="var(--cp-text)"/>`;
+    body += `<rect x="216" y="227" width="318" height="10" rx="3" fill="${cSteel}" stroke="var(--cp-border-strong)" stroke-width="1.2"/>`;
+    // Pacco magneti permanenti N / S sul rotore bagnato
+    body += `<g data-pulse="1" data-cx="414" data-cy="232" data-amp="${waiting ? 0 : 0.03}">` +
+      `<rect x="342" y="192" width="144" height="34" rx="6" fill="var(--cp-danger)" fill-opacity=".28" stroke="var(--cp-danger)" stroke-width="1.6"/>` +
+      `<text class="svg-label svg-temp" x="414" y="213" font-size="11" text-anchor="middle">Magnete N · Rotore PM</text>` +
+      `<rect x="342" y="238" width="144" height="34" rx="6" fill="var(--cp-link)" fill-opacity=".28" stroke="var(--cp-link)" stroke-width="1.6"/>` +
+      `<text class="svg-label svg-temp" x="414" y="259" font-size="11" text-anchor="middle">Magnete S · Bagnato</text></g>`;
+    body += `<text class="svg-label svg-sub" x="423" y="376" font-size="11.2" text-anchor="middle">Camicia ermetica senza tenuta meccanica: l'acqua lubrifica i cuscinetti ceramici</text>`;
 
-    focus += organBox(0, 556, 100, 196, 264) + organBox(1, 308, 134, 230, 198) +
-      organBox(2, 282, 184, 262, 96) + organBox(3, 182, 142, 112, 248);
-    pins += pin(0, 760, 186) + pin(1, 423, 106) + pin(2, 414, 272) + pin(3, 168, 232);
+    // Scatola elettronica Inverter a destra con selettore curva e LED
+    body += `<rect class="machine-card" x="576" y="106" width="266" height="252" rx="18"/>`;
+    body += `<circle cx="709" cy="182" r="34" class="machine-sub"/>`;
+    body += `<line x1="709" y1="182" x2="731" y2="162" stroke="var(--cp-accent)" stroke-width="3.6" stroke-linecap="round"/>`;
+    body += `<text class="svg-label svg-sub" x="652" y="162" font-size="10.2" text-anchor="middle">Δp-v</text>`;
+    body += `<text class="svg-label svg-temp" x="764" y="162" font-size="10.5" text-anchor="middle">Δp-c</text>`;
+    body += `<circle cx="808" cy="136" r="8" fill="var(--cp-${waiting ? 'warning' : 'success'})"/>`;
+    body += `<text class="svg-label svg-title" x="709" y="238" font-size="13.8" text-anchor="middle">Inverter Taco ES2</text>`;
+    body += `<text class="svg-label svg-temp" x="709" y="260" font-size="11.5" text-anchor="middle">${waiting ? 'ATTESA RITARDO 60 s' : 'CURVA Δp ATTIVA'}</text>`;
+    body += relaySwitch(670, 286, 'P13 · OUT1', !waiting, 'success');
+
+    // Pozzetto NTC mandata sotto la pompa
+    body += `<rect x="204" y="368" width="36" height="14" rx="4" fill="${cBrass}" stroke="${cBrassDark}" stroke-width="1.4"/>`;
+    body += `<text class="svg-label svg-temp" x="114" y="380" font-size="11.5" text-anchor="middle">Pozzetto NTC</text>`;
+    body += `<text class="svg-label svg-title" x="112" y="54" font-size="12.5" text-anchor="middle">Da SAUTER</text>`;
+    body += `<text class="svg-label svg-title" x="112" y="432" font-size="12.5" text-anchor="middle">Ai Collettori</text>`;
+
+    focus += organBox(0, 570, 100, 278, 264) + organBox(1, 300, 114, 246, 236) +
+      organBox(2, 272, 174, 276, 116) + organBox(3, 138, 124, 154, 266);
+    pins += pin(0, 822, 182) + pin(1, 423, 68) + pin(2, 414, 286) + pin(3, 128, 182);
   }
 
-  // 4. VALVOLA ON/OFF ACQUA REFRIGERATA TECH 230V NC
+  // 4. VALVOLA ON/OFF ACQUA REFRIGERATA TECH 230V NC (Sezione reale corpo 2 vie + capsula cera!)
   else if (machineId === 'valvola_tech') {
     const open = modeIdx === 1;
-    const lift = open ? -16 : 0;
+    const cx = 356, cy = 304;
+    const indLift = open ? 10 : 0;
 
-    // Tubo sinistro mandata deumidificatori (14-15 °C)
-    body += pipe([[140, 250], [412, 250]], 'link', 'link', { animated: open, dim: !open });
-    body += pipe([[468, 250], [780, 250]], 'link', 'link', { animated: open, marker: open, dim: !open });
-    body += `<rect class="machine-card" x="372" y="212" width="136" height="76" rx="14"/>`;
-    body += `<path d="M412 250h20M448 250h20" stroke="var(--cp-border-strong)" stroke-width="4"/>`;
+    // Tubazioni esterne acqua refrigerata ~14 °C su corpo valvola 2 vie sezionato
+    body += pipe([[56, cy + 8], [cx - 108, cy + 8]], 'link', 'link', { animated: open, speed: 56 });
+    body += pipe([[cx + 108, cy - 6], [620, cy - 6]], 'link', 'link', { animated: open, marker: open, dim: !open, speed: 56 });
 
-    // Testina squadrata bianca TECH sopra la sede
-    body += `<rect class="machine-card" x="348" y="42" width="184" height="154" rx="14"/>`;
-    body += `<text class="svg-label svg-title" x="440" y="68" font-size="15" text-anchor="middle">TECH · 230 V · 2,5 W · NC</text>`;
-    body += `<rect x="398" y="84" width="84" height="22" rx="5" fill="var(--cp-${open ? 'danger' : 'border'})" fill-opacity=".28" stroke="var(--cp-${open ? 'danger' : 'border-strong'})" stroke-width="1.6"/>`;
-    body += `<text class="svg-label svg-temp" x="440" y="99" font-size="11" text-anchor="middle">${open ? 'PTC 230V CALDO' : 'PTC 0V FREDDO'}</text>`;
+    // Corpo valvola a 2 vie sezionato (stessa geometria meccanica SAUTER/RBM con fondo chiuso)
+    body += drawSectionedUnitValve(cx, cy, open ? 1.0 : 0.0, {
+      threeWay: false,
+      priTone: 'link',
+      outTone: 'link',
+      showStreams: true,
+      showQuota: open ? 'NO' : 'NC'
+    });
 
-    // Capsula cera + molla + otturatore
-    body += `<g transform="translate(0 ${lift})">` +
-      `<rect x="408" y="112" width="64" height="42" rx="8" fill="var(--cp-warning)" fill-opacity=".35" stroke="var(--cp-warning)" stroke-width="2"/>` +
-      `<rect x="433" y="154" width="14" height="86" rx="4" fill="var(--cp-accent)"/>` +
-      `<rect x="418" y="236" width="44" height="16" rx="5" fill="var(--cp-${open ? 'success' : 'danger'})"/></g>`;
-    body += `<path d="M382 126l14 7l-14 7l14 7l-14 7M498 126l-14 7l14 7l-14 7l14 7" fill="none" stroke="var(--cp-border-strong)" stroke-width="2.2"/>`;
-    body += `<rect class="machine-sub" x="392" y="196" width="96" height="18" rx="4"/>`;
+    // Testina elettrotermica squadrata TECH 230V NC sezionata sopra il premistoppa
+    body += `<rect class="machine-card" x="${cx - 102}" y="26" width="204" height="172" rx="16"/>`;
+    body += `<text class="svg-label svg-title" x="${cx}" y="52" font-size="14" text-anchor="middle">TECH · 230 V · 2,5 W · NC</text>`;
+    // Finestrella anteriore meccanica di apertura
+    body += `<rect x="${cx - 88}" y="96" width="24" height="28" rx="4" fill="var(--cp-surface-soft)" stroke="var(--cp-border-strong)" stroke-width="1.5"/>`;
+    body += `<rect x="${cx - 85}" y="${110 - indLift}" width="18" height="10" rx="2" fill="var(--cp-${open ? 'success' : 'border-strong'})"/>`;
+    body += `<text class="svg-label svg-sub" x="${cx - 138}" y="114" font-size="10.5" text-anchor="middle">Finestrella</text>`;
 
-    // Box comando PLC P13·OUT2 vs P14
-    body += `<rect class="machine-card" x="590" y="52" width="250" height="142" rx="14"/>`;
-    body += `<text class="svg-label svg-title" x="715" y="78" font-size="13" text-anchor="middle">Comando Valvola Cool</text>`;
-    body += relaySwitch(676, 102, 'P13 · OUT2', open, 'success');
-    body += `<text class="svg-label svg-sub" x="715" y="162" font-size="11.5" text-anchor="middle">P14 RNW1/RNW2: Valv. Cool = 0</text>`;
-    body += `<text class="svg-label svg-temp" x="715" y="180" font-size="11" text-anchor="middle">Verifica consenso da solo P14</text>`;
-    body += pipe([[676, 122], [532, 122]], open ? 'accent' : 'border-strong', open ? 'accent' : 'border-strong', { kind: 'power', thin: true, animated: open, dim: !open });
+    // Pastiglia PTC + Capsula cera + Molla di chiusura 110 N
+    body += `<rect x="${cx - 44}" y="66" width="88" height="22" rx="5" fill="var(--cp-${open ? 'danger' : 'surface-soft'})" fill-opacity="${open ? '.28' : '1'}" stroke="var(--cp-${open ? 'danger' : 'border-strong'})" stroke-width="1.6"/>`;
+    body += `<text class="svg-label svg-temp" x="${cx}" y="81" font-size="10.8" text-anchor="middle">${open ? 'PTC 230V CALDO' : 'PTC 0V FREDDO'}</text>`;
+    body += `<rect x="${cx - 34}" y="${96 - Math.round(indLift * 0.4)}" width="68" height="44" rx="8" fill="${cBrass}" stroke="${cBrassDark}" stroke-width="1.6"/>`;
+    body += `<text class="svg-label svg-title" x="${cx}" y="${122 - Math.round(indLift * 0.4)}" font-size="11" text-anchor="middle">${open ? 'Cera dilatata' : 'Cera fredda'}</text>`;
+    body += `<path d="M${cx - 56} 138l12 7l-12 7l12 7l-12 7M${cx + 56} 138l-12 7l12 7l-12 7l12 7" fill="none" stroke="var(--cp-border-strong)" stroke-width="2.2"/>`;
+    body += `<rect x="${cx - 54}" y="182" width="108" height="18" rx="4" fill="var(--cp-text)"/>`;
+    body += `<text x="${cx}" y="195" font-family="Consolas,monospace" font-size="9.8" font-weight="700" fill="var(--cp-bg)" text-anchor="middle">Ghiera M30×1,5</text>`;
 
-    body += `<text class="svg-label svg-title" x="210" y="220" font-size="13" text-anchor="middle">Da T superiore (~14 °C)</text>`;
-    body += `<text class="svg-label svg-title" x="676" y="220" font-size="13" text-anchor="middle">Verso i 3 RNW 411 (P13+P14)</text>`;
-    body += badge(440, 326, open ? 'Passaggio libero (~240 l/h cad.)' : 'Sede sbarrata dalla molla NC', open ? 'success' : 'muted', 236);
+    // Comando elettrico da PLC P13·OUT2 a destra
+    body += `<rect class="machine-card" x="586" y="38" width="262" height="156" rx="14"/>`;
+    body += `<text class="svg-label svg-title" x="717" y="66" font-size="13.2" text-anchor="middle">Comando Valvola Cool</text>`;
+    body += relaySwitch(678, 92, 'P13 · OUT2', open, 'success');
+    body += `<text class="svg-label svg-sub" x="717" y="152" font-size="11.2" text-anchor="middle">P14 RNW1/RNW2: Valv. Cool = 0</text>`;
+    body += `<text class="svg-label svg-temp" x="717" y="172" font-size="10.8" text-anchor="middle">${open ? '230 V attivi → passaggio aperto' : '0 V → molla NC chiude la sede'}</text>`;
+    body += pipe([[678, 112], [cx + 102, 77]], open ? 'accent' : 'border-strong', open ? 'accent' : 'border-strong', { kind: 'power', thin: true, animated: open, dim: !open });
 
-    focus += organBox(0, 390, 78, 100, 34) + organBox(1, 374, 110, 132, 86) +
-      organBox(2, 366, 206, 148, 88) + organBox(3, 584, 46, 262, 154);
-    pins += pin(0, 330, 95) + pin(1, 330, 152) + pin(2, 346, 250) + pin(3, 608, 42);
+    body += `<text class="svg-label svg-title" x="136" y="${cy - 18}" font-size="12.5" text-anchor="middle">Da Cavedio (~14 °C)</text>`;
+    body += `<text class="svg-label svg-title" x="648" y="${cy - 34}" font-size="12.5" text-anchor="middle">Ai 3 Deumidificatori RNW</text>`;
+    body += badge(cx, 412, open ? 'Cono sollevato (+4 mm): ~240 l/h per unità' : 'Cono premuto sulla sede obliqua: 0 l/h', open ? 'success' : 'muted', 300);
+
+    focus += organBox(0, cx - 52, 60, 104, 34) + organBox(1, cx - 94, 92, 188, 92) +
+      organBox(2, cx - 110, cy - 66, 220, 140) + organBox(3, 580, 32, 274, 168);
+    pins += pin(0, cx - 122, 76) + pin(1, cx - 122, 156) + pin(2, cx - 122, cy - 36) + pin(3, 604, 28);
   }
 
-  // 5. CONTATORE ENERGIA TERMICA APATOR ELF 2
+  // 5. CONTATORE ENERGIA TERMICA APATOR ELF 2 (Sezione camera turbina amagnetica + pozzetti Pt500)
   else if (machineId === 'contatore_elf2') {
     const isCool = modeIdx === 1;
     const supT = isCool ? 'link' : 'danger';
     const retT = isCool ? 'warning' : 'link';
 
-    // Tubo superiore mandata con pozzetto sonda Pt500
-    body += pipe([[70, 92], [810, 92]], supT, supT, { marker: true });
-    body += `<rect x="266" y="82" width="24" height="34" rx="5" fill="var(--cp-danger)"/>`;
-    body += `<text class="svg-label svg-title" x="136" y="68" font-size="13" text-anchor="middle">Mandata Condominio</text>`;
-    body += `<text class="svg-label svg-temp" x="386" y="68" font-size="12.5" text-anchor="middle">Pt500 T_mand = ${isCool ? '14,20 °C' : '42,80 °C'}</text>`;
+    // Tubo superiore mandata con pozzetto in ottone sezionato per sonda Pt500 T_mand
+    body += pipe([[64, 82], [816, 82]], supT, supT, { marker: true });
+    body += `<rect x="262" y="66" width="28" height="44" rx="5" fill="${cBrass}" stroke="${cBrassDark}" stroke-width="1.6"/>`;
+    body += `<rect x="272" y="54" width="8" height="42" rx="3" fill="var(--cp-danger)"/>`;
+    body += `<text class="svg-label svg-title" x="142" y="56" font-size="12.8" text-anchor="middle">Mandata Condominio</text>`;
+    body += `<text class="svg-label svg-temp" x="404" y="56" font-size="12.2" text-anchor="middle">Pozzetto Pt500 T_m = ${isCool ? '14,20 °C' : '42,80 °C'}</text>`;
 
-    // Tubo inferiore ritorno comune con camera turbina ELF 2
-    body += pipe([[810, 356], [496, 356]], retT, retT);
-    body += pipe([[344, 356], [70, 356]], retT, retT, { marker: true });
-    body += `<rect class="machine-card" x="344" y="314" width="152" height="84" rx="18"/>`;
-    body += impeller(420, 356, 28, 2.0);
-    body += `<rect x="468" y="324" width="16" height="28" rx="4" fill="var(--cp-link)"/>`;
-    body += `<text class="svg-label svg-temp" x="646" y="330" font-size="12.5" text-anchor="middle">Pt500 T_rit = ${isCool ? '19,40 °C' : '35,10 °C'}</text>`;
-    body += `<text class="svg-label svg-title" x="176" y="330" font-size="13" text-anchor="middle">Ritorno al Centralizzato</text>`;
+    // Tubo inferiore ritorno + Corpo misuratore in ottone sezionato (x=312..528, y=304..416)
+    body += pipe([[816, 366], [528, 366]], retT, retT);
+    body += pipe([[312, 366], [64, 366]], retT, retT, { marker: true });
 
-    // Bobine ad induzione sopra il disco amagnetico
-    body += `<rect class="machine-sub" x="386" y="278" width="68" height="32" rx="7"/>`;
-    body += `<text class="svg-label svg-temp" x="420" y="299" font-size="10.5" text-anchor="middle">Bobine Induttive</text>`;
+    body += `<rect x="312" y="306" width="216" height="108" rx="16" fill="${cBrass}" stroke="${cBrassDark}" stroke-width="2"/>`;
+    body += `<rect x="326" y="320" width="188" height="80" rx="10" fill="${cWetCavity}"/>`;
+    body += stream([[524, 366], [420, 366], [316, 366]], retT, retT, { speed: 58, width: 8 });
+    // Girante a getto + dischetto target metallico amagnetico
+    body += impeller(408, 366, 30, 2.2);
+    body += `<path d="M408 336 A30 30 0 0 1 438 366 L408 366 Z" fill="var(--cp-accent)" fill-opacity=".35"/>`;
+    // Pozzetto sonda Pt500 integrata nel corpo sul ritorno (a destra della turbina)
+    body += `<rect x="482" y="312" width="18" height="58" rx="4" fill="${cBrassDark}"/>`;
+    body += `<rect x="487" y="302" width="8" height="56" rx="3" fill="var(--cp-link)"/>`;
+    body += `<text class="svg-label svg-temp" x="676" y="336" font-size="12" text-anchor="middle">Pt500 T_r = ${isCool ? '19,40 °C' : '35,10 °C'}</text>`;
+    body += `<text class="svg-label svg-title" x="176" y="336" font-size="12.8" text-anchor="middle">Ritorno al Condominio</text>`;
+    body += `<text class="svg-label svg-sub" x="420" y="434" font-size="11" text-anchor="middle">Camera in ottone sezionata: girante senza magneti + bersaglio metallico</text>`;
 
-    // Calcolatore ovale Apator ELF 2 al centro
-    body += `<rect class="machine-card" x="264" y="138" width="312" height="126" rx="46"/>`;
-    body += `<rect class="machine-sub" x="302" y="160" width="194" height="58" rx="8"/>`;
-    body += `<text class="svg-label svg-temp" x="399" y="184" font-size="14" text-anchor="middle">${isCool ? '❄ 0418,6 kWh FREDDO' : '🔥 1842,4 kWh CALDO'}</text>`;
-    body += `<text class="svg-label svg-sub" x="399" y="205" font-size="11.5" text-anchor="middle">ΔT = ${isCool ? '−5,20 K' : '+7,70 K'} · Q = 0,48 m³/h</text>`;
-    body += `<circle cx="532" cy="189" r="14" fill="var(--cp-accent)"/><text class="svg-label" x="532" y="194" font-size="11" font-weight="700" style="fill:var(--cp-accent-fg)" text-anchor="middle">SET</text>`;
-    body += `<text class="svg-label svg-title" x="420" y="248" font-size="12.5" text-anchor="middle">Apator ELF 2 · Campionamento 6 s · Risol. 0,001 °C</text>`;
+    // Piastra amagnetica + 2 Bobine induttive L1 / L2 sopra la girante
+    body += `<rect class="machine-sub" x="356" y="268" width="104" height="38" rx="7"/>`;
+    body += `<circle cx="384" cy="287" r="10" fill="none" stroke="var(--cp-accent)" stroke-width="2.4"/>`;
+    body += `<circle cx="432" cy="287" r="10" fill="none" stroke="var(--cp-accent)" stroke-width="2.4"/>`;
+    body += `<text class="svg-label svg-temp" x="278" y="291" font-size="10.8" text-anchor="middle">2 Bobine L1/L2</text>`;
 
-    // Cavi sonde Pt500 saldati e uscita telelettura
-    body += pipe([[278, 116], [278, 174], [302, 174]], 'danger', 'danger', { kind: 'bus', thin: true });
-    body += pipe([[476, 324], [516, 324], [516, 256]], 'link', 'link', { kind: 'bus', thin: true });
-    body += pipe([[576, 200], [776, 200]], 'accent', 'accent', { kind: 'bus', thin: true, marker: true });
-    body += badge(712, 174, 'Telelettura condominiale', 'accent', 182);
+    // Unità elettronica integratore Apator ELF 2
+    body += `<rect class="machine-card" x="260" y="130" width="320" height="122" rx="42"/>`;
+    body += `<rect class="machine-sub" x="296" y="148" width="202" height="58" rx="8"/>`;
+    body += `<text class="svg-label svg-temp" x="397" y="172" font-size="13.8" text-anchor="middle">${isCool ? '❄ 0418,6 kWh FREDDO' : '🔥 1842,4 kWh CALDO'}</text>`;
+    body += `<text class="svg-label svg-sub" x="397" y="194" font-size="11.2" text-anchor="middle">P = Q·k·(${isCool ? '14,2−19,4' : '42,8−35,1'}) · Q = 0,48 m³/h</text>`;
+    body += `<circle cx="536" cy="177" r="14" fill="var(--cp-accent)"/><text class="svg-label" x="536" y="182" font-size="10.8" font-weight="700" style="fill:var(--cp-accent-fg)" text-anchor="middle">SET</text>`;
+    body += `<text class="svg-label svg-title" x="420" y="236" font-size="12" text-anchor="middle">Calcolatore ELF 2 · Misura ogni 6 s · Risol. 0,001 °C</text>`;
 
-    focus += organBox(0, 338, 274, 164, 130) + organBox(1, 256, 74, 274, 286) +
-      organBox(2, 258, 132, 324, 138, 46) + organBox(3, 576, 156, 224, 62);
-    pins += pin(0, 324, 356) + pin(1, 244, 92) + pin(2, 244, 200) + pin(3, 804, 200);
+    body += pipe([[276, 110], [276, 166], [296, 166]], 'danger', 'danger', { kind: 'bus', thin: true });
+    body += pipe([[491, 302], [516, 302], [516, 246]], 'link', 'link', { kind: 'bus', thin: true });
+    body += pipe([[580, 190], [784, 190]], 'accent', 'accent', { kind: 'bus', thin: true, marker: true });
+    body += badge(712, 164, 'M-Bus / Wireless M-Bus', 'accent', 184);
+
+    focus += organBox(0, 306, 264, 228, 156) + organBox(1, 252, 50, 276, 326) +
+      organBox(2, 254, 124, 332, 134, 42) + organBox(3, 580, 146, 224, 62);
+    pins += pin(0, 294, 392) + pin(1, 242, 82) + pin(2, 242, 190) + pin(3, 810, 190);
   }
 
   // 6. COLLETTORI RBM E TESTINE SERIE 306 (DISPOSIZIONE REALE: RITORNO SOPRA, MANDATA SOTTO)
@@ -534,36 +754,73 @@ export function renderComponentCutaway(machineId, modeIdx = 0, activePart = 0, s
         organBox(2, 162, 56, 540, 76) + organBox(3, 722, 104, 42, 278) + organBox(4, 158, 366, 548, 74);
       pins += pin(0, 124, 382) + pin(1, 124, 192) + pin(2, 152, 88) + pin(3, 742, 240) + pin(4, 440, 418);
     } else {
-      // Modo 3: Spaccato ingrandito singola Testina RBM 306.00.02 + Flussometro
-      body += `<rect class="machine-card" x="96" y="34" width="310" height="398" rx="18"/>`;
-      body += `<text class="svg-label svg-title" x="251" y="62" font-size="15" text-anchor="middle">Testina RBM 306.00.02 (Ritorno)</text>`;
-      body += `<rect x="196" y="84" width="110" height="24" rx="6" fill="var(--cp-danger)" fill-opacity=".26" stroke="var(--cp-danger)"/>`;
-      body += `<text class="svg-label svg-temp" x="251" y="100" font-size="11.5" text-anchor="middle">PTC 230 Vac · 2,5 W</text>`;
-      body += `<g data-recip="1" data-dx="0" data-dy="-8">` +
-        `<rect x="208" y="116" width="86" height="58" rx="10" fill="var(--cp-warning)" fill-opacity=".35" stroke="var(--cp-warning)" stroke-width="2"/>` +
-        `<text class="svg-label svg-title" x="251" y="149" font-size="12" text-anchor="middle">Cera termostatica</text>` +
-        `<rect x="152" y="142" width="26" height="14" rx="3" fill="var(--cp-danger)"/>` +
-        `<rect x="244" y="174" width="14" height="128" rx="4" fill="var(--cp-accent)"/>` +
-        `<rect x="226" y="302" width="50" height="16" rx="5" fill="var(--cp-accent)"/></g>`;
-      body += `<text class="svg-label svg-sub" x="156" y="132" font-size="11" text-anchor="middle">Finestra rossa</text>`;
-      body += `<text class="svg-label svg-sub" x="251" y="232" font-size="11.5" text-anchor="middle">Corsa 4 mm · Molla 110 N · ~3 min</text>`;
-      body += pipe([[251, 420], [251, 332], [386, 332]], 'link', 'link', { marker: true });
+      // Modo 3: Sezione interna completa di Barra Ritorno + Testina RBM 306 (sx) e Barra Mandata + Flussometro 0–4 L/min (dx)
+      body += `<rect class="machine-card" x="34" y="22" width="388" height="416" rx="16"/>`;
+      body += `<text class="svg-label svg-title" x="228" y="48" font-size="14" text-anchor="middle">Sezione Ritorno · Testina RBM 306.00.02</text>`;
 
-      body += `<rect class="machine-card" x="474" y="34" width="310" height="398" rx="18"/>`;
-      body += `<text class="svg-label svg-title" x="629" y="62" font-size="15" text-anchor="middle">Flussometro 0–4 L/min (Mandata)</text>`;
-      body += `<rect x="594" y="96" width="70" height="156" rx="10" fill="var(--cp-surface)" stroke="var(--cp-border-strong)" stroke-width="2"/>`;
+      // Testina RBM 306 sezionata sopra la barra polimerica
+      body += `<rect class="machine-sub" x="152" y="64" width="152" height="148" rx="14"/>`;
+      body += `<rect x="186" y="76" width="84" height="22" rx="5" fill="var(--cp-danger)" fill-opacity=".26" stroke="var(--cp-danger)"/>`;
+      body += `<text class="svg-label svg-temp" x="228" y="91" font-size="10.8" text-anchor="middle">PTC 230 V · 2,5 W</text>`;
+      body += `<rect x="160" y="122" width="20" height="24" rx="3" fill="var(--cp-surface)" stroke="var(--cp-border-strong)"/>`;
+      body += `<rect x="163" y="125" width="14" height="9" rx="2" fill="var(--cp-danger)"/>`;
+      body += `<text class="svg-label svg-sub" x="98" y="138" font-size="10.5" text-anchor="middle">Finestra rossa</text>`;
+      body += `<rect x="194" y="106" width="68" height="44" rx="8" fill="${cBrass}" stroke="${cBrassDark}" stroke-width="1.6"/>`;
+      body += `<text class="svg-label svg-title" x="228" y="132" font-size="11" text-anchor="middle">Cera calda</text>`;
+      body += `<path d="M174 156l12 6l-12 6l12 6l-12 6M282 156l-12 6l12 6l-12 6l12 6" fill="none" stroke="var(--cp-border-strong)" stroke-width="2"/>`;
+      body += `<rect x="180" y="196" width="96" height="16" rx="4" fill="var(--cp-text)"/>`;
+
+      // Barra superiore in polimero nero anticondensa sezionata + sede otturatore + Eurocono inferiore
+      body += `<rect x="64" y="232" width="328" height="106" rx="12" fill="var(--cp-text)"/>`;
+      body += `<rect x="76" y="246" width="304" height="78" rx="8" fill="${cWetCavity}"/>`;
+      // Setto interno con sede otturatore
+      body += `<path d="M188 324 V288 H206 V324 Z M250 324 V288 H268 V324 Z" fill="${cBrass}" stroke="${cBrassDark}"/>`;
+      // Vena fluida dal tubo pavimento -> su attraverso la sede aperta -> lungo il collettore di ritorno
+      body += pipe([[228, 424], [228, 338]], 'link', 'link', { thin: true, speed: 50 });
+      body += stream([[228, 340], [228, 272], [82, 272]], 'link', 'link', { speed: 52, width: 7.5, marker: true });
+      // Stelo + Piattello EPDM sollevato sopra la sede
+      body += `<rect x="223" y="150" width="10" height="114" rx="3" fill="${cSteel}" stroke="var(--cp-border-strong)"/>`;
+      body += `<rect x="202" y="262" width="52" height="8" rx="3" fill="${cBrass}" stroke="${cBrassDark}"/>`;
+      body += `<rect x="202" y="270" width="52" height="5" rx="2" fill="var(--cp-text)"/>`;
+      // Raccordo Eurocono G 3/4"
+      body += `<rect x="204" y="338" width="48" height="18" rx="4" fill="${cBrass}" stroke="${cBrassDark}"/>`;
+      body += `<text class="svg-label svg-temp" x="128" y="392" font-size="11" text-anchor="middle">Dal tubo pavimento</text>`;
+      body += `<text class="svg-label svg-sub" x="334" y="362" font-size="10.5" text-anchor="middle">Eurocono 3/4"</text>`;
+
+      // DESTRA: Sezione Barra Mandata + Flussometro 0–4 L/min con cono e piattello rosso
+      body += `<rect class="machine-card" x="458" y="22" width="388" height="416" rx="16"/>`;
+      body += `<text class="svg-label svg-title" x="652" y="48" font-size="14" text-anchor="middle">Sezione Mandata · Flussometro 0–4 L/min</text>`;
+
+      // Ampolla trasparente graduata + molla + piattello rosso trascinato dal flusso
+      body += `<rect x="614" y="68" width="76" height="142" rx="10" fill="var(--cp-surface)" stroke="var(--cp-border-strong)" stroke-width="2"/>`;
       for (let i = 0; i <= 4; i++) {
-        const gy = 118 + i * 28;
-        body += `<line x1="604" y1="${gy}" x2="622" y2="${gy}" stroke="var(--cp-text-muted)" stroke-width="1.5"/>` +
-          `<text class="svg-label svg-temp" x="642" y="${gy + 4}" font-size="11" text-anchor="middle">${i} L</text>`;
+        const gy = 86 + i * 26;
+        body += `<line x1="622" y1="${gy}" x2="638" y2="${gy}" stroke="var(--cp-text-muted)" stroke-width="1.5"/>` +
+          `<text class="svg-label svg-temp" x="664" y="${gy + 4}" font-size="10.5" text-anchor="middle">${i} L</text>`;
       }
-      body += `<g data-recip="1" data-dx="0" data-dy="6"><rect x="602" y="168" width="54" height="10" rx="3" fill="var(--cp-danger)"/></g>`;
-      body += `<rect class="machine-sub" x="580" y="252" width="98" height="34" rx="6"/>`;
-      body += `<text class="svg-label svg-temp" x="629" y="274" font-size="11.5" text-anchor="middle">Ghiera taratura</text>`;
-      body += pipe([[494, 332], [629, 332], [629, 420]], 'danger', 'danger', { marker: true });
+      body += `<rect x="602" y="198" width="100" height="26" rx="5" class="machine-sub"/>`;
+      body += `<text class="svg-label svg-sub" x="762" y="214" font-size="10.5" text-anchor="middle">Ghiera detentore</text>`;
 
-      focus += organBox(0, 566, 86, 126, 212) + organBox(1, 190, 286, 126, 72) + organBox(2, 138, 78, 178, 126);
-      pins += pin(0, 718, 174) + pin(1, 174, 318) + pin(2, 332, 126);
+      // Barra inferiore in polimero nero anticondensa sezionata + cono di misura calibrato
+      body += `<rect x="488" y="232" width="328" height="106" rx="12" fill="var(--cp-text)"/>`;
+      body += `<rect x="500" y="246" width="304" height="78" rx="8" fill="${cWetCavity}"/>`;
+      // Imbuto/cono calibrato attraversato dall'acqua che scende verso il tubo pavimento
+      body += `<polygon points="616,282 634,324 620,324 606,282" fill="${cBrass}" stroke="${cBrassDark}"/>`;
+      body += `<polygon points="688,282 670,324 684,324 698,282" fill="${cBrass}" stroke="${cBrassDark}"/>`;
+      body += stream([[506, 272], [652, 272], [652, 340]], 'danger', 'danger', { speed: 54, width: 7.5 });
+      body += pipe([[652, 338], [652, 424]], 'danger', 'danger', { thin: true, speed: 52, marker: true });
+
+      // Astina + Piattello rosso indicatore a 2,0 L/min + cono trascinato dal flusso
+      body += `<g data-recip="1" data-dx="0" data-dy="3">` +
+        `<rect x="622" y="134" width="32" height="8" rx="2.5" fill="var(--cp-danger)"/>` +
+        `<rect x="649" y="138" width="6" height="158" rx="2" fill="${cSteel}"/>` +
+        `<polygon points="636,294 668,294 660,308 644,308" fill="var(--cp-danger)"/></g>`;
+      body += `<rect x="628" y="338" width="48" height="18" rx="4" fill="${cBrass}" stroke="${cBrassDark}"/>`;
+      body += `<text class="svg-label svg-temp" x="556" y="392" font-size="11" text-anchor="middle">Al tubo pavimento</text>`;
+      body += `<text class="svg-label svg-sub" x="762" y="140" font-size="10.5" text-anchor="middle">Lettura ~2 L/min</text>`;
+
+      focus += organBox(0, 594, 62, 118, 280) + organBox(1, 182, 240, 96, 118) + organBox(2, 146, 58, 164, 160);
+      pins += pin(0, 730, 96) + pin(1, 82, 316) + pin(2, 326, 96);
     }
   }
 
@@ -679,7 +936,7 @@ export function renderComponentCutaway(machineId, modeIdx = 0, activePart = 0, s
       wTone, wOutTone, { thin: true, animated: true, marker: true, exchangeIdx: [1, 8] });
     body += pipe([[182, 54], [524, 54], [524, 120], [540, 120], [540, 164], [508, 164], [508, 208], [540, 208], [540, 252], [524, 252], [524, 396], [182, 396]],
       wTone, 'warning', { thin: true, animated: isInt, dim: !isInt, exchangeIdx: [2, 9] });
-    body += `<text class="svg-label svg-temp" x="276" y="34" font-size="12" text-anchor="middle">${isWarmWater ? '⚠ Acqua 25,5 °C (>24 °C: blocco comp.!)' : (isInt ? 'Acqua ~15 °C · 2650 W tot.' : 'Acqua ~15 °C · ~240 l/h (1350 W)')}</text>`;
+    body += `<text class="svg-label svg-temp" x="358" y="34" font-size="12" text-anchor="middle">${isWarmWater ? '⚠ Acqua 25,5 °C (>24 °C: blocco comp.!)' : (isInt ? 'Acqua ~15 °C · 2650 W tot.' : 'Acqua ~15 °C · ~240 l/h (1350 W)')}</text>`;
 
     // 5) Scarico condensa Ø14 con Sifone ad U verso PP32
     body += pipe([[284, 296], [284, 418], [326, 418], [326, 386], [368, 386], [368, 426], [568, 426]], 'link', 'link', { kind: 'condensate', animated: compOn || isDefrost, dim: !compOn && !isDefrost });

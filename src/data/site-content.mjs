@@ -561,34 +561,34 @@ export const SITE_CONTENT = {
       ],
       modes: [
         {
-          label: "1 · Inverno · Curva Climatica (38,6 °C)",
-          summary: "Con 5,6 °C esterni la retta climatica Domo calcola un setpoint di 38,6 °C: il regolatore PI modula l'apertura miscelando l'acqua calda condominiale (~43 °C) con il ritorno tiepido dai pavimenti (~33 °C)."
+          label: "1 · Inverno · Miscelazione PI (38,6 °C)",
+          summary: "Lo stelo lavora a corsa intermedia (~64%): nella sezione del corpo valvola vedi entrare da sinistra l'acqua calda primaria (Via A ~43 °C) attraverso la sede obliqua superiore e dal basso il ritorno pannelli (Via B ~31 °C) attraverso la gabbia forata in ottone, miscelandosi verso Via AB (38,6 °C)."
         },
         {
-          label: "2 · Estate · Vincolo Anticondensa (19 °C)",
-          summary: "L'acqua condominiale arriva a ~14 °C ma Domo fissa il riferimento a 19 °C (sempre superiore alla soglia anticondensa di 11,7 °C): la 3-vie rimescola una frazione importante del ritorno a ~23 °C per non raffreddare troppo il massetto."
+          label: "2 · Estate · Miscelazione Anticondensa (19 °C)",
+          summary: "In estate lo stelo resta più basso (~38%): riduce la luce sulla sede superiore (Via A fredda ~14 °C) e lascia più aperta la gabbia inferiore di ricircolo (Via B ~22 °C), consegnando a Via AB acqua temperata a 19,0 °C ben sopra il punto di rugiada (11,7 °C)."
         },
         {
-          label: "3 · Azionamento Termico Interno (Cera + PWM)",
-          summary: "Nella famiglia SAUTER AXT un resistore PTC scalda un cilindro di cera espansiva (corsa 4,5 mm, forza 115 N): modulando la frazione di tempo di accensione (PWM / impulsi PI), la posizione si stabilizza sul grado di miscelazione richiesto."
+          label: "3 · Sezione 1 (Chiusa NC) vs 2 (Aperta 100%)",
+          summary: "Confronto dei due finecorsa della valvola SAUTER: in «1» (NC, 0 V) la molla dell'attuatore preme giù lo stelo chiudendo col cono la sede obliqua A–AB e aprendo al 100% il ricircolo B→AB; in «2» (cera calda) lo stelo risale (+4,5 mm) aprendo al 100% A→AB e chiudendo col pistone inferiore la Via B."
         }
       ],
       parts: [
         {
-          name: "Elemento riscaldante PTC e capsula ad espansione di cera",
-          desc: "Quando il PLC alimenta l'attuatore (2,5–3 W a regime), la pastiglia PTC riscalda la cera racchiusa nel bulbo metallico: fondendo e dilatandosi genera una spinta silenziosa fino a 115–125 N senza ingranaggi né motorini soggetti a usura."
+          name: "Attuatore SAUTER AXT (PTC, capsula a cera e indicatore corsa)",
+          desc: "A tensione 0 V (stato NC) la molla interna da 105 N spinge lo stelo verso il basso chiudendo la via primaria A. Alimentando il resistore PTC (impulsi PWM dal PLC), la cera si dilata comprimendo la molla dell'attuatore: la calotta superiore si solleva e libera gradualmente lo stelo della valvola."
         },
         {
-          name: "Molla di richiamo e indicatore superiore di corsa",
-          desc: "Nelle versioni Normalmente Chiuse (NC), togliendo alimentazione la cera cede calore all'aria e la molla elicoidale riporta lo stelo in chiusura in circa 3,5–4,5 minuti; il cappuccio superiore rende visibile l'escursione meccanica."
+          name: "Premistoppa esagonale in ottone, O-ring e stelo coassiale inox",
+          desc: "Avvitato nel collo superiore della valvola con tenuta O-ring: guida lo stelo in acciaio inox (corsa 4,5 mm) su cui sono calettati solidalmente sia l'otturatore conico superiore (per la Via A) sia il pistone inferiore (per la Via B)."
         },
         {
-          name: "Corpo valvola miscelatrice in ottone a 3 porte (A + B → AB)",
-          desc: "L'otturatore conico varia in modo complementare la luce della porta primaria A (dalla rete condominiale) e della porta di ricircolo B (dal ritorno pannelli), consegnando alla bocca AB (verso la pompa Taco) una portata costante a temperatura regolata."
+          name: "Setto obliquo (Sede A) e gabbia inferiore in ottone (Sede B → AB)",
+          desc: "Quando lo stelo scende (Posizione 1 · NC), il cono chiude il foro sul setto obliquo sbarrando Via A mentre il pistone inferiore apre le finestre della gabbia (100% ricircolo B→AB). Quando lo stelo sale (Posizione 2), si apre Via A→AB e il pistone inferiore chiude Via B. Nelle posizioni intermedie PI i due flussi si sommano nella camera centrale."
         },
         {
           name: "Retroazione dalla sonda NTC di mandata e algoritmo PI",
-          desc: "La sonda NTC immersa nel pozzetto subito sotto la pompa Taco legge l'effetto reale della miscelazione (es. 30,7 °C): il PLC calcola l'errore rispetto al setpoint e aggiorna l'azione Proporzionale (Bp=50) + Integrale (Ti=300 s)."
+          desc: "La sonda NTC immersa nel pozzetto subito a valle misura la temperatura effettiva dell'acqua miscelata su Via AB: il PLC P13 confronta il valore col setpoint e modula il duty-cycle PWM (Banda P=50, Ti=300 s)."
         }
       ],
       logic: [
