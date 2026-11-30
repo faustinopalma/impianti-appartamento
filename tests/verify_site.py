@@ -173,7 +173,11 @@ def main():
                     assert page.locator(f'#photo-chapter [data-board="{board}"]').get_attribute('aria-pressed') == 'true'
                     page.wait_for_function("document.querySelector('#board-image').naturalWidth >= 2000")
                     page.locator('#board-zoom').click()
-                    assert page.locator('.board-frame').evaluate('el => el.scrollWidth > el.clientWidth')
+                    viewer = page.locator('#board-viewer')
+                    assert viewer.evaluate('el => el.matches(":modal") && el.clientWidth === innerWidth && el.clientHeight === innerHeight')
+                    assert page.locator('#board-full-image').get_attribute('alt') == page.locator('#board-image').get_attribute('alt')
+                    page.locator('#board-full-image').click()
+                    assert not viewer.is_visible()
                     assert len(page.context.pages) == 1
                     page.locator('#board-to-map').click()
             page.locator('#sg-back-overview').click()
@@ -397,9 +401,35 @@ def main():
         page.locator('#chapter-tab').click()
         page.locator('#photo-chapter [data-board="parts"]').click()
         assert page.locator('#board-image').is_visible()
+        page.locator('#board-image').click()
+        assert page.locator('#board-viewer').bounding_box() == {'x': 0, 'y': 0, 'width': 390, 'height': 844}
+        page.keyboard.press('Escape')
+        assert not page.locator('#board-viewer').is_visible()
+        touch = browser.new_page(viewport={'width': 390, 'height': 844}, has_touch=True, is_mobile=True)
+        touch.goto(INDEX_URI + '#foto')
+        touch.locator('#photo-chapter [data-board="plc-p14"]').tap()
+        touch.locator('#board-image').tap()
+        touch.locator('#board-full-image').tap()
+        assert touch.locator('#board-pan').evaluate('el => el.scrollWidth > el.clientWidth && el.scrollTop > 0')
+        touch.locator('#board-dismiss').tap()
+        assert not touch.locator('#board-viewer').is_visible()
+        touch.close()
         assert not page.locator('#orientation').is_visible()
         page.locator('#board-to-map').click()
         assert page.locator('#orientation').is_visible()
+        page.set_viewport_size({'width': 1440, 'height': 900})
+        assert page.locator('#chapter-tab').inner_text() == '📷 6 · Foto'
+        for kind in ['collettore', 'plc']:
+            for floor in [13, 14]:
+                board = f'{kind}-p{floor}'
+                page.locator('#chapter-tab').click()
+                page.locator(f'#photo-chapter [data-board="{board}"]').click()
+                page.wait_for_function(
+                    """name => { const img = document.querySelector('#board-image');
+                    return img.currentSrc.endsWith('/' + name + '.webp') && img.complete && img.naturalWidth >= 2000; }""",
+                    arg=board)
+                page.locator('#board-to-map').click()
+                assert page.locator(f'#viewport svg[data-diagram="piano{floor}"]').is_visible()
 
         assert not errors, f'Errori JS rilevati: {errors}'
         print('VERIFICA COMPLETA MS EDGE SUPERATA: 5 Viste Drill-Down (Insieme, Cavedio, P13, P14, Controllo), 12 spaccati interni, 0 incroci e 0 sovrapposizioni OK!', flush=True)

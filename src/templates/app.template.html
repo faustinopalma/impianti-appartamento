@@ -236,11 +236,13 @@ dialog::backdrop{background:var(--cp-overlay)}
 #photo-chapter h1{margin:0 0 8px}
 #photo-chapter figure{margin:12px 0;background:var(--cp-surface);border:1px solid var(--cp-border);border-radius:10px;padding:12px}
 #photo-chapter figcaption{margin-bottom:10px;color:var(--cp-text-muted)}
-.board-frame{overflow:auto}
 .board-frame button{display:block;width:100%;padding:0;border:0;cursor:zoom-in}
-.board-frame button[aria-pressed=true]{width:max-content;cursor:zoom-out}
 .board-frame img{display:block;width:100%;height:auto}
-.board-frame button[aria-pressed=true] img{width:auto;max-width:none}
+#board-viewer{inset:0;margin:0;width:100%;height:100dvh;max-width:none;max-height:none;border:0;border-radius:0}
+#board-pan{width:100%;height:100%;overflow:auto;overscroll-behavior:contain}
+#board-full-image{display:block;width:100%;height:100%;object-fit:contain;cursor:zoom-out}
+#board-pan.detail #board-full-image{width:auto;height:auto;min-width:100%;min-height:100%}
+#board-dismiss{position:absolute;top:max(8px,var(--safe-top));right:max(8px,var(--safe-right));min-height:44px}
 body:has(#photo-chapter:not([hidden])) .season-group{display:none}
 @media(max-width:1380px){.brand{display:none}}
 @media(max-width:1023px),(max-height:579px){
@@ -280,7 +282,7 @@ body:has(#photo-chapter:not([hidden])) .season-group{display:none}
     <button type="button" data-step="2" id="step-tab-2"></button>
     <button type="button" data-step="3" id="step-tab-3"></button>
     <button type="button" data-step="4" id="step-tab-4"></button>
-    <button type="button" id="chapter-tab" data-copy="photos"></button>
+    <button type="button" id="chapter-tab"></button>
   </nav>
   <div class="spacer"></div>
   <div class="season-group" role="group" data-aria="season">
@@ -333,18 +335,27 @@ body:has(#photo-chapter:not([hidden])) .season-group{display:none}
   </section>
 </main>
 <section id="photo-chapter" aria-labelledby="gallery-title" hidden>
-  <h1 id="gallery-title" tabindex="-1" data-copy="boards"></h1>
+  <h1 id="gallery-title" tabindex="-1" data-copy="galleryTitle"></h1>
   <p data-copy="boardIntro"></p>
-  <div class="room-subbar" role="group" data-aria="boards">
+  <div class="room-subbar" role="group" data-aria="galleryTitle">
     <button type="button" data-board="flow" data-copy="flowBoard"></button>
     <button type="button" data-board="parts" data-copy="partsBoard"></button>
+    <button type="button" data-board="collettore-p13" data-copy="manifold13"></button>
+    <button type="button" data-board="collettore-p14" data-copy="manifold14"></button>
+    <button type="button" data-board="plc-p13">EVCO · P13</button>
+    <button type="button" data-board="plc-p14">EVCO · P14</button>
   </div>
   <figure>
     <figcaption id="board-caption"></figcaption>
-    <div class="board-frame"><button type="button" id="board-zoom" aria-pressed="false" data-aria="zoomIn"><img id="board-image" alt=""></button></div>
+    <div class="board-frame"><button type="button" id="board-zoom" aria-haspopup="dialog" aria-controls="board-viewer" data-aria="zoomIn"><img id="board-image" alt=""></button></div>
   </figure>
-  <button type="button" id="board-to-map" data-copy="shaftMap"></button>
+  <button type="button" id="board-to-map"></button>
 </section>
+
+<dialog id="board-viewer" data-aria="galleryTitle">
+  <div id="board-pan"><img id="board-full-image" alt=""></div>
+  <button type="button" id="board-dismiss" data-copy="close"></button>
+</dialog>
 
 <footer>
   <div class="legend-items" id="legend"></div>
@@ -462,7 +473,15 @@ body:has(#photo-chapter:not([hidden])) .season-group{display:none}
     how: ['Come funziona in questa vista', 'How it works in this view', '本视图中的工作原理'],
     boards: ['Tavole fotografiche del cavedio', 'Annotated service shaft photos', '管井实景标注图'],
     photos: ['Foto', 'Photos', '照片'],
-    boardIntro: ['Nel cavedio, i richiami sulla foto collegano lo schema ai tubi e agli strumenti del modulo 13.2. Seleziona una tavola e tocca la foto per leggere i dettagli.', 'The annotations connect the diagram to the pipes and instruments of unit 13.2 in the service shaft. Choose a view and tap the photo to inspect the details.', '照片标注将示意图与管井中 13.2 号模块的管道和仪表对应起来。选择一张标注图，点按照片即可放大查看细节。'],
+    galleryTitle: ['L’impianto in foto', 'The system in photos', '系统实景图'],
+    boardIntro: ['Segui i tubi nel cavedio, confronta i collettori dei due piani e individua ingressi e uscite sui regolatori EVCO. Tocca una foto per ingrandirla.', 'Trace the pipes in the service shaft, compare the two floor manifolds and locate the inputs and outputs on the EVCO controllers. Tap a photo to enlarge it.', '沿管井中的管道查看水流，对比两个楼层的分集水器，并辨认 EVCO 控制器的输入输出端子。点按照片即可放大。'],
+    manifold13: ['Collettore · P13', 'Manifold · P13', '分集水器 · P13'],
+    manifold14: ['Collettore · P14', 'Manifold · P14', '分集水器 · P14'],
+    manifold13Key: ['Piano 13 · Sette circuiti e attacchi a sinistra. I dettagli mostrano la scala dei flussometri e la targhetta di una testina.', 'Floor 13 · Seven circuits, connected on the left. The details show the flowmeter scale and an actuator label. Photo annotations in Italian.', '13 层：七条回路，接口在左侧。细节图展示流量计刻度和执行器铭牌。图中标注为意大利语。'],
+    manifold14Key: ['Piano 14 · Cinque circuiti e attacchi a destra. T1 indica il termometro di mandata, T2 quello di ritorno.', 'Floor 14 · Five circuits, connected on the right. T1 marks the supply thermometer and T2 the return thermometer. Photo annotations in Italian.', '14 层：五条回路，接口在右侧。T1 为供水温度计，T2 为回水温度计。图中标注为意大利语。'],
+    plc13Key: ['Piano 13 · Sul frontale EVCO si distinguono i gruppi di morsetti; il dettaglio della fila inferiore mostra il bus e gli ingressi per i segnali di campo.', 'Floor 13 · The front view identifies the EVCO terminal groups. The lower-row detail shows the bus and field inputs. Photo annotations in Italian.', '13 层：正面图标出 EVCO 端子组，下排端子特写展示通信总线和现场输入。图中标注为意大利语。'],
+    plc14Key: ['Piano 14 · I dettagli del regolatore EVCO mostrano il bus e gli ingressi in basso e i gruppi delle uscite a relè in alto.', 'Floor 14 · The close-ups show the EVCO bus and inputs below and the relay output groups above. Photo annotations in Italian.', '14 层：特写展示 EVCO 控制器下方的总线与输入端子，以及上方的继电器输出组。图中标注为意大利语。'],
+    floorMap: ['Vai allo schema del piano {0}', 'View the floor {0} diagram', '查看 {0} 层示意图'],
     shaftMap: ['Vai allo schema del cavedio', 'View the shaft diagram', '查看管井示意图'],
     flowBoard: ['Percorso dei flussi sulla foto', 'Flow paths on the photo', '实景水流路径图'],
     flowKey: ['Segui il ritorno ③ fino al bivio R e poi verso M oppure H4.', 'Follow return line ③ to junction R, then towards M or H4.', '沿回水管 ③ 到达分流点 R，再追踪通往 M 或 H4 的支路。'],
@@ -535,6 +554,14 @@ body:has(#photo-chapter:not([hidden])) .season-group{display:none}
     if ($('site-language').parentElement !== slot) slot.append($('site-language'));
   }
   const MACRO_STEPS = ['insieme', 'cavedio', 'piano13', 'piano14', 'controllo'];
+  const photoBoards = {
+    flow: { file: 'cavedio-flussi', caption: 'flowKey' },
+    parts: { file: 'cavedio-componenti-temperature', caption: 'partsKey' },
+    'collettore-p13': { floor: 13, caption: 'manifold13Key' },
+    'collettore-p14': { floor: 14, caption: 'manifold14Key' },
+    'plc-p13': { floor: 13, caption: 'plc13Key' },
+    'plc-p14': { floor: 14, caption: 'plc14Key' }
+  };
 
   const state = {
     step: 0, // Home Page predefinita: Livello 0 · Vista d'Insieme a Blocchi
@@ -695,6 +722,7 @@ body:has(#photo-chapter:not([hidden])) .season-group{display:none}
     $('photo-chapter').hidden = !state.board;
     $('main-layout').hidden = Boolean(state.board);
     document.querySelector('footer').hidden = Boolean(state.board);
+    $('chapter-tab').textContent = `📷 ${compact ? '' : '6 · '}${tr('photos')}`;
     $('chapter-tab').setAttribute('aria-pressed', String(Boolean(state.board)));
     for (let i = 0; i < MACRO_STEPS.length; i++) {
       const btn = $(`step-tab-${i}`);
@@ -704,13 +732,14 @@ body:has(#photo-chapter:not([hidden])) .season-group{display:none}
     }
 
     if (state.board) {
-      const flow = state.board === 'flow';
-      const suffix = lang === 'it' ? '' : `-${lang}`;
-      $('board-image').src = `media/cavedio-${flow ? 'flussi' : 'componenti-temperature'}${suffix}.webp`;
-      $('board-image').alt = tr(flow ? 'flowBoard' : 'partsBoard');
-      $('board-caption').textContent = tr(flow ? 'flowKey' : 'partsKey');
+      const { file, floor, caption } = photoBoards[state.board];
+      const suffix = !floor && lang !== 'it' ? `-${lang}` : '';
+      $('board-image').src = `media/${file || state.board}${suffix}.webp`;
+      $('board-caption').textContent = tr(caption);
+      $('board-to-map').textContent = floor ? tr('floorMap', floor) : tr('shaftMap');
       for (const btn of $('photo-chapter').querySelectorAll('[data-board]')) {
         btn.setAttribute('aria-pressed', String(btn.dataset.board === state.board));
+        if (btn.dataset.board === state.board) $('board-image').alt = btn.textContent;
       }
     }
     const subItems = (U.floorSubbars && U.floorSubbars[st.navTab]) || null;
@@ -1225,7 +1254,6 @@ body:has(#photo-chapter:not([hidden])) .season-group{display:none}
     if (location.protocol.startsWith('http')) {
       history[entering ? 'pushState' : 'replaceState']({ stepIdx: state.step, board }, '', '#foto');
     }
-    $('board-zoom').setAttribute('aria-pressed', 'false');
     render();
     if (entering) $('gallery-title').focus();
   }
@@ -1234,12 +1262,32 @@ body:has(#photo-chapter:not([hidden])) .season-group{display:none}
     btn.addEventListener('click', () => showBoard(btn.dataset.board));
   }
   $('board-to-map').addEventListener('click', () => {
-    goToStepById('cavedio');
-    $(portraitNotice.matches ? 'chapter-tab' : 'step-tab-1').focus();
+    const floor = photoBoards[state.board].floor;
+    const step = floor ? `piano${floor}` : 'cavedio';
+    goToStepById(step);
+    $(portraitNotice.matches ? 'chapter-tab' : `step-tab-${MACRO_STEPS.indexOf(step)}`).focus();
   });
-  $('board-zoom').addEventListener('click', e => {
-    const btn = e.currentTarget;
-    btn.setAttribute('aria-pressed', String(btn.getAttribute('aria-pressed') !== 'true'));
+  $('board-zoom').addEventListener('click', () => {
+    $('board-pan').classList.remove('detail');
+    $('board-full-image').src = $('board-image').src;
+    $('board-full-image').alt = $('board-image').alt;
+    $('board-viewer').showModal();
+  });
+  $('board-dismiss').addEventListener('click', () => $('board-viewer').close());
+  $('board-full-image').addEventListener('click', e => {
+    if (e.pointerType === 'mouse') {
+      $('board-viewer').close();
+      return;
+    }
+    const pan = $('board-pan');
+    const img = e.currentTarget;
+    const bounds = img.getBoundingClientRect();
+    const scale = Math.min(bounds.width / img.naturalWidth, bounds.height / img.naturalHeight);
+    if (pan.classList.toggle('detail') && scale > 0) {
+      const x = (e.clientX - bounds.left - (bounds.width - img.naturalWidth * scale) / 2) / scale;
+      const y = (e.clientY - bounds.top - (bounds.height - img.naturalHeight * scale) / 2) / scale;
+      pan.scrollTo(x - pan.clientWidth / 2, y - pan.clientHeight / 2);
+    }
   });
   for (let i = 0; i < MACRO_STEPS.length; i++) {
     $(`step-tab-${i}`).addEventListener('click', () => {
@@ -1412,6 +1460,7 @@ body:has(#photo-chapter:not([hidden])) .season-group{display:none}
   });
 
   window.addEventListener('popstate', e => {
+    if ($('board-viewer').open) $('board-viewer').close();
     if (state.activeMachine) { closeMachineToMap(true); return; }
     state.board = location.hash === '#foto' ? e.state?.board || 'flow' : null;
     if (typeof e.state?.stepIdx === 'number') {
