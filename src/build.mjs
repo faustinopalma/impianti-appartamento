@@ -2,6 +2,8 @@ import { readFileSync, writeFileSync, mkdirSync, rmSync, existsSync } from 'node
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { SITE_CONTENT } from './data/site-content.mjs';
+import { localizedContent } from './data/content-locales.mjs';
+import { localizeDiagram } from './diagram-locales.mjs';
 import { mapStyle, renderApartmentMap, createFlowAnimator } from './apartment-maps.mjs';
 import { renderRoomView } from './room-views.mjs';
 import { renderComponentCutaway } from './component-cutaways.mjs';
@@ -17,9 +19,20 @@ for (const [nodeId, node] of Object.entries(graph.nodes)) {
 }
 
 const template = readFileSync(path.join(root, 'src', 'templates', 'app.template.html'), 'utf8');
+const serialize = value => JSON.stringify(value).replaceAll('<', '\\u003c');
+const editions = Object.fromEntries(['en', 'zh-CN'].map(lang => [lang, localizedContent(SITE_CONTENT, lang)]));
+const diagramLocaleSource = readFileSync(path.join(root, 'src', 'diagram-locales.mjs'), 'utf8')
+  .replace(/^export (?=(?:function|const) )/gm, '');
+const localeHelpers = `const contentEditions = ${serialize(editions)};
+  const localizedContent = (original, language) => language === 'it' ? original : contentEditions[language];
+  const localizeDiagram = (() => {
+    ${diagramLocaleSource}
+    return localizeDiagram;
+  })();`;
 const html = template
   .replace('{{MAP_STYLE}}', mapStyle)
-  .replace('{{CONTENT}}', JSON.stringify(SITE_CONTENT).replaceAll('<', '\\u003c'))
+  .replace('{{CONTENT}}', () => serialize(SITE_CONTENT))
+  .replace('{{LOCALE_HELPERS}}', () => localeHelpers)
   .replace('{{ROOM_RENDERER}}', renderRoomView.toString())
   .replace('{{MAP_RENDERER}}', renderApartmentMap.toString())
   .replace('{{CUTAWAY_RENDERER}}', renderComponentCutaway.toString())
@@ -36,7 +49,7 @@ mkdirSync(diagDir, { recursive: true });
 writeFileSync(path.join(docsDir, 'index.html'), html, 'utf8');
 writeFileSync(path.join(docsDir, '.nojekyll'), '', 'utf8');
 
-// Esporta le 2 versioni vettoriali SVG standalone senza incroci con colori risolti per Inkscape
+// Le copie italiane mantengono gli URL storici; le traduzioni sono in sottocartelle.
 const lightBlock = template.split('html[data-theme="dark"]')[0];
 const colours = Object.fromEntries([...lightBlock.matchAll(/--cp-([\w-]+):\s*([^;]+);/g)].map(m => [m[1], m[2].trim()]));
 
@@ -61,7 +74,11 @@ for (const [stepId, fileName] of [
       if (!colours[key]) throw new Error(`Variabile colore mancante: --cp-${key}`);
       return colours[key];
     });
-  writeFileSync(path.join(diagDir, fileName), rawSvg, 'utf8');
+  for (const language of ['it', 'en', 'zh-CN']) {
+    const dir = language === 'it' ? diagDir : path.join(diagDir, language);
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(path.join(dir, fileName), localizeDiagram(rawSvg, language), 'utf8');
+  }
 }
 
 console.log(`Build completata: ${Object.keys(graph.nodes).length} nodi grafo, ${Object.keys(SITE_CONTENT.machines).length} spaccati interni, 13 viste gerarchiche a drill-down (5 macro + 8 locali reali, 0 incroci) generate in docs/index.html.`);

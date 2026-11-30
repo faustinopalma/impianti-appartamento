@@ -339,6 +339,52 @@ def main():
         assert page.locator('#viewport svg[data-diagram="piano13"]').count() == 1
         assert page.locator('#viewport .highlighted').count() >= 1
 
+        # Cambio lingua a caldo: conserva vista e stagione; localizza anche le tavole.
+        page.locator('#step-tab-1').click()
+        page.locator('#season-winter').click()
+        italian_title = page.locator('#step-heading').inner_text()
+        italian_map = page.locator('#viewport svg text').all_text_contents()
+        for language in ['en', 'zh-CN', 'it']:
+            page.locator('#step-tab-1').click()
+            page.locator('#season-winter').click()
+            page.select_option('#site-language', language)
+            assert page.locator('html').get_attribute('lang') == language
+            assert page.locator('#viewport svg[data-diagram="cavedio"]').count() == 1
+            assert page.locator('#season-winter').get_attribute('aria-pressed') == 'true'
+            assert (page.locator('#step-heading').inner_text() == italian_title) == (language == 'it')
+            assert (page.locator('#viewport svg text').all_text_contents() == italian_map) == (language == 'it')
+            suffix = '' if language == 'it' else '-' + language
+            for link in page.locator('#sg-photos a').all():
+                href = link.get_attribute('href')
+                assert href.endswith(f'{suffix}.webp') and (ROOT / 'docs' / href).is_file()
+            if language != 'it':
+                def check_labels(context):
+                    result = page.evaluate(OVERLAP_CHECK_JS)
+                    assert result['ok'], f"{language} {context}: {result.get('clashes', result)}"
+
+                for tab in range(5):
+                    page.locator(f'#step-tab-{tab}').click()
+                    substeps = page.locator('#room-subbar button[data-drill-step]').evaluate_all(
+                        'buttons => buttons.map(b => b.dataset.drillStep)') if tab in (2, 3) else []
+                    for step in substeps or [None]:
+                        if step:
+                            page.locator(f'#room-subbar [data-drill-step="{step}"]').click()
+                        for season in ['winter', 'summer', 'peak']:
+                            page.locator(f'#season-{season}').click()
+                            check_labels((step or tab, season))
+                page.locator('#step-tab-1').click()
+                page.locator('#viewport [data-open-machine="valvola_sauter"]').first.click()
+                for mid in machine_ids:
+                    page.select_option('#ms-select', mid)
+                    for index, mode in enumerate(page.locator('#ms-modes button').all()):
+                        mode.click()
+                        check_labels((mid, index))
+                page.keyboard.press('Escape')
+        page.select_option('#site-language', 'zh-CN')
+        page.reload()
+        assert page.locator('#site-language').input_value() == 'zh-CN'
+        page.select_option('#site-language', 'it')
+
         # 6. Verifica viewport mobile landscape (780x390) e avviso rotazione portrait (390x844)
         page.set_viewport_size({'width': 780, 'height': 390})
         assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth + 1')

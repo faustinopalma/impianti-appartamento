@@ -3,7 +3,9 @@
 - **Applicazione interattiva pubblicata (GitHub Pages):** <https://faustinopalma.github.io/impianti-appartamento/>
 - **Anteprima locale offline:** apri `docs/index.html` in Microsoft Edge (rigenerabile con `npm run build`).
 
-Applicazione web single-screen in italiano per esplorare l’impianto termico, aeraulico, elettrico e di controllo dell’abitazione su due livelli (**Piano 13 inferiore** e **Piano 14 superiore**), organizzata in **4 livelli progressivi di drill-down semantico** con **0 incroci certificati matematicamente** su tutte le 13 viste nei 3 regimi stagionali (`Inverno`, `Estate · Deumidifica`, `Estate · Integrazione`):
+Il selettore **Italiano · 简体中文 · English** cambia la lingua anche offline. Alla prima apertura il sito usa l’italiano. Le due tavole del cavedio si aprono nella lingua scelta; i ritagli fotografici dei manuali restano nella lingua del costruttore e hanno didascalie tradotte.
+
+L’applicazione permette di esplorare l’impianto termico, aeraulico, elettrico e di controllo dell’abitazione su due livelli (**Piano 13 inferiore** e **Piano 14 superiore**), organizzati in **4 livelli di dettaglio** su 13 viste e 3 regimi stagionali (`Inverno`, `Estate · Deumidifica`, `Estate · Integrazione`):
 
 1. **Livello 0 — Vista d’Insieme a Blocchi (`Insieme`):** i 5 blocchi funzionali (`Rete Condominiale`, `① Cavedio Tecnico`, `② Piano 14`, `③ Piano 13`, `④ Sistema di Controllo`) mostrano a colpo d’occhio le linee d’acqua miscelata, d’acqua refrigerata diretta e i bus di comunicazione, conducendo con un clic a ciascun sottosistema.
 2. **Livello 1 — Cavedio Tecnico, Schemi Concettuali dei Piani e Sistema di Controllo:**
@@ -20,3 +22,5 @@ Applicazione web single-screen in italiano per esplorare l’impianto termico, a
 - `tests/` — suite di validazione topologica e vincoli privacy/tema (`npm test`) e collaudo end-to-end in Microsoft Edge esterno su tutte le 13 viste, i 3 regimi stagionali e i 12 spaccati (`npm run verify`).
 
 Fotografie, certificazioni e manuali originali restano nell’archivio locale escluso da `.gitignore`.
+
+La build include le traduzioni nella pagina e genera anche gli SVG in `docs/diagrams/en` e `docs/diagrams/zh-CN`. Per aggiornare le sole tavole fotografiche tradotte, usare `src/localize-boards.py --inkscape "<percorso a inkscape>"` con Pillow e i due master SVG locali in `schemi/`. L’esportazione riutilizza i pixel delle foto già pubblicate, mantenendo le mascherature.

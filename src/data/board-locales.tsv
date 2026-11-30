@@ -1,0 +1,78 @@
+ACQUA SANITARIA	DOMESTIC WATER	生活用水
+Cavedio 13.2 | I flussi sui tubi reali	Service shaft 13.2 | Following the actual pipes	13.2 设备井｜沿实物管道查看水流
+Riferimenti verificati sulle targhette degli attacchi. Le parti mascherate sono segnalate.	Connection labels match the pipe tags. Hidden sections are marked.	接口编号已对照管道标牌核实；图中标出了遮挡段。
+Foto originale integrale • frecce = verso del flusso • colori = identificazione dei rami	Full front view • arrows show flow direction • colours identify pipe branches	正面全景 • 箭头表示流向 • 颜色区分支路
+Gli attacchi inferiori e quelli a destra proseguono fuori dall’inquadratura verso utenze e centrale.	The connections at the bottom and on the right continue to the apartment and the central plant.	下方和右侧的接口延伸至画面外，通往住户末端和中央机房。
+I QUATTRO ATTACCHI TERMICI	FOUR HYDRONIC CONNECTIONS	四个供暖制冷接口
+Da sinistra a destra, in basso nella foto:	At the bottom, from left to right:	照片下方，从左至右：
+Mandata deumidificatore	Dehumidifier supply	除湿机供水
+Dal tubo superiore, attraverso la	From the upper pipe, through the	从上方管道经 TECH 阀
+valvola TECH, verso la batteria ad acqua.	TECH valve to the water coil.	流向除湿机水盘管。
+Mandata pannelli	Radiant floor supply	地板辐射回路供水
+Dal raccordo M la miscela scende	From M, mixed water flows down	从 M 点流出的混合水向下
+alla Taco e prosegue verso i pavimenti.	to the Taco pump and on to the floors.	经 Taco 泵输送到地板回路。
+Ritorno pannelli	Radiant floor return	地板辐射回路回水
+Si biforca poco sopra l’attacco, in R.	The return splits just above the port at R.	回水在接口略上方的 R 点分流。
+Il ramo anteriore risale fino a M.	The front branch rises to M.	前侧支路向上通至 M。
+Ritorno deumidificatore	Dehumidifier return	除湿机回水
+In H4 si unisce al ramo posteriore del 3.	At H4 it joins the rear branch from ③.	在 H4 与 ③ 的后侧支路汇合。
+Da qui l’acqua torna al condominio.	From here it returns to the central plant.	随后流回楼宇集中系统。
+DUE RACCORDI A QUOTE DIVERSE	TWO JUNCTIONS AT DIFFERENT HEIGHTS	两个不同高度的连接点
+R · biforcazione del ritorno pannelli.	R · radiant floor return splits here.	R · 地板回水在此分流。
+Davanti: il ramo sale e curva verso M.	Front: the pipe rises and bends towards M.	前侧：向上弯至 M 点。
+Dietro: il ramo scostato a destra sale a H4.	Rear: offset to the right, it rises to H4.	后侧：线条略向右错开，向上通至 H4。
+H4 · confluenza con il ritorno del 4.	H4 · junction with the return from ④.	H4 · 与 ④ 的回水汇合。
+Solo da qui i due ritorni proseguono insieme	From this point the returns flow together	两股回水从这里开始合流，
+verso HR, ELF 2 e l’uscita condominiale.	to HR, ELF 2 and the central plant.	经 HR 和 ELF 2 返回集中系统。
+COMPONENTI	COMPONENTS	设备与管件
+SAUTER · valvola a due vie	SAUTER · two-way valve	SAUTER · 二通阀
+Innesto del ponte · qui inizia la miscela	Bridge connection · mixing starts here	连接点 · 水流在此混合
+TECH · valvola ramo deumidificatore	TECH · dehumidifier branch valve	TECH · 除湿机支路阀
+Taco ES2 · pompa sulla mandata	Taco ES2 · pump on the supply side	Taco ES2 · 供水侧循环泵
+Apator ELF 2 · contatore termico	Apator ELF 2 · thermal energy meter	Apator ELF 2 · 热量表
+DAL BLU AL TURCHESE	FROM BLUE TO TURQUOISE	从蓝色到青绿色
+A → M: scorre ancora acqua primaria.	A → M: this is still primary water.	A → M：此段仍为一次侧水。
+In M arriva anche la quota ricircolata da R.	At M it meets the water recirculated from R.	在 M 点与来自 R 的再循环水混合。
+Da M la Taco invia la miscela ai pannelli.	The Taco sends the mixture to the floor loops.	Taco 泵将混合水送往地板回路。
+Ramo posteriore: linea continua, scostata a destra.	Rear branch: solid line offset to the right.	后侧支路：以略向右错开的实线表示。
+Acqua sanitaria: fuori dal circuito termico.	Domestic water has its own separate circuit.	生活用水属于独立回路。
+Cavedio tecnico | Componenti e punti di misura	Service shaft | Components and temperature sensors	设备井｜设备与测温点
+Le sigle sulla foto rimandano alla legenda. I tre richiami T identificano le misure di temperatura dell’acqua.	Match the labels on the photo with the key. T1, T2 and T3 mark water temperature measurements.	按照片标记查看右侧说明。T1、T2、T3 标出三个水温测点。
+Valvola a due vie SAUTER	SAUTER two-way valve	SAUTER 二通阀
+Dosa l’acqua primaria che raggiunge M.	Controls primary flow into mixing point M.	调节流入混水点 M 的一次侧流量。
+Valvola TECH	TECH valve	TECH 阀
+Apre il ramo diretto alle batterie dei deumidificatori.	Opens the direct supply to the dehumidifier coils.	开启通往除湿机水盘管的直供支路。
+Circolatore Taco ES2	Taco ES2 circulation pump	Taco ES2 循环泵
+Spinge la miscela nella mandata ② ai pannelli.	Pumps mixed water through ② to the radiant floors.	经供水口 ② 将混合水送至地板回路。
+Contatore di energia Apator ELF 2	Apator ELF 2 thermal energy meter	Apator ELF 2 热量表
+Calcola l’energia da portata e differenza T1–T2.	Uses flow rate and the T1–T2 temperature difference.	根据流量及 T1 与 T2 的温差计算能量。
+Morsettiera	Electrical terminal box	接线端子箱
+Raccoglie i collegamenti elettrici del modulo.	Houses the module’s electrical connections.	汇集本模块的电气接线。
+Valvole del circuito primario	Primary circuit isolation valves	一次侧隔断阀
+Isolano la mandata (in alto) e il ritorno condominiale.	Isolate the building supply (top) and return.	分别隔断楼宇供水（上方）与回水。
+Biforcazione del ritorno ③	Return split on ③	回水 ③ 的分流点
+Il ramo anteriore va a M; quello posteriore a H4.	The front branch goes to M; the rear branch to H4.	前侧支路通往 M，后侧支路通往 H4。
+Raccordo di miscelazione	Mixing junction	混水接点
+Unisce la primaria dosata e il ritorno ricircolato.	Mixes metered-in primary water with recirculated water.	经阀门调节的一次侧水与再循环回水在此混合。
+Confluenza dei ritorni	Return junction	回水汇合点
+Il ramo posteriore riceve ④ e prosegue verso ELF 2.	The rear branch joins ④ and continues to ELF 2.	后侧支路与 ④ 汇合后通往 ELF 2。
+Possibile termostato di sicurezza	Possible safety thermostat	可能的安全温控开关
+Sopra la Taco: possibile protezione da sovratemperatura.	Above the Taco: may provide overtemperature protection.	位于 Taco 泵上方，可能用于超温保护。
+Identificazione da confermare dalla sigla sul pezzo.	Confirm its identity from the marking on the part.	需核对部件标识才能确认。
+Valvole dei quattro rami inferiori	Valves on the four lower connections	下方四个接口的阀门
+① e ②: mandate a deumidificatori e pannelli.	① and ②: dehumidifier and radiant floor supplies.	① 除湿机供水，② 地板回路供水。
+③ e ④: ritorni da pannelli e deumidificatori.	③ and ④: radiant floor and dehumidifier returns.	③ 地板回路回水，④ 除湿机回水。
+Circuito sanitario separato	Separate domestic water circuit	独立的生活用水回路
+Il contatore a ghiera blu misura il volume d’acqua.	The blue-ringed meter measures water volume.	蓝色表圈的水表计量用水量。
+Le valvole rosse intercettano le linee sanitarie.	The red valves isolate the domestic water lines.	红色阀门用于隔断生活用水管道。
+Dove viene misurata la temperatura	Where water temperature is measured	水温测点
+Mandata condominiale · Pt500	Building supply · Pt500	楼宇供水 · Pt500
+Nel pozzetto sull’ingresso, prima della SAUTER.	In the inlet sensor pocket before the SAUTER valve.	位于入口处、SAUTER 阀前的测温套管内。
+È la temperatura dell’acqua fornita dal condominio.	Measures the incoming primary water temperature.	测量来自楼宇一次侧的供水温度。
+Ritorno condominiale · Pt500	Building return · Pt500	楼宇回水 · Pt500
+Nel corpo di misura dell’ELF 2, dopo H4.	In the ELF 2 meter body, downstream of H4.	位于 H4 下游的 ELF 2 表体内。
+Insieme a T1 serve alla contabilizzazione.	Paired with T1 for thermal energy metering.	与 T1 配合，用于冷热量计量。
+Mandata ai pannelli · NTC	Radiant floor supply · NTC	地板回路供水 · NTC
+Il PLC usa la temperatura della miscela per regolare	The PLC uses mixed water temperature to control	PLC 根据混合水温调节 SAUTER 阀。
+la SAUTER. Il richiamo indica la zona del pozzetto;	the SAUTER valve. The label marks the sensor pocket	标记指向测温套管所在区域；
+la posizione della punta non è verificabile dalla foto.	area; the probe tip is hidden in this view.	无法从照片确定探头尖端的确切位置。

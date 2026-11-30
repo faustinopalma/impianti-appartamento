@@ -4,12 +4,40 @@ import { readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SITE_CONTENT } from '../src/data/site-content.mjs';
+import { localizedContent } from '../src/data/content-locales.mjs';
+import { localizeDiagram } from '../src/diagram-locales.mjs';
 import { renderApartmentMap } from '../src/apartment-maps.mjs';
 import { renderComponentCutaway } from '../src/component-cutaways.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const graph = JSON.parse(readFileSync(path.join(root, 'src', 'data', 'apartment-graph.json'), 'utf8'));
 const builtHtml = readFileSync(path.join(root, 'docs', 'index.html'), 'utf8');
+
+test('Le edizioni localizzate mantengono gli stessi collegamenti, flussi e foto', () => {
+  const targets = svg => [...svg.matchAll(/\b(data-(?:edge-id|open-machine|drill-step|part-idx))="([^"]+)"/g)]
+    .map(match => match[0]);
+  for (const language of ['en', 'zh-CN']) {
+    const edition = localizedContent(SITE_CONTENT, language);
+    assert.deepEqual(edition.steps.map(step => step.id), SITE_CONTENT.steps.map(step => step.id));
+    for (const step of edition.steps) {
+      for (const season of ['winter', 'summer', 'peak']) {
+        const svg = renderApartmentMap(step.id, season, 'locale', SITE_CONTENT.p14ValveLabels);
+        const translated = localizeDiagram(svg, language);
+        assert.notEqual(translated, svg);
+        assert.deepEqual(targets(translated), targets(svg));
+      }
+    }
+    for (const [id, machine] of Object.entries(edition.machines)) {
+      const original = SITE_CONTENT.machines[id];
+      assert.deepEqual(machine.photos.map(p => p.src), original.photos.map(p => p.src));
+      assert.deepEqual(machine.tags, original.tags);
+      for (let mode = 0; mode < machine.modes.length; mode++) {
+        const svg = renderComponentCutaway(id, mode, 0, 'locale');
+        assert.deepEqual(targets(localizeDiagram(svg, language)), targets(svg));
+      }
+    }
+  }
+});
 
 function buildAdjacency(runs) {
   const adj = new Map();
