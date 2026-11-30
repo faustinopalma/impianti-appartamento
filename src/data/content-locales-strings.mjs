@@ -334,7 +334,6 @@ export const translations = new Map([
   ["Cavedio",["Service shaft","管井"]],
   ["SAUTER AXT211F112",["SAUTER AXT211F112","SAUTER AXT211F112"]],
   ["Targhetta della testina: 24 V AC/DC, IP54, NC (normalmente chiusa).",["Actuator label: 24 V AC/DC, IP54, NC (normally closed).","执行器铭牌：24 V 交流／直流，IP54，NC（常闭）。"]],
-  ["Morsetti numerati da 1 a 15. La destinazione dei singoli fili non è indicata.",["Terminals numbered 1 to 15. The wire destinations are not labelled.","接线端子编号为 1 至 15，各导线的去向未标明。"]],
   ["La valvola dosa l'acqua condominiale. La quota ricircolata dal ritorno pannelli si unisce alla primaria in un raccordo distinto a valle della valvola, prima del Taco sulla mandata. È una ricostruzione funzionale: la coibentazione nasconde il corpo e i dettagli dell'innesto.",["The valve meters building water. Recirculated floor return joins it at a separate junction downstream, before the supply-side Taco. This is a functional reconstruction: insulation hides the body and connection details.","阀门调节楼宇来水。循环地板回水在阀后、供水侧 Taco 泵前单独汇入。此为功能推断：保温层遮住阀体及接点细节。"]],
   ["Circolatore elettronico Taco ES2 + NTC",["Taco ES2 electronic circulator + NTC","Taco ES2 电子循环泵与 NTC 探头"]],
   ["1×230 V · 4,3–40 W · motore sincrono ECM · P13·OUT1 (ritardo 60 s)",["1×230 V · 4.3–40 W · synchronous ECM · P13·OUT1 (60 s delay)","1×230 V · 4.3–40 W · ECM 同步电机 · P13·OUT1（延时60秒）"]],

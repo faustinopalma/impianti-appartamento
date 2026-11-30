@@ -489,7 +489,6 @@ export const SITE_CONTENT = {
       manualUrl: "https://www.ulteria.it/servizi/moduli-di-contabilizzazione-utenza",
       manualLabel: "Scheda moduli d'utenza Ulteria",
       photos: [
-        { src: "./media/cavedio-morsettiera.jpg", badge: "Cavedio", title: "Morsettiera del cavedio", desc: "Morsetti numerati da 1 a 15. La destinazione dei singoli fili non è indicata." },
         { src: "./media/mod-ulteria-prodotto.jpg", badge: "Catalogo Ulteria · MODUS", title: "Modulo d'utenza preassemblato serie Ulteria MODUS", desc: "Vista da catalogo del satellite d'utenza completo di guscio isolante, valvole di intercettazione e contabilizzazione." },
         { src: "./media/mod-ulteria-interno.jpg", badge: "Catalogo Ulteria · Interno", title: "Disposizione interna in cassetta da cavedio", desc: "Mostra come appaiono all'interno della cassetta metallica il contatore termico compatto, le valvole di zona e i contatori sanitari." },
         { src: "./media/mod-schema-tipo.jpg", badge: "Progetto tipo", title: "Particolare tipico modulo d'utenza alloggi", desc: "La tavola mostra una miscelatrice a tre vie (n. 1) e il circolatore sul ritorno (n. 5). Non è un rilievo del modulo installato." }
