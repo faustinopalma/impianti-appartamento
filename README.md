@@ -23,4 +23,4 @@ L’applicazione permette di esplorare l’impianto termico, aeraulico, elettric
 
 Fotografie, certificazioni e manuali originali restano nell’archivio locale escluso da `.gitignore`.
 
-La build include le traduzioni nella pagina e genera anche gli SVG in `docs/diagrams/en` e `docs/diagrams/zh-CN`. Per aggiornare le sole tavole fotografiche tradotte, usare `src/localize-boards.py --inkscape "<percorso a inkscape>"` con Pillow e i due master SVG locali in `schemi/`. L’esportazione riutilizza i pixel delle foto già pubblicate, mantenendo le mascherature.
+Il pulsante **Foto cavedio** nella barra principale apre le tavole dei flussi e dei punti di misura nella lingua selezionata. Per rigenerare le sei immagini WebP usare `src/localize-boards.py --inkscape "<percorso a inkscape>"` con Pillow e i due master SVG locali in `schemi/`. La build include le traduzioni nella pagina e genera anche gli SVG in `docs/diagrams/en` e `docs/diagrams/zh-CN`.

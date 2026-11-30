@@ -232,6 +232,9 @@ dialog::backdrop{background:var(--cp-overlay)}
 .port-state{font:700 11.5px Consolas,monospace;color:var(--cp-text-muted)}
 .port-item.on .port-state{color:var(--cp-success)}
 
+#board-menu{color:var(--cp-text);background:var(--cp-surface);border:1px solid var(--cp-border);border-radius:12px;padding:16px}
+#board-menu h2{margin:0 0 8px;font-size:16px}
+#board-menu a{display:block;padding:8px 0;color:var(--cp-link)}
 @media(max-width:1380px){.brand{display:none}}
 @media(max-width:1023px),(max-height:579px){
   header{padding:3px max(var(--safe-right),10px) 3px max(var(--safe-left),10px);gap:4px}
@@ -275,6 +278,7 @@ dialog::backdrop{background:var(--cp-overlay)}
     <button type="button" id="season-peak" data-season="peak"></button>
   </div>
   <div class="tools-group">
+    <button type="button" popovertarget="board-menu" data-copy="shaftPhotos"></button>
     <span id="map-lang"><select id="site-language" data-aria="language" data-tip="language"><option value="it" lang="it">Italiano</option><option value="en" lang="en">English</option><option value="zh-CN" lang="zh-CN">简体中文</option></select></span>
     <button type="button" id="sim-btn"></button>
     <button type="button" id="tags-btn"></button>
@@ -282,6 +286,11 @@ dialog::backdrop{background:var(--cp-overlay)}
     <button type="button" id="theme-btn" data-aria="theme" data-tip="theme">☀/☾</button>
   </div>
 </header>
+<nav id="board-menu" popover data-aria="boards">
+  <h2 data-copy="boards"></h2>
+  <a id="quick-flow-board" href="media/cavedio-flussi.webp" target="_blank" rel="noopener" data-copy="flowBoard"></a>
+  <a id="quick-parts-board" href="media/cavedio-componenti-temperature.webp" target="_blank" rel="noopener" data-copy="partsBoard"></a>
+</nav>
 
 <main id="main-layout">
   <div class="stage-col">
@@ -434,6 +443,7 @@ dialog::backdrop{background:var(--cp-overlay)}
     sideNav: ['Spiegazione della vista e navigazione drill-down', 'View description and links to detailed views', '视图说明及详细视图导航'],
     how: ['Come funziona in questa vista', 'How it works in this view', '本视图中的工作原理'],
     boards: ['Tavole fotografiche del cavedio', 'Annotated service shaft photos', '管井实景标注图'],
+    shaftPhotos: ['Foto cavedio', 'Shaft photos', '管井照片'],
     flowBoard: ['Percorso dei flussi sulla foto', 'Flow paths on the photo', '实景水流路径图'],
     flowKey: ['Segui il ritorno ③ fino al bivio R e poi verso M oppure H4.', 'Follow return line ③ to junction R, then towards M or H4.', '沿回水管 ③ 到达分流点 R，再追踪通往 M 或 H4 的支路。'],
     partsBoard: ['Componenti e punti di misura', 'Components and measurement points', '部件与测温点'],
@@ -502,6 +512,8 @@ dialog::backdrop{background:var(--cp-overlay)}
     const suffix = lang === 'it' ? '' : `-${lang}`;
     $('flow-board').href = `media/cavedio-flussi${suffix}.webp`;
     $('parts-board').href = `media/cavedio-componenti-temperature${suffix}.webp`;
+    $('quick-flow-board').href = $('flow-board').href;
+    $('quick-parts-board').href = $('parts-board').href;
   }
   function placeLanguageSelector() {
     const slot = $($('photo-dialog').open ? 'photo-lang' : $('popup').open ? 'popup-lang' : state.activeMachine && !portraitNotice.matches ? 'machine-lang' : 'map-lang');
