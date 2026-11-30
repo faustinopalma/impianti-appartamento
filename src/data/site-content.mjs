@@ -168,7 +168,7 @@ export const SITE_CONTENT = {
         peak: "Oltre i 27 °C la scheda RDZ attiva anche l'integrazione frigorifera (OUT 10): RNW 411 sale a 300 m³/h inviando aria fresca (~16–19 °C) in Sala e Camera 1 in sinergia col pavimento radiante."
       },
       howItWorks: [
-        ["1 · Apparati separati a lato per leggere subito i circuiti", "A sinistra trovi il gruppo Acqua Radiante e Regolazione (Collettore RBM 7 vie, PLC P13 43 I/O, Quadro QE-A e sonde); a destra il gruppo Aria e Deumidificazione (RNW 411 e scheda RDZ); al centro le 3 stanze attraversate dai flussi chiusi."],
+        ["1 · Circuiti radianti e deumidificazione", "A sinistra trovi il gruppo Acqua Radiante e Regolazione (Collettore RBM 7 vie, PLC P13 43 I/O, Quadro QE-A e sonde); a destra il gruppo Aria e Deumidificazione (RNW 411 e scheda RDZ); al centro le 3 stanze attraversate dai flussi chiusi."],
         ["2 · Ogni circuito è chiuso: andata, scambio in stanza e ritorno", "Sia i circuiti a pavimento sia i canali dell'aria mostrano l'intero percorso continuo di mandata e ritorno. Il Bagno 1 riceve solo lo scarico condensa sifonato PP32, mentre la sua aria esce sulla VMC esterna."],
         ["3 · Drill-down su ogni stanza e su ogni apparato", "Clicca una delle 3 stanze al centro (o usa la barra in alto) per aprire la scheda dedicata dell'ambiente, oppure clicca qualsiasi componente laterale per entrare nel suo spaccato interno."]
       ],
@@ -391,7 +391,7 @@ export const SITE_CONTENT = {
       howItWorks: [
         ["1 · Dettaglio reale cassetta «14.2»: tubi principali da DESTRA", "Osservando la foto reale del collettore P14 (marcato «14.2» a pennarello in alto a destra sulla lamiera), le valvole a sfera blu (sopra, testine) e rossa (sotto, flussimetri) entrano da DESTRA — esattamente speculari rispetto al collettore P13!"],
         ["2 · Scatola incasso arancione del PLC EVCO P14 (28 I/O)", "Accanto al collettore è murata la scatola arancione col PLC P14: sotto ha il connettore verde CAN/RS485 (collegato al display EPJ in Sala e alle 3 sonde 503 del P14); sopra ha i relè OUT 1, 3, 4, 5, 6, 8, 9."],
-        ["3 · I 2 controsoffitti e la cascata 48% / 61% UR", "Il 1° RNW 411 nel Vano Tecnico (h. 2,50 m, con nota di progetto «Aggiunta aspirazione per umidità eccessiva») gestisce il carico normale (>48% UR); il 2° RNW 411 nel Disimpegno (h. 2,40 m) interviene automaticamente nei picchi afosi (>61% UR)."]
+        ["3 · I 2 controsoffitti e la cascata 48% / 61% UR", "Il primo RNW 411, nel vano tecnico (h 2,50 m), interviene sopra il 48% di umidità relativa. Il secondo, nel disimpegno (h 2,40 m), si aggiunge sopra il 61%."]
       ],
       drillTitle: "⚙ Clicca un apparato del Vano Tecnico / Disimpegno P14 (Livello 3):",
       drillTargets: [
@@ -991,7 +991,7 @@ export const SITE_CONTENT = {
       manualLabel: "Manuale RDZ RNW 411 — pp. 18–26 (Schemi e LED)",
       photos: [
         { src: "./media/rdz-schema-scheda.jpg", badge: "Manuale RDZ · Schema", title: "Schema scheda elettronica RDZ e autotrasformatore", desc: "Tavola 0701801.03 dal manuale RDZ RNW 411: layout completo di morsetti, relè compressore/ventilatore, sonde NTC e 6 prese autotrasformatore." },
-        { src: "./media/rdz-morsetti-id.jpg", badge: "Manuale RDZ · Morsetti", title: "Collegamento alimentazione e consensi ID1 / ID2 / ID3", desc: "Illustrazione dal manuale RDZ dei morsetti a vite per alimentazione 230 V, consenso ventilazione, deumidificazione e integrazione." },
+        { src: "./media/rdz-morsetti-id.jpg", badge: "Manuale RDZ · Morsetti", title: "Collegamento alimentazione e consensi ID1 / ID2 / ID3", desc: "Morsetti RDZ: alimentazione 230 V, ID1 sola ventilazione (non collegato), ID2 deumidificazione, ID3 integrazione del raffrescamento." },
         { src: "./media/rdz-pannello-led.jpg", badge: "Manuale RDZ · Diagnostica", title: "Disposizione dei LED diagnostici a bordo scheda", desc: "Mappa ufficiale RDZ delle spie luminose (POWER, L.P., H.P., W.T., EVAP) e del pulsante di riarmo manuale S2." }
       ],
       modes: [
@@ -1015,7 +1015,7 @@ export const SITE_CONTENT = {
         },
         {
           name: "Morsettiera verde consensi (ID1 · ID2 · ID3) e Pressostato HP (ID4)",
-          desc: "L’uscita PLC «Deumidifica» è collegata all’ingresso RDZ ID2. L’uscita «Raffresca» è collegata a ID3 per l’integrazione del raffrescamento. Nello schema RDZ 0701801.03, ID1 è riservato alla sola ventilazione e ID4 al pressostato di massima pressione (cavo blu NC)."
+          desc: "ID1 è riservato alla sola ventilazione e non è collegato. L’uscita PLC «Deumidifica» è collegata a ID2; «Raffresca» a ID3 per l’integrazione del raffrescamento. ID4 è collegato al pressostato di massima pressione (cavo blu, contatto normalmente chiuso)."
         },
         {
           name: "Sonde analogiche NTC: Acqua (giallo) ed Evaporatore (verde)",
@@ -1037,7 +1037,7 @@ export const SITE_CONTENT = {
         },
         {
           title: "Funzione invernale opzionale di sola ventilazione",
-          body: "Il manuale RDZ prevede che con acqua calda tra 24 e 50 °C il compressore resti sempre interdetto e sia utilizzabile solo ID1 (ventilazione); nell'appartamento il campo «Start» su Domo vale 0 per tutte e tre le unità, quindi il riscaldamento è affidato ai soli pavimenti radianti."
+          body: "Con acqua tra 24 e 50 °C il compressore resta fermo. Nessuna delle tre unità ha un comando di sola ventilazione: ID1 non è collegato e «Start» su Domo vale 0. Il riscaldamento è affidato ai pavimenti radianti."
         }
       ],
       config: [
