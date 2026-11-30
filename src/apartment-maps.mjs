@@ -354,14 +354,14 @@ export function renderApartmentMap(stepKey, season = 'summer', prefix = 'map', p
       `<text class="svg-label svg-temp" x="486" y="203" font-size="11.2" text-anchor="middle">${isWinter ? 'CHIUSA in inverno (0 L/h)' : 'APERTA → Acqua pura ~14 °C ai 3 RNW'}</text>` +
       `<rect class="machine-sub" x="326" y="246" width="320" height="142" rx="11"/>` +
       `<text class="svg-label svg-title" x="486" y="272" font-size="13" text-anchor="middle">2. La SAUTER a due vie dosa la primaria</text>` +
-      `<text class="svg-label svg-sub" x="486" y="294" font-size="11.2" text-anchor="middle">Il ritorno comune raggiunge la primaria in M</text>` +
+      `<text class="svg-label svg-sub" x="486" y="294" font-size="11.2" text-anchor="middle">Il ritorno pannelli raggiunge la primaria in M</text>` +
       `<text class="svg-label svg-temp" x="486" y="318" font-size="11.8" text-anchor="middle">${isWinter ? '43 °C + ritorno 31 °C → Mandata 38,6 °C' : '14 °C + ritorno 22 °C → Mandata 19,0 °C'}</text>` +
       `${rotor(362, 356, 16, 1.8)}` +
       `<text class="svg-label svg-sub" x="504" y="360" font-size="11" text-anchor="middle">Taco ES2 → mandata miscelata ai pannelli</text>` +
       `<rect class="machine-sub" x="326" y="406" width="320" height="122" rx="11"/>` +
       `<text class="svg-label svg-title" x="486" y="434" font-size="13" text-anchor="middle">3. Ritorno Unico · Contatore Apator ELF 2</text>` +
-      `<text class="svg-label svg-sub" x="486" y="456" font-size="11.2" text-anchor="middle">Misura la quota del ritorno comune</text>` +
-      `<text class="svg-label svg-sub" x="486" y="475" font-size="11.2" text-anchor="middle">che torna al condominio dopo la biforcazione</text>` +
+      `<text class="svg-label svg-sub" x="486" y="456" font-size="11.2" text-anchor="middle">Misura il ritorno verso il condominio</text>` +
+      `<text class="svg-label svg-sub" x="486" y="475" font-size="11.2" text-anchor="middle">dopo la confluenza dei rami in H4</text>` +
       `<text class="svg-label svg-sub" x="486" y="510" font-size="10.4" text-anchor="middle">(Acqua sanitaria potabile separata · fuori scope)</text>` +
       ctaBtn(486, 566, '🔍 Clicca: Apri Cavedio e Rimescolamento ▸', 306, 30, 12.2)
     );
@@ -456,10 +456,10 @@ export function renderApartmentMap(stepKey, season = 'summer', prefix = 'map', p
     zones += `<text class="svg-label svg-title" x="142" y="68" font-size="13" style="fill:var(--cp-link)" text-anchor="middle">ULTERIA · 13.2</text>`;
     zones += `<text class="zone-caption" x="228" y="68">Modulo fotografato · schema dei flussi</text>`;
     zones += `<text class="svg-label svg-sub" x="228" y="88" font-size="11.5">Il ponte orizzontale si innesta sotto l’attuatore, dopo un tratto verticale. Sotto l’innesto scende la linea della Taco.</text>`;
-    zones += `<text class="svg-label svg-sub" x="228" y="105" font-size="11.5">④ confluisce in ③. Poco sopra, il ritorno comune si divide verso M e verso il contatore ELF 2.</text>`;
+    zones += `<text class="svg-label svg-sub" x="228" y="105" font-size="11.5">③ si divide in R: davanti torna a M; dietro si unisce a ④ in H4 e prosegue verso ELF 2.</text>`;
 
     zones += `<text class="svg-label svg-title" x="577" y="394" font-size="12" text-anchor="middle">M · Raccordo di miscelazione</text>`;
-    zones += `<text class="svg-label svg-sub" x="578" y="426" font-size="11" text-anchor="middle">← quota del ritorno comune</text>`;
+    zones += `<text class="svg-label svg-sub" x="578" y="426" font-size="11" text-anchor="middle">← ricircolo dal ③</text>`;
 
     // Il ramo diretto TECH si stacca prima del dosaggio della primaria.
     pipes += line('cav-pri-in', [[1208, 126], [456, 126]], priT, priT, { groupId: 'cav-pri', marker: true });
@@ -468,20 +468,20 @@ export function renderApartmentMap(stepKey, season = 'summer', prefix = 'map', p
     pipes += line('cav-pri-sauter', [[456, 126], [456, 246]], priT, priT, { groupId: 'cav-pri', marker: true });
     dots += jDot(456, 126, priT);
 
-    const mixPoint = [456, 404], returnJoin = [716, 552], returnTee = [716, 404];
+    const mixPoint = [456, 404], returnTee = [716, 552], returnJoin = [948, 552];
     pipes += line('cav-sauter-mix', [[456, 368], mixPoint], priT, priT, { marker: true });
     pipes += line('cav-mix-taco', [mixPoint, [456, 444]], supT, supT, { marker: true });
     pipes += line('cav-taco-out', [[456, 598], [456, 744]], supT, supT, { marker: true });
 
-    pipes += line('cav-ret-pan-up', [[716, 744], returnJoin], retT, retT, { groupId: 'cav-ret', marker: true });
-    pipes += line('cav-ret-common', [returnJoin, returnTee], retT, retT, { groupId: 'cav-ret', marker: true });
-    pipes += line('cav-remix', [returnTee, mixPoint], retT, retT, { groupId: 'cav-ret', thin: true, speed: 36, marker: true });
-    pipes += line('cav-ret-pan-net', [returnTee, [948, 404], [948, 392]], retT, retT, { groupId: 'cav-ret', marker: true });
+    pipes += line('cav-ret-pan-up', [[716, 744], returnTee], retT, retT, { groupId: 'cav-ret', marker: true });
+    pipes += line('cav-rear-branch', [returnTee, returnJoin], retT, retT, { groupId: 'cav-ret', marker: true });
+    pipes += line('cav-remix', [returnTee, [716, 404], mixPoint], retT, retT, { groupId: 'cav-ret', thin: true, speed: 36, marker: true });
+    pipes += line('cav-ret-pan-net', [returnJoin, [948, 392]], retT, retT, { groupId: 'cav-ret', marker: true });
     dots += jDot(...returnTee, retT) + jDot(...mixPoint, supT);
 
-    pipes += line('cav-ret-deum-up', [[948, 744], [948, 552], returnJoin], 'warning', 'warning', { groupId: 'cav-ret', thin: true, dim: isWinter, marker: isSummer });
+    pipes += line('cav-ret-deum-up', [[948, 744], returnJoin], 'warning', 'warning', { groupId: 'cav-ret', thin: true, dim: isWinter, marker: isSummer });
     dots += jDot(...returnJoin, retT);
-    zones += `<text class="svg-label svg-sub" x="735" y="540">H4 · confluenza ③ + ④</text>`;
+    zones += `<text class="svg-label svg-sub" x="735" y="540">R → H4 · ramo posteriore</text>`;
     pipes += line('cav-elf-in', [[948, 392], [992, 392]], retT, retT, { groupId: 'cav-ret', marker: true });
     pipes += line('cav-elf-out', [[1152, 392], [1208, 392]], retT, retT, { marker: true });
     dots += jDot(948, 392, retT);

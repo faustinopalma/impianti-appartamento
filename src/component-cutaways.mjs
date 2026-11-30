@@ -380,8 +380,8 @@ export function renderComponentCutaway(machineId, modeIdx = 0, activePart = 0, s
     body += `<text class="svg-label svg-sub" x="314" y="324" font-size="11" text-anchor="middle">NTC Mandata</text>`;
 
     // Ritorno pannelli (tubo 3) e Ritorno RNW (tubo 4) verso Apator ELF 2
-    body += pipe([[364, 250], [546, 250]], retT, retT, { thin: true });
-    body += pipe([[476, 444], [476, 360], [364, 360]], retT, retT, { thin: true, dim: !isSummer });
+    body += pipe([[364, 360], [476, 360], [476, 250], [546, 250]], retT, retT, { thin: true });
+    body += pipe([[476, 444], [476, 360]], retT, retT, { thin: true, dim: !isSummer });
     body += pipe([[546, 250], [858, 250]], retT, retT, { marker: true });
 
     // Contatore ovale inclinato Apator ELF 2 sul ritorno a destra
@@ -396,8 +396,8 @@ export function renderComponentCutaway(machineId, modeIdx = 0, activePart = 0, s
     for (const [vx, l1, l2] of [
       [116, '1 · Mand. RNW', isSummer ? '~14 °C' : 'Chiuso'],
       [248, '2 · Mand. Pann.', 'Miscelata'],
-      [364, '3 · Rit. Pann.', 'Confluenza ③ + ④'],
-      [476, '4 · Rit. RNW', isSummer ? 'Al ritorno ③' : 'Fermo']
+      [364, '3 · Rit. Pann.', 'R: verso M e H4'],
+      [476, '4 · Rit. RNW', isSummer ? 'In H4' : 'Fermo']
     ]) {
       body += `<rect x="${vx - 12}" y="378" width="24" height="18" rx="4" fill="var(--cp-danger)"/>`;
       body += `<rect x="${vx - 54}" y="401" width="108" height="36" rx="7" fill="var(--cp-surface)" stroke="var(--cp-border)"/>`;
@@ -437,7 +437,7 @@ export function renderComponentCutaway(machineId, modeIdx = 0, activePart = 0, s
     body += `<rect class="machine-sub" x="219" y="138" width="46" height="32" rx="6"/>`;
     body += label(376, 157, 'Due vie');
     body += pipe([[498, 238], [242, 238]], ret);
-    body += label(403, 216, 'Dal ritorno comune');
+    body += label(403, 216, 'Dal ritorno pannelli');
     const mixed = isSummer ? 'cool-supply' : 'accent';
     body += pipe([[242, 238], [242, 411]], mixed, mixed, { marker: true });
     body += `<circle cx="242" cy="238" r="7" fill="var(--cp-${mixed})"/>`;

@@ -165,6 +165,16 @@ def main():
             assert page.locator(f'#viewport svg[data-diagram="{target_id}"]').count() == 1, f'Drill-down fallito verso {target_id}'
             assert page.locator('#sg-back-overview').is_visible()
             assert page.locator('#side-guide .sg-how-card').count() >= 3
+            assert page.locator('#sg-photos').is_visible() == (target_id == 'cavedio')
+            if target_id == 'cavedio':
+                links = page.locator('#sg-photos a')
+                assert links.count() == 2
+                for link in links.all():
+                    with page.expect_popup() as popup:
+                        link.click()
+                    board = popup.value
+                    board.wait_for_function('document.images[0]?.naturalWidth >= 2000')
+                    board.close()
             page.locator('#sg-back-overview').click()
 
         # 2. Controlla tutte le 5 viste macro + tutte le 8 viste reali dei locali x 3 regimi = 39 viste senza sovrapposizioni!

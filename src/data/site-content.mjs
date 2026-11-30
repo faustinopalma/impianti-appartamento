@@ -140,7 +140,7 @@ export const SITE_CONTENT = {
       howItWorks: [
         ["① Perché in alto il tubo primario si divide in due?", "Perché i due impianti di casa richiedono temperature incompatibili: in estate ai deumidificatori serve acqua fredda pura (~14 °C, sotto rugiada) che scende a sinistra attraverso la valvola on/off TECH, mentre il pavimento non può ricevere acqua a 14 °C altrimenti si bagnerebbe di condensa."],
         ["② Dove rientra il ritorno pannelli?", "Nel modulo 13.2 si distingue un tratto verticale tra la testina e il ponte orizzontale. Sotto l'innesto scende la linea del Taco: questo sostiene la lettura di un raccordo di miscela esterno, non di un ritorno nel corpo valvola. La coibentazione nasconde corpo, porte e freccia: la sigla del corpo resta illeggibile. Il progetto tipo mostra invece una tre vie e la pompa sul ritorno."],
-        ["③ Che cosa misura il contatore Apator ELF 2?", "Il ritorno dei deumidificatori (④) confluisce nel ritorno pannelli (③). Poco sopra, il tubo comune si divide: una parte torna al raccordo M prima del Taco, l’altra attraversa ELF 2 verso il condominio. La portata condominiale non coincide quindi necessariamente con quella nei pannelli."],
+        ["③ Che cosa misura il contatore Apator ELF 2?", "Il ritorno pannelli (③) si divide in R. Il ramo anteriore torna a M prima del Taco. Quello posteriore riceve il ritorno dei deumidificatori (④) in H4 e prosegue attraverso ELF 2 verso il condominio. La portata condominiale non coincide quindi necessariamente con quella nei pannelli."],
         ["④ Ordine reale dei 4 tubi in basso (da sinistra a destra)", "Aprendo lo sportello: ① Mandata deumidificatore · ② Mandata pannelli (sotto la Taco) · ③ Ritorno pannelli · ④ Ritorno deumidificatore. Il contatore blu all'estrema destra riguarda solo l'acqua potabile dei rubinetti."]
       ],
       drillTitle: "⚙ Clicca un componente per vedere come è fatto dentro (Livello 2):",
@@ -458,7 +458,7 @@ export const SITE_CONTENT = {
   ],
   tags: {
     "MOD": { cat: "cavedio", step: "cavedio", machine: "modulo_utenza", name: "Modulo d'utenza idraulico 13.2 (Cavedio)", units: "1 modulo comune ai piani 13 e 14 · 4 attacchi clima", body: "Piastra zincata Ulteria nel vano tecnico esterno: riceve mandata e ritorno condominiali e suddivide l'acqua tra il ramo diretto dei 3 deumidificatori (a sinistra) e il ramo rimescolato dei 2 collettori a pavimento (al centro). L'acqua sanitaria è su circuito separato fuori scope." },
-    "SAUTER": { cat: "cavedio", step: "cavedio", machine: "valvola_sauter", name: "SAUTER · due vie", units: "Testina visibile · corpo a due vie", body: "La valvola dosa l'acqua condominiale. La quota ricircolata dal ritorno comune si unisce alla primaria in un raccordo distinto a valle della valvola, prima del Taco sulla mandata. È una ricostruzione funzionale: la coibentazione nasconde il corpo e i dettagli dell'innesto." },
+    "SAUTER": { cat: "cavedio", step: "cavedio", machine: "valvola_sauter", name: "SAUTER · due vie", units: "Testina visibile · corpo a due vie", body: "La valvola dosa l'acqua condominiale. La quota ricircolata dal ritorno pannelli si unisce alla primaria in un raccordo distinto a valle della valvola, prima del Taco sulla mandata. È una ricostruzione funzionale: la coibentazione nasconde il corpo e i dettagli dell'innesto." },
     "TACO": { cat: "cavedio", step: "cavedio", machine: "pompa_taco", name: "Circolatore elettronico Taco ES2 + NTC", units: "1×230 V · 4,3–40 W · motore sincrono ECM · P13·OUT1 (ritardo 60 s)", body: "Pompa nera a rotore bagnato sulla mandata miscelata ai pannelli dei piani 13 e 14. La regolazione usa la temperatura di mandata; la posizione esatta della sonda NTC è indicativa nei disegni." },
     "TECH": { cat: "cavedio", step: "cavedio", machine: "valvola_tech", name: "Testina d'intercettazione TECH 230 V NC", units: "230 Vac · 2,5 W · Normalmente Chiusa · P13·OUT2 (Valvola Cool)", body: "Blocchetto bianco squadrato sul 1° tubo a sinistra nel cavedio (mandata deumidificatori): invia acqua fredda primaria (~14 °C) direttamente alle batterie dei 3 RNW 411 quando serve deumidificare." },
     "ELF2": { cat: "cavedio", step: "cavedio", machine: "contatore_elf2", name: "Contatore di energia termica Apator ELF 2", units: "Turbina amagnetica induttiva + 2 sonde Pt500 TOPE43", body: "Strumento ovale bianco/grigio sul ritorno generale verso il condominio: misura la portata del ramo diretto al condominio dopo la biforcazione e la moltiplica per il salto termico ΔT tra entrata e ritorno." },
@@ -518,11 +518,11 @@ export const SITE_CONTENT = {
         },
         {
           name: "Ramo centrale miscelato Pannelli (SAUTER + Taco ES2 + NTC)",
-          desc: "Sequenza ricostruita: valvola sulla primaria (due vie, testina SAUTER), raccordo M con il ritorno comune, Taco ES2 sulla mandata e 2° attacco inferiore."
+          desc: "Sequenza ricostruita: valvola sulla primaria (due vie, testina SAUTER), raccordo M con il ramo anteriore del ritorno pannelli, Taco ES2 sulla mandata e 2° attacco inferiore."
         },
         {
-          name: "Confluenza ③ + ④ e biforcazione del ritorno comune",
-          desc: "Il ritorno RNW (④) si unisce al ritorno pannelli (③). Il tratto comune si biforca poco sopra: un ramo raggiunge M prima del Taco, l’altro passa per ELF 2 e torna al condominio."
+          name: "Biforcazione in R e confluenza in H4",
+          desc: "Il ritorno pannelli ③ si divide in R: davanti torna a M, dietro si unisce al ritorno RNW ④ in H4. Da H4 il tubo prosegue verso HR, ELF 2 e il condominio."
         },
         {
           name: "Linea Acqua Fredda Sanitaria indipendente (destra)",
@@ -550,7 +550,7 @@ export const SITE_CONTENT = {
     valvola_sauter: {
       title: "SAUTER · due vie",
       shortTitle: "2 · Regolazione primaria SAUTER",
-      subtitle: "La valvola dosa la primaria; il ritorno comune si unisce nel raccordo esterno a valle, prima del Taco.",
+      subtitle: "La valvola dosa la primaria; il ritorno pannelli ricircolato si unisce nel raccordo esterno a valle, prima del Taco.",
       whereInHome: "📍 Nel cavedio, sopra il Taco sul ramo pannelli, si vede la testina cilindrica bianca SAUTER. Il corpo sotto la coibentazione non è identificabile dalla sola foto.",
       tags: ["SAUTER", "MOD", "PLC13"],
       manualUrl: "https://www.sauter-controls.com/wp-content/uploads/ImportPDM/1072833.pdf",
@@ -567,7 +567,7 @@ export const SITE_CONTENT = {
         },
         {
           label: "2 · Estate · Apporto di acqua fredda",
-          summary: "Stesso percorso, temperature invertite: il ritorno comune è più caldo della primaria fredda. La regolazione limita l'apporto di freddo in funzione della mandata richiesta e della rugiada. Le frecce indicano direzioni, non percentuali di portata."
+          summary: "Stesso percorso, temperature invertite: il ritorno pannelli è più caldo della primaria fredda. La regolazione limita l'apporto di freddo in funzione della mandata richiesta e della rugiada. Le frecce indicano direzioni, non percentuali di portata."
         },
         {
           label: "3 · Cavedio e progetto tipo",
@@ -585,7 +585,7 @@ export const SITE_CONTENT = {
         },
         {
           name: "Raccordo esterno di miscela",
-          desc: "La primaria dosata incontra qui una quota del ritorno comune, prima dell'aspirazione del Taco. La forma del raccordo e la ripartizione delle portate non sono misurabili dalla foto."
+          desc: "La primaria dosata incontra qui una quota del ritorno pannelli, prima dell'aspirazione del Taco. La forma del raccordo e la ripartizione delle portate non sono misurabili dalla foto."
         },
         {
           name: "Retroazione dalla sonda NTC di mandata e algoritmo PI",

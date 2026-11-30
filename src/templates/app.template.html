@@ -294,6 +294,11 @@ dialog::backdrop{background:var(--cp-overlay)}
     <div class="sg-summary" id="step-summary"></div>
     <div class="sg-sec-label">Come funziona in questa vista</div>
     <div class="sg-how-list" id="sg-how"></div>
+    <section id="sg-photos" hidden>
+      <h3>Tavole fotografiche del cavedio</h3>
+      <p><a href="media/cavedio-flussi.webp" target="_blank" rel="noopener">Percorso dei flussi sulla foto</a><br>Segui il ritorno ③ fino al bivio R e poi verso M oppure H4.</p>
+      <p><a href="media/cavedio-componenti-temperature.webp" target="_blank" rel="noopener">Componenti e punti di misura</a><br>Individua le valvole, la pompa e le tre misure di temperatura T1–T3.</p>
+    </section>
     <div class="sg-sec-label" id="sg-drill-title"></div>
     <div class="sg-drill-list" id="sg-drill"></div>
     <div class="pc-tags" id="pc-tags" style="margin-top:4px"></div>
@@ -599,6 +604,7 @@ dialog::backdrop{background:var(--cp-overlay)}
     $('sg-back-overview').textContent = st.parentLabel || U.backToOverview;
     $('sg-back-overview').hidden = !st.parentStep;
     $('step-heading').textContent = st.title;
+    $('sg-photos').hidden = st.id !== 'cavedio';
     $('step-summary').textContent = st.summaries[state.season];
     $('sg-how').innerHTML = (st.howItWorks || []).map(([h, b]) =>
       `<div class="sg-how-card"><h4>${esc(h)}</h4><p>${esc(b)}</p></div>`
