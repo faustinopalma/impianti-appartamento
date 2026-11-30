@@ -1015,7 +1015,7 @@ export const SITE_CONTENT = {
         },
         {
           name: "Morsettiera verde consensi (ID1 · ID2 · ID3) e Pressostato HP (ID4)",
-          desc: "Dopo la correzione dei collegamenti, il comando PLC «Deumidifica» arriva a ID2 e «Raffresca» a ID3 per l’integrazione del raffrescamento. Nello schema RDZ 0701801.03, ID1 è riservato alla sola ventilazione e ID4 al pressostato di massima pressione (cavo blu NC)."
+          desc: "L’uscita PLC «Deumidifica» è collegata all’ingresso RDZ ID2. L’uscita «Raffresca» è collegata a ID3 per l’integrazione del raffrescamento. Nello schema RDZ 0701801.03, ID1 è riservato alla sola ventilazione e ID4 al pressostato di massima pressione (cavo blu NC)."
         },
         {
           name: "Sonde analogiche NTC: Acqua (giallo) ed Evaporatore (verde)",
@@ -1043,7 +1043,7 @@ export const SITE_CONTENT = {
       config: [
         ["Revisione scheda fotografata", "RDZ 0701448 (V1.0.28) con TR 230V/12V 2,1 VA e relè Finder + Takamisawa + Hongfa"],
         ["Velocità standard autotrasformatore", "Tap 5 (filo rosso) = 200 m³/h @ 87 Pa (Deum) · Tap 2 (filo nero) = 300 m³/h @ 89 Pa (Integrazione)"],
-        ["Modalità confermate in esercizio", "Dopo la correzione dei collegamenti PLC–RDZ, il proprietario conferma che funzionano sia la deumidificazione sia l’integrazione del raffrescamento."]
+        ["Modalità operative", "Deumidificazione su ID2 e integrazione del raffrescamento su ID3."]
       ]
     },
 
