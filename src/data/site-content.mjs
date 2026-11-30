@@ -533,10 +533,6 @@ export const SITE_CONTENT = {
         {
           title: "Perché servono due rami a temperatura diversa in estate",
           body: "Un pavimento radiante non può ricevere acqua a 14 °C quando in casa c'è umidità estiva: sotto il punto di rugiada l'acqua dell'aria condenserebbe sulle piastrelle o sul parquet. Al contrario, un deumidificatore DEVE avere batterie a ~14–15 °C per far condensare il vapore dentro la sua vaschetta. La biforcazione nel cavedio risolve questa esigenza fisica partendo da un unico tubo condominiale."
-        },
-        {
-          title: "Morsettiera del cavedio",
-          body: "Nella cassetta bianca in alto a destra si vede un conduttore giallo-verde con un’estremità libera. Dalla foto non si può stabilire quale apparecchio serva, né verificare la continuità del conduttore di protezione. La verifica spetta a un elettricista abilitato."
         }
       ],
       config: [
