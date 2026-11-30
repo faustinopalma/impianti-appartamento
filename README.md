@@ -23,4 +23,4 @@ L’applicazione permette di esplorare l’impianto termico, aeraulico, elettric
 
 Fotografie, certificazioni e manuali originali restano nell’archivio locale escluso da `.gitignore`.
 
-Il pulsante **Foto cavedio** nella barra principale apre le tavole dei flussi e dei punti di misura nella lingua selezionata. Per rigenerare le sei immagini WebP usare `src/localize-boards.py --inkscape "<percorso a inkscape>"` con Pillow e i due master SVG locali in `schemi/`. La build include le traduzioni nella pagina e genera anche gli SVG in `docs/diagrams/en` e `docs/diagrams/zh-CN`.
+Il capitolo **Foto** (`#foto`) mostra le tavole del cavedio nella lingua selezionata: si può passare dai flussi ai punti di misura, ingrandire la foto e tornare allo schema senza aprire altre pagine. Le due tavole sono raggiungibili anche dalla guida della vista **Cavedio**. Per rigenerare le sei immagini WebP usare `src/localize-boards.py --inkscape "<percorso a inkscape>"` con Pillow e i due master SVG locali in `schemi/`. La build include le traduzioni nella pagina e genera anche gli SVG in `docs/diagrams/en` e `docs/diagrams/zh-CN`.

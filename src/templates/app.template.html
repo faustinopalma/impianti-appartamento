@@ -232,9 +232,16 @@ dialog::backdrop{background:var(--cp-overlay)}
 .port-state{font:700 11.5px Consolas,monospace;color:var(--cp-text-muted)}
 .port-item.on .port-state{color:var(--cp-success)}
 
-#board-menu{color:var(--cp-text);background:var(--cp-surface);border:1px solid var(--cp-border);border-radius:12px;padding:16px}
-#board-menu h2{margin:0 0 8px;font-size:16px}
-#board-menu a{display:block;padding:8px 0;color:var(--cp-link)}
+#photo-chapter{min-height:0;overflow:auto;padding:16px max(16px,calc((100% - 1120px)/2));grid-row:2/-1}
+#photo-chapter h1{margin:0 0 8px}
+#photo-chapter figure{margin:12px 0;background:var(--cp-surface);border:1px solid var(--cp-border);border-radius:10px;padding:12px}
+#photo-chapter figcaption{margin-bottom:10px;color:var(--cp-text-muted)}
+.board-frame{overflow:auto}
+.board-frame button{display:block;width:100%;padding:0;border:0;cursor:zoom-in}
+.board-frame button[aria-pressed=true]{width:max-content;cursor:zoom-out}
+.board-frame img{display:block;width:100%;height:auto}
+.board-frame button[aria-pressed=true] img{width:auto;max-width:none}
+body:has(#photo-chapter:not([hidden])) .season-group{display:none}
 @media(max-width:1380px){.brand{display:none}}
 @media(max-width:1023px),(max-height:579px){
   header{padding:3px max(var(--safe-right),10px) 3px max(var(--safe-left),10px);gap:4px}
@@ -253,6 +260,9 @@ dialog::backdrop{background:var(--cp-overlay)}
   header{flex-wrap:wrap;justify-content:center}
   main{display:flex;align-items:center;justify-content:center}
   .stepper,.season-group,footer,.stage-col,#viewport,#side-guide,.pz-hud,#machine-site{display:none!important}
+  nav.stepper{display:flex!important}
+  .stepper [data-step]{display:none}
+  #photo-chapter{width:100%;padding:12px}
   #orientation{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px;padding:24px;max-width:440px;margin:auto;background:var(--cp-surface);border:1px solid var(--cp-border);border-radius:16px}
   #orientation svg{width:88px;height:66px;fill:none;stroke:var(--cp-accent);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
   #orientation h1{font-size:20px;margin:0}
@@ -270,6 +280,7 @@ dialog::backdrop{background:var(--cp-overlay)}
     <button type="button" data-step="2" id="step-tab-2"></button>
     <button type="button" data-step="3" id="step-tab-3"></button>
     <button type="button" data-step="4" id="step-tab-4"></button>
+    <button type="button" id="chapter-tab" data-copy="photos"></button>
   </nav>
   <div class="spacer"></div>
   <div class="season-group" role="group" data-aria="season">
@@ -278,7 +289,6 @@ dialog::backdrop{background:var(--cp-overlay)}
     <button type="button" id="season-peak" data-season="peak"></button>
   </div>
   <div class="tools-group">
-    <button type="button" popovertarget="board-menu" data-copy="shaftPhotos"></button>
     <span id="map-lang"><select id="site-language" data-aria="language" data-tip="language"><option value="it" lang="it">Italiano</option><option value="en" lang="en">English</option><option value="zh-CN" lang="zh-CN">简体中文</option></select></span>
     <button type="button" id="sim-btn"></button>
     <button type="button" id="tags-btn"></button>
@@ -286,11 +296,6 @@ dialog::backdrop{background:var(--cp-overlay)}
     <button type="button" id="theme-btn" data-aria="theme" data-tip="theme">☀/☾</button>
   </div>
 </header>
-<nav id="board-menu" popover data-aria="boards">
-  <h2 data-copy="boards"></h2>
-  <a id="quick-flow-board" href="media/cavedio-flussi.webp" target="_blank" rel="noopener" data-copy="flowBoard"></a>
-  <a id="quick-parts-board" href="media/cavedio-componenti-temperature.webp" target="_blank" rel="noopener" data-copy="partsBoard"></a>
-</nav>
 
 <main id="main-layout">
   <div class="stage-col">
@@ -308,8 +313,8 @@ dialog::backdrop{background:var(--cp-overlay)}
     <div class="sg-how-list" id="sg-how"></div>
     <section id="sg-photos" hidden>
       <h3 data-copy="boards"></h3>
-      <p><a id="flow-board" href="media/cavedio-flussi.webp" target="_blank" rel="noopener" data-copy="flowBoard"></a><br><span data-copy="flowKey"></span></p>
-      <p><a id="parts-board" href="media/cavedio-componenti-temperature.webp" target="_blank" rel="noopener" data-copy="partsBoard"></a><br><span data-copy="partsKey"></span></p>
+      <button type="button" data-board="flow" data-copy="flowBoard"></button>
+      <button type="button" data-board="parts" data-copy="partsBoard"></button>
     </section>
     <div class="sg-sec-label" id="sg-drill-title"></div>
     <div class="sg-drill-list" id="sg-drill"></div>
@@ -327,6 +332,19 @@ dialog::backdrop{background:var(--cp-overlay)}
     <p class="pc-invite" id="rotate-pc"></p>
   </section>
 </main>
+<section id="photo-chapter" aria-labelledby="gallery-title" hidden>
+  <h1 id="gallery-title" tabindex="-1" data-copy="boards"></h1>
+  <p data-copy="boardIntro"></p>
+  <div class="room-subbar" role="group" data-aria="boards">
+    <button type="button" data-board="flow" data-copy="flowBoard"></button>
+    <button type="button" data-board="parts" data-copy="partsBoard"></button>
+  </div>
+  <figure>
+    <figcaption id="board-caption"></figcaption>
+    <div class="board-frame"><button type="button" id="board-zoom" aria-pressed="false" data-aria="zoomIn"><img id="board-image" alt=""></button></div>
+  </figure>
+  <button type="button" id="board-to-map" data-copy="shaftMap"></button>
+</section>
 
 <footer>
   <div class="legend-items" id="legend"></div>
@@ -443,7 +461,9 @@ dialog::backdrop{background:var(--cp-overlay)}
     sideNav: ['Spiegazione della vista e navigazione drill-down', 'View description and links to detailed views', '视图说明及详细视图导航'],
     how: ['Come funziona in questa vista', 'How it works in this view', '本视图中的工作原理'],
     boards: ['Tavole fotografiche del cavedio', 'Annotated service shaft photos', '管井实景标注图'],
-    shaftPhotos: ['Foto cavedio', 'Shaft photos', '管井照片'],
+    photos: ['Foto', 'Photos', '照片'],
+    boardIntro: ['Nel cavedio, i richiami sulla foto collegano lo schema ai tubi e agli strumenti del modulo 13.2. Seleziona una tavola e tocca la foto per leggere i dettagli.', 'The annotations connect the diagram to the pipes and instruments of unit 13.2 in the service shaft. Choose a view and tap the photo to inspect the details.', '照片标注将示意图与管井中 13.2 号模块的管道和仪表对应起来。选择一张标注图，点按照片即可放大查看细节。'],
+    shaftMap: ['Vai allo schema del cavedio', 'View the shaft diagram', '查看管井示意图'],
     flowBoard: ['Percorso dei flussi sulla foto', 'Flow paths on the photo', '实景水流路径图'],
     flowKey: ['Segui il ritorno ③ fino al bivio R e poi verso M oppure H4.', 'Follow return line ③ to junction R, then towards M or H4.', '沿回水管 ③ 到达分流点 R，再追踪通往 M 或 H4 的支路。'],
     partsBoard: ['Componenti e punti di misura', 'Components and measurement points', '部件与测温点'],
@@ -509,11 +529,6 @@ dialog::backdrop{background:var(--cp-overlay)}
       }
     }
     $('site-language').value = lang;
-    const suffix = lang === 'it' ? '' : `-${lang}`;
-    $('flow-board').href = `media/cavedio-flussi${suffix}.webp`;
-    $('parts-board').href = `media/cavedio-componenti-temperature${suffix}.webp`;
-    $('quick-flow-board').href = $('flow-board').href;
-    $('quick-parts-board').href = $('parts-board').href;
   }
   function placeLanguageSelector() {
     const slot = $($('photo-dialog').open ? 'photo-lang' : $('popup').open ? 'popup-lang' : state.activeMachine && !portraitNotice.matches ? 'machine-lang' : 'map-lang');
@@ -531,6 +546,7 @@ dialog::backdrop{background:var(--cp-overlay)}
     machineMode: 0,
     machinePart: 0,
     photoIdx: 0,
+    board: location.hash === '#foto' ? 'flow' : null,
     msTab: 'organs',
     modalKind: null, // 'sim' | 'tags' | 'guide'
     tagCat: 'all',
@@ -550,11 +566,12 @@ dialog::backdrop{background:var(--cp-overlay)}
     const idx = CONTENT.steps.findIndex(s => s.id === stepId);
     if (idx < 0) return;
     state.step = idx;
+    state.board = null;
     state.highlightTag = null;
     if (pushHist) {
       try {
         if (window.location.protocol.startsWith('http')) {
-          history.pushState({ stepIdx: idx }, '');
+          history.pushState({ stepIdx: idx }, '', location.pathname + location.search);
         }
       } catch {}
     }
@@ -675,13 +692,27 @@ dialog::backdrop{background:var(--cp-overlay)}
     const compact = window.matchMedia('(max-width: 1260px)').matches;
     const st = CONTENT.steps[state.step];
     $('brand').textContent = U.brand;
+    $('photo-chapter').hidden = !state.board;
+    $('main-layout').hidden = Boolean(state.board);
+    document.querySelector('footer').hidden = Boolean(state.board);
+    $('chapter-tab').setAttribute('aria-pressed', String(Boolean(state.board)));
     for (let i = 0; i < MACRO_STEPS.length; i++) {
       const btn = $(`step-tab-${i}`);
       btn.textContent = compact ? U.stepTabsCompact[i] : U.stepTabs[i];
       btn.title = U.stepTabs[i];
-      btn.setAttribute('aria-pressed', String(st.navTab === i));
+      btn.setAttribute('aria-pressed', String(!state.board && st.navTab === i));
     }
 
+    if (state.board) {
+      const flow = state.board === 'flow';
+      const suffix = lang === 'it' ? '' : `-${lang}`;
+      $('board-image').src = `media/cavedio-${flow ? 'flussi' : 'componenti-temperature'}${suffix}.webp`;
+      $('board-image').alt = tr(flow ? 'flowBoard' : 'partsBoard');
+      $('board-caption').textContent = tr(flow ? 'flowKey' : 'partsKey');
+      for (const btn of $('photo-chapter').querySelectorAll('[data-board]')) {
+        btn.setAttribute('aria-pressed', String(btn.dataset.board === state.board));
+      }
+    }
     const subItems = (U.floorSubbars && U.floorSubbars[st.navTab]) || null;
     const subbar = $('room-subbar');
     if (subItems) {
@@ -1163,7 +1194,7 @@ dialog::backdrop{background:var(--cp-overlay)}
       renderMachineSite();
       return;
     }
-    if (!['SELECT', 'INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName) && !$('popup').open) {
+    if (!state.board && !['SELECT', 'INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName) && !$('popup').open) {
       if (state.activeMachine) {
         const m = CONTENT.machines[state.activeMachine];
         if (m && e.key === 'ArrowRight' && state.machinePart < m.parts.length - 1) { state.machinePart++; state.msTab = 'organs'; renderMachineSite(); }
@@ -1188,6 +1219,28 @@ dialog::backdrop{background:var(--cp-overlay)}
     }
   });
 
+  function showBoard(board) {
+    const entering = !state.board;
+    state.board = board;
+    if (location.protocol.startsWith('http')) {
+      history[entering ? 'pushState' : 'replaceState']({ stepIdx: state.step, board }, '', '#foto');
+    }
+    $('board-zoom').setAttribute('aria-pressed', 'false');
+    render();
+    if (entering) $('gallery-title').focus();
+  }
+  $('chapter-tab').addEventListener('click', () => showBoard(state.board || 'flow'));
+  for (const btn of document.querySelectorAll('[data-board]')) {
+    btn.addEventListener('click', () => showBoard(btn.dataset.board));
+  }
+  $('board-to-map').addEventListener('click', () => {
+    goToStepById('cavedio');
+    $(portraitNotice.matches ? 'chapter-tab' : 'step-tab-1').focus();
+  });
+  $('board-zoom').addEventListener('click', e => {
+    const btn = e.currentTarget;
+    btn.setAttribute('aria-pressed', String(btn.getAttribute('aria-pressed') !== 'true'));
+  });
   for (let i = 0; i < MACRO_STEPS.length; i++) {
     $(`step-tab-${i}`).addEventListener('click', () => {
       goToStepById(MACRO_STEPS[i], true);
@@ -1360,11 +1413,12 @@ dialog::backdrop{background:var(--cp-overlay)}
 
   window.addEventListener('popstate', e => {
     if (state.activeMachine) { closeMachineToMap(true); return; }
+    state.board = location.hash === '#foto' ? e.state?.board || 'flow' : null;
     if (typeof e.state?.stepIdx === 'number') {
       state.step = e.state.stepIdx;
       state.highlightTag = null;
       render();
-    } else if (state.step > 0) {
+    } else {
       state.step = 0;
       state.highlightTag = null;
       render();

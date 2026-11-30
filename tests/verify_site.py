@@ -167,14 +167,15 @@ def main():
             assert page.locator('#side-guide .sg-how-card').count() >= 3
             assert page.locator('#sg-photos').is_visible() == (target_id == 'cavedio')
             if target_id == 'cavedio':
-                links = page.locator('#sg-photos a')
-                assert links.count() == 2
-                for link in links.all():
-                    with page.expect_popup() as popup:
-                        link.click()
-                    board = popup.value
-                    board.wait_for_function('document.images[0]?.naturalWidth >= 2000')
-                    board.close()
+                for board in ['flow', 'parts']:
+                    page.locator(f'#sg-photos [data-board="{board}"]').click()
+                    assert page.locator('#photo-chapter').is_visible()
+                    assert page.locator(f'#photo-chapter [data-board="{board}"]').get_attribute('aria-pressed') == 'true'
+                    page.wait_for_function("document.querySelector('#board-image').naturalWidth >= 2000")
+                    page.locator('#board-zoom').click()
+                    assert page.locator('.board-frame').evaluate('el => el.scrollWidth > el.clientWidth')
+                    assert len(page.context.pages) == 1
+                    page.locator('#board-to-map').click()
             page.locator('#sg-back-overview').click()
 
         # 2. Controlla tutte le 5 viste macro + tutte le 8 viste reali dei locali x 3 regimi = 39 viste senza sovrapposizioni!
@@ -354,9 +355,12 @@ def main():
             assert (page.locator('#step-heading').inner_text() == italian_title) == (language == 'it')
             assert (page.locator('#viewport svg text').all_text_contents() == italian_map) == (language == 'it')
             suffix = '' if language == 'it' else '-' + language
-            for link in page.locator('#sg-photos a').all():
-                href = link.get_attribute('href')
-                assert href.endswith(f'{suffix}.webp') and (ROOT / 'docs' / href).is_file()
+            page.locator('#chapter-tab').click()
+            for board, stem in [('flow', 'flussi'), ('parts', 'componenti-temperature')]:
+                page.locator(f'#photo-chapter [data-board="{board}"]').click()
+                src = page.locator('#board-image').get_attribute('src')
+                assert src == f'media/cavedio-{stem}{suffix}.webp' and (ROOT / 'docs' / src).is_file()
+            page.locator('#board-to-map').click()
             if language != 'it':
                 def check_labels(context):
                     result = page.evaluate(OVERLAP_CHECK_JS)
@@ -389,6 +393,12 @@ def main():
         page.set_viewport_size({'width': 780, 'height': 390})
         assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth + 1')
         page.set_viewport_size({'width': 390, 'height': 844})
+        assert page.locator('#orientation').is_visible()
+        page.locator('#chapter-tab').click()
+        page.locator('#photo-chapter [data-board="parts"]').click()
+        assert page.locator('#board-image').is_visible()
+        assert not page.locator('#orientation').is_visible()
+        page.locator('#board-to-map').click()
         assert page.locator('#orientation').is_visible()
 
         assert not errors, f'Errori JS rilevati: {errors}'
