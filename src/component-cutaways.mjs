@@ -4,7 +4,7 @@ export function renderComponentCutaway(machineId, modeIdx = 0, activePart = 0, s
   const pfx = `${scope}-${machineId}-${modeIdx}`;
 
   let gradSeq = 0;
-  const defs = ['danger', 'link', 'warning', 'accent', 'success'].map(tone =>
+  const defs = ['danger', 'link', 'cool-supply', 'warning', 'accent', 'success'].map(tone =>
     `<marker id="${pfx}-arr-${tone}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 1L9 5L0 9Z" fill="var(--cp-${tone})"/></marker>`
   );
 
@@ -321,7 +321,7 @@ export function renderComponentCutaway(machineId, modeIdx = 0, activePart = 0, s
     const isSummer = modeIdx === 1;
     const isCompare = modeIdx === 2;
     const supT = isSummer ? 'link' : 'danger';
-    const mixT = 'accent';
+    const mixT = isSummer ? 'cool-supply' : 'accent';
     const retT = isSummer ? 'warning' : 'link';
 
     // Piastra zincata Ulteria reale
@@ -357,8 +357,10 @@ export function renderComponentCutaway(machineId, modeIdx = 0, activePart = 0, s
     // Tra attuatore e ponte orizzontale resta un tratto verticale distinto.
     body += pipe([[286, 56], [248, 56], [248, 132]], supT, supT);
     body += pipe([[248, 132], [248, 196]], supT, supT);
-    body += pipe([[364, 444], [364, 196], [248, 196]], retT, retT, { thin: true });
-    body += badge(360, 152, 'Due vie probabile', 'muted', 122);
+    body += pipe([[364, 444], [364, 360]], retT, retT, { thin: true });
+    body += pipe([[364, 360], [364, 250]], retT, retT, { thin: true });
+    body += pipe([[364, 250], [364, 196], [248, 196]], retT, retT, { thin: true });
+    body += badge(360, 152, 'Due vie', 'muted', 122);
     body += badge(362, 182, 'Raccordo esterno', 'accent', 124);
     body += `<circle class="machine-sub" cx="248" cy="144" r="15"/>`;
     body += `<rect class="machine-card" x="226" y="86" width="44" height="48" rx="14"/>`;
@@ -379,7 +381,7 @@ export function renderComponentCutaway(machineId, modeIdx = 0, activePart = 0, s
 
     // Ritorno pannelli (tubo 3) e Ritorno RNW (tubo 4) verso Apator ELF 2
     body += pipe([[364, 250], [546, 250]], retT, retT, { thin: true });
-    body += pipe([[476, 444], [476, 250], [546, 250]], retT, retT, { thin: true, dim: !isSummer });
+    body += pipe([[476, 444], [476, 360], [364, 360]], retT, retT, { thin: true, dim: !isSummer });
     body += pipe([[546, 250], [858, 250]], retT, retT, { marker: true });
 
     // Contatore ovale inclinato Apator ELF 2 sul ritorno a destra
@@ -394,8 +396,8 @@ export function renderComponentCutaway(machineId, modeIdx = 0, activePart = 0, s
     for (const [vx, l1, l2] of [
       [116, '1 · Mand. RNW', isSummer ? '~14 °C' : 'Chiuso'],
       [248, '2 · Mand. Pann.', 'Miscelata'],
-      [364, '3 · Rit. Pann.', 'Ai due rami'],
-      [476, '4 · Rit. RNW', isSummer ? 'Al contatore' : 'Fermo']
+      [364, '3 · Rit. Pann.', 'Confluenza ③ + ④'],
+      [476, '4 · Rit. RNW', isSummer ? 'Al ritorno ③' : 'Fermo']
     ]) {
       body += `<rect x="${vx - 12}" y="378" width="24" height="18" rx="4" fill="var(--cp-danger)"/>`;
       body += `<rect x="${vx - 54}" y="401" width="108" height="36" rx="7" fill="var(--cp-surface)" stroke="var(--cp-border)"/>`;
@@ -433,11 +435,12 @@ export function renderComponentCutaway(machineId, modeIdx = 0, activePart = 0, s
     body += `<path d="M242 122V138" stroke="var(--cp-border-strong)" stroke-width="5"/>`;
     body += pipe([[242, 152], [242, 238]], primary);
     body += `<rect class="machine-sub" x="219" y="138" width="46" height="32" rx="6"/>`;
-    body += label(376, 157, 'Due vie probabile');
+    body += label(376, 157, 'Due vie');
     body += pipe([[498, 238], [242, 238]], ret);
-    body += label(403, 216, 'Dal ritorno pannelli');
-    body += pipe([[242, 238], [242, 411]], 'accent', 'accent', { marker: true });
-    body += `<circle cx="242" cy="238" r="7" fill="var(--cp-accent)"/>`;
+    body += label(403, 216, 'Dal ritorno comune');
+    const mixed = isSummer ? 'cool-supply' : 'accent';
+    body += pipe([[242, 238], [242, 411]], mixed, mixed, { marker: true });
+    body += `<circle cx="242" cy="238" r="7" fill="var(--cp-${mixed})"/>`;
     body += label(131, 242, 'Raccordo esterno');
     body += impeller(242, 300, 22, 1.8);
     body += label(376, 305, 'Taco sulla mandata');

@@ -47,13 +47,15 @@ test('Modulo fotografato: dosaggio a due vie, ricircolo esterno e Taco sulla man
   const inputs = node => [...adj.keys()].filter(k => adj.get(k).includes(node)).sort();
   assert.deepEqual(inputs('SAUTER_2W'), ['MOD_TEE']);
   assert.deepEqual(adj.get('SAUTER_2W'), ['MIX_EXT']);
-  assert.deepEqual(inputs('MIX_EXT'), ['RAD_RET_JOIN', 'SAUTER_2W']);
+  assert.deepEqual(inputs('MIX_EXT'), ['COMMON_RET_SPLIT', 'SAUTER_2W']);
   assert.deepEqual(adj.get('MIX_EXT'), ['TACO_ES2']);
   assert.deepEqual(adj.get('TACO_ES2'), ['RAD_SPLIT']);
   assert(!graph.hydraulicRuns.flat().includes('NTC_MAND'), 'La sonda misura la mandata, ma la sua posizione rispetto a Taco non è documentata');
-  assert.deepEqual(adj.get('RAD_RET_JOIN').slice().sort(), ['COMMON_RET_JOIN', 'MIX_EXT']);
+  assert.deepEqual(inputs('COMMON_RET_JOIN'), ['DEUM_RET_JOIN', 'RAD_RET_JOIN']);
+  assert.deepEqual(adj.get('COMMON_RET_JOIN'), ['COMMON_RET_SPLIT']);
+  assert.deepEqual(adj.get('COMMON_RET_SPLIT').slice().sort(), ['ELF2', 'MIX_EXT']);
   for (const floor of [13, 14]) assert(reaches(adj, 'TACO_ES2', `COL${floor}_SUP`));
-  assert(!reaches(adj, 'TECH_COOL', 'MIX_EXT'), 'Il ramo diretto RNW non ricircola ai pannelli');
+  assert(reaches(adj, 'DEUM_RET_JOIN', 'MIX_EXT'));
 });
 
 test('Nel cavedio tubi, frecce e particelle distinguono primaria e mandata miscelata', () => {
@@ -70,6 +72,7 @@ test('Nel cavedio tubi, frecce e particelle distinguono primaria e mandata misce
     const primary = tone('cav-sauter-mix'), mixed = tone('cav-mix-taco');
     assert.equal(primary, tone('cav-pri-sauter'));
     assert.notEqual(mixed, primary);
+    assert.equal(mixed, season === 'winter' ? 'accent' : 'cool-supply');
     assert.notEqual(mixed, tone('cav-remix'));
     assert.equal(mixed, tone('cav-taco-out'));
     assert.equal(mixed, tone('cav-loop-pan-in'));
@@ -87,7 +90,12 @@ test('Il ponte orizzontale finisce sul tratto verticale tra SAUTER e Taco in ogn
     const [valveOut, mix] = endpoints('cav-sauter-mix');
     const [tee, bridgeEnd] = endpoints('cav-remix');
     const [pumpFeed, pumpIn] = endpoints('cav-mix-taco');
-    assert.deepEqual(endpoints('cav-ret-pan-up').at(-1), tee);
+    const [join, split] = endpoints('cav-ret-common');
+    assert.deepEqual(endpoints('cav-ret-pan-up').at(-1), join);
+    if (season !== 'winter') assert.deepEqual(endpoints('cav-ret-deum-up').at(-1), join);
+    assert.deepEqual(split, tee);
+    assert.deepEqual(endpoints('cav-ret-pan-net')[0], tee);
+    assert(join[1] > tee[1]);
     assert.deepEqual(bridgeEnd, mix);
     assert.deepEqual(pumpFeed, mix);
     assert(tee[0] > mix[0] && tee[1] === mix[1]);

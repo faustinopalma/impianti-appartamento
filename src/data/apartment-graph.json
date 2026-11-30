@@ -5,13 +5,13 @@
     "zonesCount": 6,
     "radiantLoopsCount": { "p13": 7, "p14": 5, "total": 12 },
     "dehumidifiersCount": { "p13": 1, "p14": 2, "total": 3 },
-    "hydraulicModel": "Ponte orizzontale dopo un tratto verticale sotto l’attuatore, linea Taco sotto l’innesto. Raccordo esterno ben supportato; corpo a due vie probabile perché corpo, porte e freccia sono coibentati. La miscelatrice a tre vie appartiene al progetto tipo."
+    "hydraulicModel": "Ponte orizzontale dopo un tratto verticale sotto l’attuatore, linea Taco sotto l’innesto. Raccordo esterno ben supportato; valvola a due vie, sigla del corpo coperta dalla coibentazione. La miscelatrice a tre vie appartiene al progetto tipo."
   },
   "nodes": {
     "COND_SUP": { "type": "boundary", "domain": "water_thermal", "tag": "RETE", "machine": "modulo_utenza", "label": "Mandata centralizzata condominiale" },
     "COND_RET": { "type": "boundary", "domain": "water_thermal", "tag": "RETE", "machine": "modulo_utenza", "label": "Ritorno centralizzato condominiale" },
     "MOD_TEE": { "type": "junction", "domain": "water_thermal", "tag": "MOD", "machine": "modulo_utenza", "label": "Stacco superiore nel modulo d'utenza" },
-    "SAUTER_2W": { "type": "valve_2way", "domain": "water_thermal", "tag": "SAUTER", "machine": "valvola_sauter", "ports": ["pri_in", "pri_out"], "label": "Attuatore SAUTER: probabile valvola a due vie che dosa la primaria" },
+    "SAUTER_2W": { "type": "valve_2way", "domain": "water_thermal", "tag": "SAUTER", "machine": "valvola_sauter", "ports": ["pri_in", "pri_out"], "label": "Attuatore SAUTER: valvola a due vie che dosa la primaria" },
     "MIX_EXT": { "type": "junction", "domain": "water_thermal", "tag": "MOD", "machine": "modulo_utenza", "ports": ["pri_in", "rec_in", "mix_out"], "label": "Raccordo esterno di miscelazione a monte della Taco, supportato dalla geometria del ponte" },
     "TACO_ES2": { "type": "pump", "domain": "water_thermal", "tag": "TACO", "machine": "pompa_taco", "ports": ["in", "out"], "label": "Circolatore elettronico Taco ES2" },
     "NTC_MAND": { "type": "temperature_sensor", "domain": "water_thermal", "tag": "NTC-M", "machine": "modulo_utenza", "plc": "PLC13", "input": "AI1", "label": "Sonda NTC di mandata pannelli; posizione esatta non documentata" },
@@ -28,7 +28,8 @@
     "Z14_BAGNO2": { "type": "radiant_zone", "domain": "water_thermal", "tag": "Z14", "machine": "pavimento_radiante", "loops": null, "summerActive": false, "setWinter": 21.5, "setSummer": 25.5, "plc": "PLC14", "out": 5 },
     "Z14_CAM3": { "type": "radiant_zone", "domain": "water_thermal", "tag": "Z14", "machine": "pavimento_radiante", "loops": null, "summerActive": true, "setWinter": 21.5, "setSummer": 25.0, "plc": "PLC14", "out": 6 },
     "COL14_RET": { "type": "manifold", "domain": "water_thermal", "tag": "COL14", "machine": "collettore_rbm", "ports": ["studio_in", "bagno2_in", "cam3_in", "out"], "label": "Collettore ritorno P14 (5 testine RBM 230V NC)" },
-    "RAD_RET_JOIN": { "type": "junction", "domain": "water_thermal", "tag": "MOD", "machine": "modulo_utenza", "label": "Ritorno pannelli: quota di ricircolo al raccordo esterno e quota residua al ritorno comune" },
+    "RAD_RET_JOIN": { "type": "junction", "domain": "water_thermal", "tag": "MOD", "machine": "modulo_utenza", "label": "Ritorno pannelli P13 e P14, attacco ③" },
+    "COMMON_RET_SPLIT": { "type": "junction", "domain": "water_thermal", "tag": "MOD", "machine": "modulo_utenza", "label": "Biforcazione del ritorno comune verso M e verso ELF 2" },
     "RNW13_1": { "type": "dehumidifier", "domain": "coupled_air_water", "tag": "RNW13", "machine": "deumidificatore_rnw", "plc": "PLC13", "group": "Unico", "outDeum": 3, "outCool": 10, "outValve": 2, "rhSet": 59, "tIntSet": 27 },
     "RNW14_1": { "type": "dehumidifier", "domain": "coupled_air_water", "tag": "RNW14-1", "machine": "deumidificatore_rnw", "plc": "PLC14", "group": "Notte", "outDeum": 1, "outCool": 3, "outValve": 0, "rhSet": 48, "tIntSet": 27 },
     "RNW14_2": { "type": "dehumidifier", "domain": "coupled_air_water", "tag": "RNW14-2", "machine": "deumidificatore_rnw", "plc": "PLC14", "group": "Notte", "outDeum": 8, "outCool": 9, "outValve": 0, "rhSet": 61, "tIntSet": 29 },
@@ -59,13 +60,14 @@
     ["RAD_SPLIT", "COL14_SUP", "Z14_STUDIO", "COL14_RET", "RAD_RET_JOIN"],
     ["COL14_SUP", "Z14_BAGNO2", "COL14_RET"],
     ["COL14_SUP", "Z14_CAM3", "COL14_RET"],
-    ["RAD_RET_JOIN", "MIX_EXT"],
+    ["COMMON_RET_JOIN", "COMMON_RET_SPLIT", "MIX_EXT"],
     ["RAD_RET_JOIN", "COMMON_RET_JOIN"],
     ["MOD_TEE", "TECH_COOL", "DEUM_SPLIT"],
     ["DEUM_SPLIT", "RNW13_1", "DEUM_RET_JOIN"],
     ["DEUM_SPLIT", "RNW14_1", "DEUM_RET_JOIN"],
     ["DEUM_SPLIT", "RNW14_2", "DEUM_RET_JOIN"],
-    ["DEUM_RET_JOIN", "COMMON_RET_JOIN", "ELF2", "COND_RET"],
+    ["DEUM_RET_JOIN", "COMMON_RET_JOIN"],
+    ["COMMON_RET_SPLIT", "ELF2", "COND_RET"],
     ["AFS_IN", "AFS_OUT"]
   ],
   "condensateRuns": [

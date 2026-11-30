@@ -59,11 +59,11 @@ export function renderApartmentMap(stepKey, season = 'summer', prefix = 'map', p
   const isSummer = season === 'summer' || season === 'peak';
   const isPeak = season === 'peak';
   const priT = isWinter ? 'danger' : 'link';
-  const supT = 'accent'; // Mandata pannelli miscelata, come nello spaccato del modulo.
+  const supT = isWinter ? 'accent' : 'cool-supply';
   const retT = isWinter ? 'link' : 'warning';
 
   let gradSeq = 0;
-  const defs = ['danger', 'link', 'warning', 'accent', 'success'].map(tone =>
+  const defs = ['danger', 'link', 'cool-supply', 'warning', 'accent', 'success'].map(tone =>
     `<marker id="${prefix}-arr-${tone}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="3.6" markerHeight="3.6" orient="auto"><path d="M0 1L9 5L0 9Z" fill="var(--cp-${tone})"/></marker>`
   );
 
@@ -353,15 +353,15 @@ export function renderApartmentMap(stepKey, season = 'summer', prefix = 'map', p
       `<text class="svg-label svg-title" x="486" y="181" font-size="13" text-anchor="middle">1. Ramo Diretto · Valvola TECH 230V NC</text>` +
       `<text class="svg-label svg-temp" x="486" y="203" font-size="11.2" text-anchor="middle">${isWinter ? 'CHIUSA in inverno (0 L/h)' : 'APERTA → Acqua pura ~14 °C ai 3 RNW'}</text>` +
       `<rect class="machine-sub" x="326" y="246" width="320" height="142" rx="11"/>` +
-      `<text class="svg-label svg-title" x="486" y="272" font-size="13" text-anchor="middle">2. Ipotesi: SAUTER a due vie dosa la primaria</text>` +
-      `<text class="svg-label svg-sub" x="486" y="294" font-size="11.2" text-anchor="middle">Il ritorno pannelli si unisce nel raccordo esterno</text>` +
+      `<text class="svg-label svg-title" x="486" y="272" font-size="13" text-anchor="middle">2. La SAUTER a due vie dosa la primaria</text>` +
+      `<text class="svg-label svg-sub" x="486" y="294" font-size="11.2" text-anchor="middle">Il ritorno comune raggiunge la primaria in M</text>` +
       `<text class="svg-label svg-temp" x="486" y="318" font-size="11.8" text-anchor="middle">${isWinter ? '43 °C + ritorno 31 °C → Mandata 38,6 °C' : '14 °C + ritorno 22 °C → Mandata 19,0 °C'}</text>` +
       `${rotor(362, 356, 16, 1.8)}` +
       `<text class="svg-label svg-sub" x="504" y="360" font-size="11" text-anchor="middle">Taco ES2 → mandata miscelata ai pannelli</text>` +
       `<rect class="machine-sub" x="326" y="406" width="320" height="122" rx="11"/>` +
       `<text class="svg-label svg-title" x="486" y="434" font-size="13" text-anchor="middle">3. Ritorno Unico · Contatore Apator ELF 2</text>` +
-      `<text class="svg-label svg-sub" x="486" y="456" font-size="11.2" text-anchor="middle">Riunisce i ritorni non ricircolati di P14, P13</text>` +
-      `<text class="svg-label svg-sub" x="486" y="475" font-size="11.2" text-anchor="middle">e dei 3 deumidificatori misurando i kWh</text>` +
+      `<text class="svg-label svg-sub" x="486" y="456" font-size="11.2" text-anchor="middle">Misura la quota del ritorno comune</text>` +
+      `<text class="svg-label svg-sub" x="486" y="475" font-size="11.2" text-anchor="middle">che torna al condominio dopo la biforcazione</text>` +
       `<text class="svg-label svg-sub" x="486" y="510" font-size="10.4" text-anchor="middle">(Acqua sanitaria potabile separata · fuori scope)</text>` +
       ctaBtn(486, 566, '🔍 Clicca: Apri Cavedio e Rimescolamento ▸', 306, 30, 12.2)
     );
@@ -454,12 +454,12 @@ export function renderApartmentMap(stepKey, season = 'summer', prefix = 'map', p
     // Targhetta blu/bianca ULTERIA in alto a sinistra + guide asolate montanti
     zones += `<rect x="76" y="48" width="132" height="30" rx="5" fill="var(--cp-surface)" stroke="var(--cp-link)" stroke-width="1.8"/>`;
     zones += `<text class="svg-label svg-title" x="142" y="68" font-size="13" style="fill:var(--cp-link)" text-anchor="middle">ULTERIA · 13.2</text>`;
-    zones += `<text class="zone-caption" x="228" y="68">Modulo fotografato · schema idraulico probabile</text>`;
+    zones += `<text class="zone-caption" x="228" y="68">Modulo fotografato · schema dei flussi</text>`;
     zones += `<text class="svg-label svg-sub" x="228" y="88" font-size="11.5">Il ponte orizzontale si innesta sotto l’attuatore, dopo un tratto verticale. Sotto l’innesto scende la linea della Taco.</text>`;
-    zones += `<text class="svg-label svg-sub" x="228" y="105" font-size="11.5">La coibentazione nasconde corpo, porte e freccia: raccordo esterno ben supportato, corpo a due vie probabile. Tre vie nel progetto tipo.</text>`;
+    zones += `<text class="svg-label svg-sub" x="228" y="105" font-size="11.5">④ confluisce in ③. Poco sopra, il ritorno comune si divide verso M e verso il contatore ELF 2.</text>`;
 
-    zones += `<text class="svg-label svg-title" x="577" y="394" font-size="12" text-anchor="middle">Raccordo esterno di miscelazione</text>`;
-    zones += `<text class="svg-label svg-sub" x="578" y="426" font-size="11" text-anchor="middle">← quota di ritorno dai pannelli</text>`;
+    zones += `<text class="svg-label svg-title" x="577" y="394" font-size="12" text-anchor="middle">M · Raccordo di miscelazione</text>`;
+    zones += `<text class="svg-label svg-sub" x="578" y="426" font-size="11" text-anchor="middle">← quota del ritorno comune</text>`;
 
     // Il ramo diretto TECH si stacca prima del dosaggio della primaria.
     pipes += line('cav-pri-in', [[1208, 126], [456, 126]], priT, priT, { groupId: 'cav-pri', marker: true });
@@ -468,17 +468,20 @@ export function renderApartmentMap(stepKey, season = 'summer', prefix = 'map', p
     pipes += line('cav-pri-sauter', [[456, 126], [456, 246]], priT, priT, { groupId: 'cav-pri', marker: true });
     dots += jDot(456, 126, priT);
 
-    const mixPoint = [456, 404], returnTee = [716, 404];
+    const mixPoint = [456, 404], returnJoin = [716, 552], returnTee = [716, 404];
     pipes += line('cav-sauter-mix', [[456, 368], mixPoint], priT, priT, { marker: true });
     pipes += line('cav-mix-taco', [mixPoint, [456, 444]], supT, supT, { marker: true });
     pipes += line('cav-taco-out', [[456, 598], [456, 744]], supT, supT, { marker: true });
 
-    pipes += line('cav-ret-pan-up', [[716, 744], returnTee], retT, retT, { groupId: 'cav-ret', marker: true });
+    pipes += line('cav-ret-pan-up', [[716, 744], returnJoin], retT, retT, { groupId: 'cav-ret', marker: true });
+    pipes += line('cav-ret-common', [returnJoin, returnTee], retT, retT, { groupId: 'cav-ret', marker: true });
     pipes += line('cav-remix', [returnTee, mixPoint], retT, retT, { groupId: 'cav-ret', thin: true, speed: 36, marker: true });
-    pipes += line('cav-ret-pan-net', [returnTee, [716, 196], [948, 196], [948, 392]], retT, retT, { groupId: 'cav-ret', marker: true });
+    pipes += line('cav-ret-pan-net', [returnTee, [948, 404], [948, 392]], retT, retT, { groupId: 'cav-ret', marker: true });
     dots += jDot(...returnTee, retT) + jDot(...mixPoint, supT);
 
-    pipes += line('cav-ret-deum-up', [[948, 744], [948, 392]], 'warning', 'warning', { groupId: 'cav-ret', thin: true, dim: isWinter, marker: false });
+    pipes += line('cav-ret-deum-up', [[948, 744], [948, 552], returnJoin], 'warning', 'warning', { groupId: 'cav-ret', thin: true, dim: isWinter, marker: isSummer });
+    dots += jDot(...returnJoin, retT);
+    zones += `<text class="svg-label svg-sub" x="735" y="540">H4 · confluenza ③ + ④</text>`;
     pipes += line('cav-elf-in', [[948, 392], [992, 392]], retT, retT, { groupId: 'cav-ret', marker: true });
     pipes += line('cav-elf-out', [[1152, 392], [1208, 392]], retT, retT, { marker: true });
     dots += jDot(948, 392, retT);
@@ -517,7 +520,7 @@ export function renderApartmentMap(stepKey, season = 'summer', prefix = 'map', p
       `<text class="svg-label svg-sub" x="1346" y="270" font-size="10.4" text-anchor="middle">Chiusura anello primario edificio</text></g>`;
     pipes += line('cav-cond-loop1', [[1346, 344], [1346, 304]], retT, retT, { thin: true, marker: true });
     pipes += line('cav-cond-loop2', [[1346, 216], [1346, 174]], priT, priT, { thin: true, marker: true });
-    [[priT, 'Primaria dosata'], [retT, 'Ritorno pannelli'], [supT, 'Mandata miscelata']].forEach(([tone, label], i) => {
+    [[priT, 'Primaria dosata'], [retT, 'Ritorno comune'], [supT, 'Mandata miscelata']].forEach(([tone, label], i) => {
       const y = 468 + 24 * i;
       zones += `<path d="M1230 ${y}h36" style="stroke:var(--cp-${tone})" stroke-width="5"/><text class="svg-label svg-sub" x="1278" y="${y + 4}" font-size="12">${label}</text>`;
     });
@@ -557,9 +560,9 @@ export function renderApartmentMap(stepKey, season = 'summer', prefix = 'map', p
       pill(188, 448, '⚙ Entra nello spaccato', 10.2)
     );
 
-    nodes += wrapNode('valvola_sauter', isWinter ? 0 : 1, 'SAUTER MOD', 'Valvola a due vie ipotizzata sotto l’attuatore SAUTER',
+    nodes += wrapNode('valvola_sauter', isWinter ? 0 : 1, 'SAUTER MOD', 'Valvola a due vie sotto l’attuatore SAUTER',
       `<rect class="machine-card" x="360" y="246" width="192" height="122" rx="14"/>` +
-      `<text class="svg-label svg-title" x="456" y="274" font-size="13.8" text-anchor="middle">SAUTER · due vie probabili</text>` +
+      `<text class="svg-label svg-title" x="456" y="274" font-size="13.8" text-anchor="middle">SAUTER · due vie</text>` +
       `<text class="svg-label svg-sub" x="456" y="294" font-size="10.6" text-anchor="middle">Dosa soltanto la portata primaria</text>` +
       `<text class="svg-label svg-temp" x="456" y="316" font-size="11.2" text-anchor="middle">↓ Al raccordo esterno</text>` +
       pill(456, 346, '⚙ Entra nello spaccato', 10.2)
