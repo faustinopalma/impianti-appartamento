@@ -1015,7 +1015,7 @@ export const SITE_CONTENT = {
         },
         {
           name: "Morsettiera verde consensi (ID1 · ID2 · ID3) e Pressostato HP (ID4)",
-          desc: "Nello schema RDZ 0701801.03: ID1 = Sola ventilazione, ID2 = Consenso deumidificazione, ID3 = Consenso integrazione, ID4 = Pressostato di massima pressione (cavo blu NC). Nota: in un appunto video dell'installatore una freccia «Deum» punta verso ID1/ID2, perciò l'abbinamento fisico morsetto-cavo va sempre riscontrato sul coperchio macchina."
+          desc: "Dopo la correzione dei collegamenti, il comando PLC «Deumidifica» arriva a ID2 e «Raffresca» a ID3 per l’integrazione del raffrescamento. Nello schema RDZ 0701801.03, ID1 è riservato alla sola ventilazione e ID4 al pressostato di massima pressione (cavo blu NC)."
         },
         {
           name: "Sonde analogiche NTC: Acqua (giallo) ed Evaporatore (verde)",
@@ -1043,7 +1043,7 @@ export const SITE_CONTENT = {
       config: [
         ["Revisione scheda fotografata", "RDZ 0701448 (V1.0.28) con TR 230V/12V 2,1 VA e relè Finder + Takamisawa + Hongfa"],
         ["Velocità standard autotrasformatore", "Tap 5 (filo rosso) = 200 m³/h @ 87 Pa (Deum) · Tap 2 (filo nero) = 300 m³/h @ 89 Pa (Integrazione)"],
-        ["Verifica aperta sui morsetti", "Controllo per singola macchina dell'effettivo morsetto ID1 vs ID2 usato per Deumidifica"]
+        ["Modalità confermate in esercizio", "Dopo la correzione dei collegamenti PLC–RDZ, il proprietario conferma che funzionano sia la deumidificazione sia l’integrazione del raffrescamento."]
       ]
     },
 
@@ -1242,7 +1242,7 @@ export const SITE_CONTENT = {
     levels: [
       ["Verificato su impianto e morsetti", "Ingresso idraulico comune; 4 attacchi inferiori cavedio; contatore ELF 2 sul ritorno; 7 anelli P13 (4×Sala OUT8, 1×Bagno1 OUT9, 2×Camera1 OUT11); 5 anelli P14 (OUT4, OUT5, OUT6); esclusione estiva dei 2 bagni; soglie e uscite dei 3 RNW 411; cablaggio CANbus tra EPJgraph, PLC13 e PLC14; porta Slave 62 (A1/B1) sul solo PLC13 e porte Master 19200 (A2/B2) su entrambi."],
       ["Documentato dai manuali costruttori", "Ciclo interno a 4 fluidi e soglie acqua ≤23 / >24 °C dell'RDZ RNW 411; autotrasformatore 200/300 m³/h; funzionamento a cera PTC delle testine RBM 306.00.02 e SAUTER AXT; misura induttiva + Pt500 dell'Apator ELF 2; registri 1000–1047 delle sonde NewtOhm SND-mTH."],
-      ["Verifiche puntuali ancora aperte", "1) Etichette dietro le 5 testine RBM del P14 per associare ogni singolo anello a Studio/Bagno2/Camera3; 2) Modalità con cui una chiamata esclusiva del P14 abilita pompa comune e Valvola Cool (via CANbus verso P13·OUT1/OUT2 o relè in cassetta); 3) Riscontro morsetto ID1 vs ID2 su ciascuna scheda RDZ; 4) Associazione singola botola RNW → bocchette stanza."]
+      ["Verifiche puntuali ancora aperte", "1) Etichette dietro le 5 testine RBM del P14 per associare ogni singolo anello a Studio/Bagno2/Camera3; 2) Modalità con cui una chiamata esclusiva del P14 abilita pompa comune e Valvola Cool (via CANbus verso P13·OUT1/OUT2 o relè in cassetta); 3) Associazione singola botola RNW → bocchette stanza."]
     ]
   },
   simulatorPresets: [
