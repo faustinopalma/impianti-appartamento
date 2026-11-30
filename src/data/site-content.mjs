@@ -458,7 +458,7 @@ export const SITE_CONTENT = {
   ],
   tags: {
     "MOD": { cat: "cavedio", step: "cavedio", machine: "modulo_utenza", name: "Modulo d'utenza idraulico 13.2 (Cavedio)", units: "1 modulo comune ai piani 13 e 14 · 4 attacchi clima", body: "Piastra zincata Ulteria nel vano tecnico esterno: riceve mandata e ritorno condominiali e suddivide l'acqua tra il ramo diretto dei 3 deumidificatori (a sinistra) e il ramo rimescolato dei 2 collettori a pavimento (al centro). L'acqua sanitaria è su circuito separato fuori scope." },
-    "SAUTER": { cat: "cavedio", step: "cavedio", machine: "valvola_sauter", name: "SAUTER · due vie", units: "Testina visibile · corpo a due vie", body: "La valvola dosa l'acqua condominiale. La quota ricircolata dal ritorno pannelli si unisce alla primaria in un raccordo distinto a valle della valvola, prima del Taco sulla mandata. È una ricostruzione funzionale: la coibentazione nasconde il corpo e i dettagli dell'innesto." },
+    "SAUTER": { cat: "cavedio", step: "cavedio", machine: "valvola_sauter", name: "SAUTER · due vie", units: "AXT211F112 · 24 V AC/DC · NC", body: "La valvola dosa l'acqua condominiale. La quota ricircolata dal ritorno pannelli si unisce alla primaria in un raccordo distinto a valle della valvola, prima del Taco sulla mandata. È una ricostruzione funzionale: la coibentazione nasconde il corpo e i dettagli dell'innesto." },
     "TACO": { cat: "cavedio", step: "cavedio", machine: "pompa_taco", name: "Circolatore elettronico Taco ES2 + NTC", units: "1×230 V · 4,3–40 W · motore sincrono ECM · P13·OUT1 (ritardo 60 s)", body: "Pompa nera a rotore bagnato sulla mandata miscelata ai pannelli dei piani 13 e 14. La regolazione usa la temperatura di mandata; la posizione esatta della sonda NTC è indicativa nei disegni." },
     "TECH": { cat: "cavedio", step: "cavedio", machine: "valvola_tech", name: "Testina d'intercettazione TECH 230 V NC", units: "230 Vac · 2,5 W · Normalmente Chiusa · P13·OUT2 (Valvola Cool)", body: "Blocchetto bianco squadrato sul 1° tubo a sinistra nel cavedio (mandata deumidificatori): invia acqua fredda primaria (~14 °C) direttamente alle batterie dei 3 RNW 411 quando serve deumidificare." },
     "ELF2": { cat: "cavedio", step: "cavedio", machine: "contatore_elf2", name: "Contatore di energia termica Apator ELF 2", units: "Turbina amagnetica induttiva + 2 sonde Pt500 TOPE43", body: "Strumento ovale bianco/grigio sul ritorno generale verso il condominio: misura la portata del ramo diretto al condominio dopo la biforcazione e la moltiplica per il salto termico ΔT tra entrata e ritorno." },
@@ -489,6 +489,7 @@ export const SITE_CONTENT = {
       manualUrl: "https://www.ulteria.it/servizi/moduli-di-contabilizzazione-utenza",
       manualLabel: "Scheda moduli d'utenza Ulteria",
       photos: [
+        { src: "./media/cavedio-morsettiera.jpg", badge: "Cavedio", title: "Morsettiera del cavedio", desc: "Morsetti numerati da 1 a 15. La destinazione dei singoli fili non è indicata." },
         { src: "./media/mod-ulteria-prodotto.jpg", badge: "Catalogo Ulteria · MODUS", title: "Modulo d'utenza preassemblato serie Ulteria MODUS", desc: "Vista da catalogo del satellite d'utenza completo di guscio isolante, valvole di intercettazione e contabilizzazione." },
         { src: "./media/mod-ulteria-interno.jpg", badge: "Catalogo Ulteria · Interno", title: "Disposizione interna in cassetta da cavedio", desc: "Mostra come appaiono all'interno della cassetta metallica il contatore termico compatto, le valvole di zona e i contatori sanitari." },
         { src: "./media/mod-schema-tipo.jpg", badge: "Progetto tipo", title: "Particolare tipico modulo d'utenza alloggi", desc: "La tavola mostra una miscelatrice a tre vie (n. 1) e il circolatore sul ritorno (n. 5). Non è un rilievo del modulo installato." }
@@ -535,8 +536,8 @@ export const SITE_CONTENT = {
           body: "Un pavimento radiante non può ricevere acqua a 14 °C quando in casa c'è umidità estiva: sotto il punto di rugiada l'acqua dell'aria condenserebbe sulle piastrelle o sul parquet. Al contrario, un deumidificatore DEVE avere batterie a ~14–15 °C per far condensare il vapore dentro la sua vaschetta. La biforcazione nel cavedio risolve questa esigenza fisica partendo da un unico tubo condominiale."
         },
         {
-          title: "Morsettiera di distribuzione 230 V / Sonde nel cavedio",
-          body: "La cassetta bianca in alto a destra raccoglie i cavi degli attuatori SAUTER e TECH, l'alimentazione e il consenso del circolatore Taco ES2 e i cavi delle sonde NTC di mandata, interfacciandosi con il quadro e il controllore dell'alloggio."
+          title: "Morsettiera del cavedio",
+          body: "Nella cassetta bianca in alto a destra si vede un conduttore giallo-verde con un’estremità libera. Dalla foto non si può stabilire quale apparecchio serva, né verificare la continuità del conduttore di protezione. La verifica spetta a un elettricista abilitato."
         }
       ],
       config: [
@@ -556,6 +557,7 @@ export const SITE_CONTENT = {
       manualUrl: "https://www.sauter-controls.com/wp-content/uploads/ImportPDM/1072833.pdf",
       manualLabel: "Famiglia AXT 201/211 · scheda di riferimento (PDF)",
       photos: [
+        { src: "./media/sauter-targhetta.jpg", badge: "Cavedio", title: "SAUTER AXT211F112", desc: "Targhetta della testina: 24 V AC/DC, IP54, NC (normalmente chiusa)." },
         { src: "./media/sauter-axt-prodotto.jpg", badge: "Datasheet SAUTER · Foto", title: "Attuatore elettrotermico SAUTER AXT 201 / 211", desc: "Ritaglio dal datasheet SAUTER: cilindro bianco liscio con anello rosso superiore indicatore di corsa e ghiera a baionetta M30×1,5." },
         { src: "./media/sauter-axt-montaggio.jpg", badge: "Manuale SAUTER · Innesto", title: "Accoppiamento dell'attuatore sul corpo valvola", desc: "Illustrazione dal manuale costruttore dell'innesto sull'adattatore M30×1,5 e della corsa verticale dello stelo." },
         { src: "./media/sauter-axt-quote.jpg", badge: "Manuale SAUTER · Quote", title: " Quote d'ingombro (61×44 mm) e indicatore corsa", desc: "Disegno dimensionale dal manuale SAUTER AXT con quote h(min)/h(max) dell'indicatore visivo di apertura." }
@@ -577,7 +579,7 @@ export const SITE_CONTENT = {
       parts: [
         {
           name: "Testina SAUTER",
-          desc: "L'attuatore agisce sullo stelo della valvola. Le foto di catalogo illustrano la famiglia AXT: non attestano variante elettrica, corsa o posizione di riposo della testina installata."
+          desc: "La testina elettrotermica AXT211F112 agisce sullo stelo della valvola. La sigla NC indica che, senza alimentazione, la valvola torna chiusa."
         },
         {
           name: "Corpo di regolazione della primaria (due vie)",
@@ -599,7 +601,7 @@ export const SITE_CONTENT = {
         },
         {
           title: "Perché «Posizione 0% / 50%» sul display non implica un segnale 0–10 V",
-          body: "Il regolatore PI calcola internamente una richiesta percentuale da 0 a 100% (con Banda Proporzionale = 50 e Tempo Integrale = 300 s, senza termine derivativo). Su attuatori termici quella percentuale può pilotare un duty-cycle PWM o un'uscita modulante senza alcun trasduttore di posizione di ritorno: la sigla esatta del codice SAUTER (24 V vs 230 V) richiede lettura laterale della targhetta."
+          body: "Il 50% indica la richiesta del regolatore PI, non una misura della corsa. Il connettore standard consente il comando on/off o a impulsi a 24 V; per il comando 0–10 V la famiglia AXT prevede un connettore elettronico opzionale. Dalle foto non si distingue quale comando arrivi dal PLC."
         }
       ],
       config: [
