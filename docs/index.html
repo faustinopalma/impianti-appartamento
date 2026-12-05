@@ -355,8 +355,8 @@ body:has(#photo-chapter:not([hidden])) .season-group{display:none}
   <div class="stage-col">
     <div class="room-subbar" id="control-tools" hidden>
       <label><input type="checkbox" id="with-power"> <span data-copy="withPower"></span></label>
-      <button type="button" data-experiment="heat" data-copy="labHeat"></button>
-      <button type="button" data-experiment="dry" data-copy="labDry"></button>
+      <button type="button" data-experiment="heat" data-copy="simulateHeat"></button>
+      <button type="button" data-experiment="dry" data-copy="simulateDry"></button>
     </div>
     <nav class="room-subbar" id="room-subbar" data-aria="roomsNav" hidden></nav>
     <div id="viewport"></div>
@@ -4823,6 +4823,8 @@ function localizeDiagram(svg, lang = 'it') {
     controlIntro: ['Segui la misura da sinistra a destra. Il PLC del piano confronta il valore con la soglia e invia un comando alla zona o alla scheda RDZ.', 'Follow the reading from left to right. The floor controller compares it with the threshold and issues a zone command or an RDZ request.', '从左到右跟踪测量值。楼层控制器将读数与阈值比较，向分区或 RDZ 发出指令。'],
     labHeat: ['Temperatura · Sala', 'Temperature · Living room', '温度 · 客厅'],
     labDry: ['Umidità · Piano 13', 'Humidity · Floor 13', '湿度 · 13 层'],
+    simulateHeat: ['Simula la temperatura in Sala', 'Simulate living room temperature', '模拟客厅温度'],
+    simulateDry: ['Simula l’umidità al piano 13', 'Simulate floor 13 humidity', '模拟 13 层湿度'],
     labTitle: ['Laboratorio di regolazione', 'Control lab', '调节实验室'],
     heatStory: ['Inverno. La Sala disperde calore: sotto 20,5 °C il PLC richiede l’apertura delle quattro testine (OUT8). A 21,5 °C toglie la richiesta. Tra le soglie conserva lo stato precedente.', 'Winter. The living room loses heat. Below 20.5 °C the PLC requests the four actuators to open (OUT8). At 21.5 °C it releases the request. Between thresholds it keeps its previous state.', '冬季客厅散热。低于 20.5 °C 时 PLC 请求打开四个执行器（OUT8）；达到 21.5 °C 时撤销请求。两个阈值之间维持原状态。'],
     dryStory: ['Estate. Il carico di vapore fa salire l’umidità. Oltre il 61% il PLC richiede la deumidificazione; al 59% la richiesta cessa. OUT3 comanda ID2 del RNW, che verifica le proprie protezioni.', 'Summer. Moisture raises relative humidity. Above 61% the PLC requests drying; at 59% it releases the request. OUT3 commands the RNW ID2 input; the unit checks its own protections.', '夏季水汽使相对湿度上升。超过 61% 时 PLC 请求除湿；降至 59% 时撤销请求。OUT3 控制 RNW 的 ID2 输入，机组自行检查保护条件。'],
@@ -5408,13 +5410,15 @@ function localizeDiagram(svg, lang = 'it') {
   let lab, labTimer = null;
   function experimentLinks() {
     return `<div class="room-subbar"><strong>${tr('labTitle')}</strong>` +
-      ['heat','dry'].map(k => `<button type="button" data-experiment="${k}" aria-pressed="${state.modalKind === 'lab' && lab?.kind === k}">${tr(k === 'heat' ? 'labHeat' : 'labDry')}</button>`).join('') + '</div>';
+      ['heat','dry'].map(k => `<button type="button" data-experiment="${k}" aria-pressed="${state.modalKind === 'lab' && lab?.kind === k}">${tr(k === 'heat' ? 'simulateHeat' : 'simulateDry')}</button>`).join('') + '</div>';
   }
   function pauseLab() { clearInterval(labTimer); labTimer = null; }
+  function startLab() { labTimer = setInterval(tickLab, 500); }
   function resetLab(kind) {
     pauseLab();
     const value = labSettings[kind].start;
     lab = { kind, value, minute: 0, since: null, points: [value] };
+    startLab();
   }
   function updateDemand() {
     const { lo, hi } = labSettings[lab.kind];
@@ -5428,8 +5432,8 @@ function localizeDiagram(svg, lang = 'it') {
     lab.value = +(lab.value + (active ? cfg.response : cfg.drift)).toFixed(1);
     lab.minute++;
     updateDemand();
+    if (lab.points.length === 61) lab.points.length = 0;
     lab.points.push(lab.value);
-    if (lab.points.length > 61) lab.points.shift();
     paintLab();
   }
   function paintLab() {
@@ -5514,7 +5518,7 @@ function localizeDiagram(svg, lang = 'it') {
       return;
     }
     if (e.target.id === 'lab-run') {
-      if (labTimer === null) labTimer = setInterval(tickLab, 500);
+      if (labTimer === null) startLab();
       else pauseLab();
       paintLab();
       return;

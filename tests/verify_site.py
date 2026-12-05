@@ -207,15 +207,20 @@ def main():
         assert power_nodes.count() == 0
         for experiment, idle, active in [('heat', 'senza richiesta', 'OUT1'), ('dry', 'aperto', 'ID2 · il RNW')]:
             page.locator(f'#control-tools [data-experiment="{experiment}"]').click()
+            assert page.locator('#lab-run').inner_text() == 'Pausa'
             page.locator('#lab-pulse').click()
             assert '60 s' in page.locator('#lab-action').inner_text()
-            page.locator('#lab-run').click()
             page.wait_for_function("v => document.querySelector('#lab-action').textContent.includes(v)", arg=active)
             page.wait_for_function("v => document.querySelector('#lab-action').textContent.includes(v)", arg=idle)
             page.locator('#lab-run').click()
             assert len(page.locator('#lab-chart polyline').get_attribute('points').split()) > 2
             page.locator('#lab-reset').click()
             assert page.locator('#lab-reading').inner_text().startswith('0 min')
+            if experiment == 'heat':
+                page.wait_for_function("document.querySelector('#lab-chart circle').cx.baseVal.value === 522", timeout=40000)
+                page.wait_for_function("""document.querySelector('#lab-reading').textContent.startsWith('61 min') &&
+                    document.querySelector('#lab-chart circle').cx.baseVal.value === 42 &&
+                    document.querySelector('#lab-chart polyline').points.length === 1""")
             page.locator('#close-popup').click()
 
         for tab_idx, floor_id, room_ids in [
