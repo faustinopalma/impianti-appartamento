@@ -53,7 +53,7 @@ svg[data-layer-filter="hyd"] .layer-elec{opacity:.07;pointer-events:none}
 svg[data-layer-filter="elec"] .layer-hyd{opacity:.12;pointer-events:none}
 `;
 
-export function renderApartmentMap(stepKey, season = 'summer', prefix = 'map', p14Labels = null) {
+export function renderApartmentMap(stepKey, season = 'summer', prefix = 'map', p14Labels = null, withPower = true) {
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const isWinter = season === 'winter';
   const isSummer = season === 'summer' || season === 'peak';
@@ -931,13 +931,13 @@ export function renderApartmentMap(stepKey, season = 'summer', prefix = 'map', p
   const W = 1660, H = 900;
   let zones = '', pipes = '', nodes = '', dots = '';
 
-  zones += `<rect class="zone-box" x="26" y="34" width="302" height="824" rx="18"/><text class="zone-caption" x="48" y="60">1 · Quadro Elettrico QE-A</text>`;
+  if (withPower) zones += `<rect class="zone-box" x="26" y="34" width="302" height="824" rx="18"/><text class="zone-caption" x="48" y="60">1 · Quadro Elettrico QE-A</text>`;
   zones += `<rect class="zone-box" x="356" y="34" width="356" height="824" rx="18"/><text class="zone-caption" x="378" y="60">2 · Sensori, BMS e Display EPJ</text>`;
   zones += `<rect class="zone-box" x="740" y="34" width="380" height="824" rx="18"/><text class="zone-caption" x="762" y="60">3 · I 2 Controllori PLC EVCO</text>`;
   zones += `<rect class="zone-box" x="1148" y="34" width="478" height="824" rx="18"/><text class="zone-caption" x="1170" y="60">4 · 14 Uscite OUT e Schede RDZ</text>`;
 
   // COLONNA 1: Quadro QE-A (Q3 + TR3 24V SELV + Q4)
-  nodes += wrapNode('quadro_qea', 0, 'QE-A TR3', 'Partenza Q3 Termoregolazione e Trasformatore TR3 24V SELV',
+  if (withPower) nodes += wrapNode('quadro_qea', 0, 'QE-A TR3', 'Partenza Q3 Termoregolazione e Trasformatore TR3 24V SELV',
     `<rect class="machine-card" x="46" y="88" width="262" height="236" rx="14"/>` +
     `<text class="svg-label svg-title" x="177" y="116" font-size="14" text-anchor="middle">Interruttore Q3 (Termoreg.)</text>` +
     `<text class="svg-label svg-sub" x="177" y="135" font-size="10.5" text-anchor="middle">RCBO BTicino 10 A · 30 mA Tipo A</text>` +
@@ -950,7 +950,7 @@ export function renderApartmentMap(stepKey, season = 'summer', prefix = 'map', p
     pill(177, 296, '⚙ Spaccato QE-A / TR3', 9.8)
   );
 
-  zones += `<rect class="callout-box" x="46" y="362" width="262" height="176" rx="13"/>` +
+  if (withPower) zones += `<rect class="callout-box" x="46" y="362" width="262" height="176" rx="13"/>` +
     `<text class="svg-label svg-title" x="177" y="392" font-size="13" style="fill:var(--cp-accent)" text-anchor="middle">⚠ DOPPIA ALIMENTAZIONE</text>` +
     `<text class="svg-label svg-sub" x="177" y="416" font-size="10.8" text-anchor="middle">Sulle 3 schede RDZ coesistono:</text>` +
     `<text class="svg-label svg-sub" x="177" y="438" font-size="10.8" text-anchor="middle">• 230 V di potenza da Q4 (dx)</text>` +
@@ -958,7 +958,7 @@ export function renderApartmentMap(stepKey, season = 'summer', prefix = 'map', p
     `<text class="svg-label svg-temp" x="177" y="492" font-size="10.8" style="fill:var(--cp-accent)" text-anchor="middle">Prima di aprire una macchina</text>` +
     `<text class="svg-label svg-temp" x="177" y="510" font-size="10.8" style="fill:var(--cp-accent)" text-anchor="middle">staccare SEMPRE sia Q3 sia Q4!</text>`;
 
-  nodes += wrapNode('quadro_qea', 1, 'QE-A', 'Partenza Q4 Forza Motrice Deumidificatori',
+  if (withPower) nodes += wrapNode('quadro_qea', 1, 'QE-A', 'Partenza Q4 Forza Motrice Deumidificatori',
     `<rect class="machine-card" x="46" y="576" width="262" height="196" rx="14"/>` +
     `<text class="svg-label svg-title" x="177" y="608" font-size="14" text-anchor="middle">Interruttore Q4 (Deumidif.)</text>` +
     `<text class="svg-label svg-sub" x="177" y="629" font-size="10.5" text-anchor="middle">RCBO BTicino 10 A · 30 mA Tipo A</text>` +
@@ -1070,9 +1070,11 @@ export function renderApartmentMap(stepKey, season = 'summer', prefix = 'map', p
 
   // Cablaggi senza incroci tra Colonna 1, Colonna 2, Colonna 3 e Colonna 4:
   // 1) 24 V SELV da TR3 (308, 268) alle Sonde P14 e Sonde P13 nel corridoio x=342
+  if (withPower) {
   pipes += line('ctrl-24v-p14', [[308, 268], [342, 268], [342, 146], [376, 146]], 'link', 'link', { groupId: 'ctrl-24v', kind: 'power', thin: true });
   pipes += line('ctrl-24v-p13', [[342, 268], [342, 482], [376, 482]], 'link', 'link', { groupId: 'ctrl-24v', kind: 'power', thin: true });
   dots += jDot(342, 268, 'link', true);
+  }
 
   // 2) Bus tra Colonna 2 (x=692) e Colonna 3 (x=760) — tutti rigorosamente monotoni senza incroci!
   pipes += line('ctrl-mb-p14', [[692, 146], [760, 146]], 'link', 'link', { kind: 'bus', thin: true });
@@ -1084,6 +1086,7 @@ export function renderApartmentMap(stepKey, season = 'summer', prefix = 'map', p
   pipes += line('ctrl-ntc-p13', [[692, 770], [760, 770]], 'warning', 'warning', { kind: 'bus', thin: true });
 
   // 3) 230 VAC Regolazione da Q3 (F3.3): ramo alto y=22 -> PLC P14; ramo centrale x=326, y=878 -> PLC P13 (0 incroci!)
+  if (withPower) {
   pipes += line('ctrl-q3-p14', [[248, 88], [248, 22], [1020, 22], [1020, 88]], 'danger', 'danger', { groupId: 'ctrl-q3', kind: 'power', thin: true });
   pipes += line('ctrl-q3-p13', [[177, 324], [177, 344], [326, 344], [326, 878], [930, 878], [930, 826]], 'danger', 'danger', { groupId: 'ctrl-q3', kind: 'power', thin: true });
 
@@ -1092,6 +1095,7 @@ export function renderApartmentMap(stepKey, season = 'summer', prefix = 'map', p
   pipes += line('ctrl-q4-rdz2', [[1644, 250], [1644, 374], [1604, 374]], 'danger', 'danger', { groupId: 'ctrl-q4', kind: 'power', thin: true });
   pipes += line('ctrl-q4-rdz3', [[1644, 374], [1644, 630], [1604, 630]], 'danger', 'danger', { groupId: 'ctrl-q4', kind: 'power', thin: true });
   dots += jDot(1644, 250, 'danger', true) + jDot(1644, 374, 'danger', true);
+  }
 
   return finalizeSvg(W, H, 'controllo', season, zones, pipes, nodes, dots);
 }

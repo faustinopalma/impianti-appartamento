@@ -17,6 +17,8 @@ L’applicazione permette di esplorare l’impianto termico, aeraulico, elettric
 
 ### Struttura del repository e verifiche
 
+In **5 · Controllo** lo schema iniziale segue sensori, PLC e attuatori. **Mostra alimentazione** ripristina lo schema completo con QE-A e le linee di potenza. **Temperatura · Sala** e **Umidità · Piano 13** aprono un laboratorio disponibile anche dal Simulatore: si può avviare il tempo, introdurre una perturbazione, osservare le soglie e i consensi, mettere in pausa e ricominciare. Tempi di risposta dell’ambiente e pendenze dei grafici sono illustrativi.
+
 - `src/` — grafo topologico (`src/data/apartment-graph.json`), contenuti e guide contestuali (`src/data/site-content.mjs`), generatore planare delle 5 viste principali (`src/apartment-maps.mjs`), generatore delle 8 viste reali dei locali (`src/room-views.mjs`), motore dei 12 spaccati interni (`src/component-cutaways.mjs`), interfaccia web a 2 colonne con barra locali e Pan & Zoom (`src/templates/app.template.html`) e builder (`src/build.mjs`).
 - `docs/` — artefatto autonomo pubblicato su GitHub Pages (`docs/index.html`), le 36 foto/schemi ottimizzati per l'identificazione dei dispositivi (`docs/media/*.jpg`, generati con `npm run extract-photos`) e le 13 tavole SVG esportate per Inkscape (`docs/diagrams/01-*.svg` … `13-*.svg`).
 - `tests/` — suite di validazione topologica e vincoli privacy/tema (`npm test`) e collaudo end-to-end in Microsoft Edge esterno su tutte le 13 viste, i 3 regimi stagionali e i 12 spaccati (`npm run verify`).

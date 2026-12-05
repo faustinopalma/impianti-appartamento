@@ -198,6 +198,26 @@ def main():
                 assert flow_items >= 2, f'Animazione flussi assente in {diag_id} ({season})'
 
         # 2a-bis. Verifica Zoom Semantico sui singoli locali reali (P13 + P14): clic sulla pianta -> vista locale dedicata -> zero linee nel vuoto -> ritorno!
+        panel = page.locator('#viewport')
+        power_nodes = panel.locator('[data-open-machine="quadro_qea"]')
+        assert power_nodes.count() == 0 and panel.locator('[data-edge-id^="ctrl-q"]').count() == 0
+        page.locator('#with-power').check()
+        assert power_nodes.count() == 2 and panel.locator('[data-edge-id^="ctrl-q"]').count() >= 5
+        page.locator('#with-power').uncheck()
+        assert power_nodes.count() == 0
+        for experiment, idle, active in [('heat', 'senza richiesta', 'OUT1'), ('dry', 'aperto', 'ID2 · il RNW')]:
+            page.locator(f'#control-tools [data-experiment="{experiment}"]').click()
+            page.locator('#lab-pulse').click()
+            assert '60 s' in page.locator('#lab-action').inner_text()
+            page.locator('#lab-run').click()
+            page.wait_for_function("v => document.querySelector('#lab-action').textContent.includes(v)", arg=active)
+            page.wait_for_function("v => document.querySelector('#lab-action').textContent.includes(v)", arg=idle)
+            page.locator('#lab-run').click()
+            assert len(page.locator('#lab-chart polyline').get_attribute('points').split()) > 2
+            page.locator('#lab-reset').click()
+            assert page.locator('#lab-reading').inner_text().startswith('0 min')
+            page.locator('#close-popup').click()
+
         for tab_idx, floor_id, room_ids in [
             (2, 'piano13', ['loc_sala', 'loc_disimpegno_p13', 'loc_bagno1', 'loc_camera1']),
             (3, 'piano14', ['loc_studio', 'loc_vano_p14', 'loc_bagno2', 'loc_camera3'])
