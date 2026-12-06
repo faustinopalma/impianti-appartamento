@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Impianto Appartamento P13 · P14 — Schema Semplificato e Mappa Completa Pan &amp; Zoom</title>
+<title>{{PAGE_TITLE}}</title>
 <script>
   (() => {
     const param = new URLSearchParams(window.location.search).get("scoutTheme");
@@ -88,6 +88,10 @@ header{display:flex;align-items:center;gap:5px;padding:5px max(var(--safe-right)
 #site-language{min-height:30px;font-size:12px;padding:2px 4px;max-width:92px}
 header,.ms-head{overflow-x:auto}
 .season-group button,.tools-group button{min-height:33px;font-size:12.4px;padding:3px 8px}
+.profile-group{display:flex;gap:2px;padding:2px;background:var(--cp-surface-soft);border:1px solid var(--cp-border);border-radius:10px}
+.profile-group a{display:inline-flex;align-items:center;min-height:29px;padding:2px 8px;border-radius:8px;font-size:12.2px;color:var(--cp-text);text-decoration:none;white-space:nowrap}
+.profile-group a:hover{background:var(--cp-accent-soft)}
+.profile-group a[aria-current="page"]{background:var(--cp-accent);color:var(--cp-accent-fg);font-weight:600}
 .pc-tags{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
 .pc-tags-label{font-size:11.5px;font-weight:600;color:var(--cp-text-muted);margin-right:2px}
 .tag-chip{min-height:26px;padding:2px 8px;border-radius:999px;font:700 11.5px/1.2 Consolas,"Courier New",monospace;background:var(--cp-accent-soft);color:var(--cp-accent);border:1px solid var(--cp-accent)}
@@ -297,7 +301,10 @@ body:has(#photo-chapter:not([hidden])) .season-group{display:none}
     <button type="button" id="season-peak" data-season="peak"></button>
   </div>
   <div class="tools-group">
-    <a href="../index.html" data-copy="publicGuide"></a>
+    <nav class="profile-group" data-aria="profileNav">
+      <a id="profile-single"></a>
+      <a id="profile-attico"></a>
+    </nav>
     <span id="map-lang"><select id="site-language" data-aria="language" data-tip="language"><option value="it" lang="it">Italiano</option><option value="en" lang="en">English</option><option value="zh-CN" lang="zh-CN">简体中文</option></select></span>
     <button type="button" id="sim-btn"></button>
     <button type="button" id="tags-btn"></button>
@@ -456,6 +463,7 @@ body:has(#photo-chapter:not([hidden])) .season-group{display:none}
 <noscript><span lang="it">Attiva JavaScript per esplorare la mappa dinamica e gli spaccati animati dei componenti.</span> · <span lang="en">Enable JavaScript to explore the map and animated equipment cutaways.</span> · <span lang="zh-CN">请启用 JavaScript 以查看交互地图和设备剖面动画。</span></noscript>
 <script>
 (() => {
+  const PROFILE = {{PROFILE}};
   const ORIGINAL_CONTENT = {{CONTENT}};
   {{LOCALE_HELPERS}}
   const languages = ['it', 'en', 'zh-CN'];
@@ -466,6 +474,7 @@ body:has(#photo-chapter:not([hidden])) .season-group{display:none}
   } catch {}
   let CONTENT = localizedContent(ORIGINAL_CONTENT, lang);
   const renderRoomView = {{ROOM_RENDERER}};
+  const renderSingleView = {{SINGLE_RENDERER}};
   const renderApartmentMap = {{MAP_RENDERER}};
   const renderComponentCutaway = {{CUTAWAY_RENDERER}};
   const createFlowAnimator = {{FLOW_ANIMATOR}};
@@ -475,7 +484,11 @@ body:has(#photo-chapter:not([hidden])) .season-group{display:none}
   const esc = v => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   let U = CONTENT.ui;
   const copy = {
-    publicGuide: ['Guida condominiale', 'Residents’ guide', '住户指南'],
+    profileNav: ['Tipo di appartamento', 'Apartment type', '公寓类型'],
+    profileSingle: ['Singolo piano', 'Single floor', '单层'],
+    profileAttico: ['Multipiano (attico)', 'Multi-floor (penthouse)', '多层（顶层复式）'],
+    profileSingleCompact: ['1 piano', '1 floor', '单层'],
+    profileAtticoCompact: ['Attico', 'Penthouse', '复式'],
     withPower: ['Mostra alimentazione', 'Show power supply', '显示供电'],
     controlPath: ['Dalle sonde ai PLC, dai PLC agli attuatori', 'From sensors to controllers and actuators', '从传感器到控制器与执行器'],
     controlIntro: ['Segui la misura da sinistra a destra. Il PLC del piano confronta il valore con la soglia e invia un comando alla zona o alla scheda RDZ.', 'Follow the reading from left to right. The floor controller compares it with the threshold and issues a zone command or an RDZ request.', '从左到右跟踪测量值。楼层控制器将读数与阈值比较，向分区或 RDZ 发出指令。'],
@@ -569,6 +582,31 @@ body:has(#photo-chapter:not([hidden])) .season-group{display:none}
     winterNote: ['❄ Regime invernale: a {0} °C esterni la curva climatica (42 − 0,6×T_est) richiede {1} °C ai pannelli. I 3 deumidificatori restano disabilitati.', '❄ Winter mode: at {0} °C outdoors, the heating curve (42 − 0.6 × outdoor temperature) calls for {1} °C at the radiant panels. All three dehumidifiers remain disabled.', '❄ 冬季模式：室外温度为 {0} °C，气候补偿曲线（42 − 0.6 × 室外温度）要求辐射末端供水温度为 {1} °C。三台除湿机均禁用。'],
     summerNote: ['☀ Regime estivo: punto di rugiada max calcolato {0} °C ⇒ mandata pavimenti protetta a {1} °C (pavimento asciutto) e bagni bloccati.', '☀ Summer mode: the highest calculated dew point is {0} °C. Floor supply is set to {1} °C to prevent condensation; bathroom circuits are disabled.', '☀ 夏季模式：计算所得最高露点为 {0} °C。地板供水温度设为 {1} °C，以防地面结露；卫生间回路禁用。']
   };
+  if (PROFILE === 'single') Object.assign(copy, {
+    controlPath: ['Dalle sonde al PLC, dal PLC agli attuatori', 'From sensors to the controller and actuators', '从传感器到控制器与执行器'],
+    title: ['Impianto Appartamento tipo · Piano singolo — Schema a blocchi e mappa interattiva', 'Typical apartment system · Single floor — Overview and interactive map', '典型公寓系统 · 单层：概览与交互地图'],
+    controlIntro: ['Segui la misura da sinistra a destra. Il PLC confronta il valore con la soglia e invia un comando alla zona o alla scheda RDZ.', 'Follow the reading from left to right. The controller compares it with the threshold and issues a zone command or an RDZ request.', '从左到右跟踪测量值。控制器将读数与阈值比较，向分区或 RDZ 发出指令。'],
+    labDry: ['Umidità · Zona giorno', 'Humidity · Day zone', '湿度 · 日间区'],
+    simulateDry: ['Simula l’umidità della zona giorno', 'Simulate day-zone humidity', '模拟日间区湿度'],
+    roomsNav: ['Zoom sui singoli locali', 'Explore individual rooms', '查看各房间'],
+    rooms: ['🔍 Locali:', '🔍 Rooms:', '🔍 房间：'],
+    boardIntro: ['Segui i tubi nel cavedio, osserva il collettore e individua ingressi e uscite sul regolatore EVCO. Le foto vengono da un appartamento del condominio. Tocca una foto per ingrandirla.', 'Trace the pipes in the service shaft, look at the manifold and locate the inputs and outputs on the EVCO controller. The photos come from an apartment in the building. Tap a photo to enlarge it.', '沿管井中的管道查看水流，观察分集水器，并辨认 EVCO 控制器的输入输出端子。照片拍摄于楼内一套公寓。点按照片即可放大。'],
+    manifold13: ['Collettore', 'Manifold', '分集水器'],
+    manifold13Key: ['Sette circuiti e attacchi a sinistra. I dettagli mostrano la scala dei flussometri e la targhetta di una testina.', 'Seven circuits, connected on the left. The details show the flowmeter scale and an actuator label. Photo annotations in Italian.', '七条回路，接口在左侧。细节图展示流量计刻度和执行器铭牌。图中标注为意大利语。'],
+    plc13Key: ['Sul frontale EVCO si distinguono i gruppi di morsetti; il dettaglio della fila inferiore mostra il bus e gli ingressi per i segnali di campo.', 'The front view identifies the EVCO terminal groups. The lower-row detail shows the bus and field inputs. Photo annotations in Italian.', '正面图标出 EVCO 端子组，下排端子特写展示通信总线和现场输入。图中标注为意大利语。'],
+    floorMap: ['Vai alla pianta dell’appartamento', 'View the apartment plan', '查看公寓平面图'],
+    zoneDay: ['zona giorno', 'day zone', '日间区'],
+    zoneNight: ['zona notte', 'night zone', '夜间区'],
+    temp: ['Temperatura {0}', 'Temperature · {0}', '{0}温度'],
+    rh: ['Umidità relativa {0}', 'Relative humidity · {0}', '{0}相对湿度'],
+    dew: ['Rugiada giorno / notte', 'Dew point day / night', '露点 日间 / 夜间'],
+    plc: ['PLC EVCO ({1} I/O)', 'EVCO PLC ({1} I/O)', 'EVCO PLC（{1} 点 I/O）'],
+    bath: ['Bagno (Est. esclusa)', 'Bathroom (off in summer)', '卫生间（夏季禁用）'],
+    bedroom: ['Camera (2×RBM)', 'Bedroom (2×RBM)', '卧室（2×RBM）'],
+    nightOnly: ['🔍 Solo la zona notte chiede deumidifica: {0}% UR in Camera, {1}% in Sala (soglia 59% per entrambe). Lo stesso PLC chiude OUT4 per RNW 2 e OUT2 per la Valvola Cool.', '🔍 Only the night zone requests dehumidification: {0}% RH in the bedroom, {1}% in the living room (59% threshold for both). The same PLC closes OUT4 for RNW 2 and OUT2 for the Cool valve.', '🔍 仅夜间区请求除湿：卧室相对湿度 {0}%，客厅 {1}%（两者阈值均为 59%）。同一台 PLC 闭合 OUT4（RNW 2）和 OUT2（冷水阀）。'],
+    winterNote: ['❄ Regime invernale: a {0} °C esterni la curva climatica (42 − 0,6×T_est) richiede {1} °C ai pannelli. I 2 deumidificatori restano disabilitati.', '❄ Winter mode: at {0} °C outdoors, the heating curve (42 − 0.6 × outdoor temperature) calls for {1} °C at the radiant panels. Both dehumidifiers remain disabled.', '❄ 冬季模式：室外温度为 {0} °C，气候补偿曲线（42 − 0.6 × 室外温度）要求辐射末端供水温度为 {1} °C。两台除湿机均禁用。'],
+    summerNote: ['☀ Regime estivo: punto di rugiada max calcolato {0} °C ⇒ mandata pavimenti protetta a {1} °C (pavimento asciutto) e bagno bloccato.', '☀ Summer mode: the highest calculated dew point is {0} °C. Floor supply is set to {1} °C to prevent condensation; the bathroom circuit is disabled.', '☀ 夏季模式：计算所得最高露点为 {0} °C。地板供水温度设为 {1} °C，以防地面结露；卫生间回路禁用。']
+  });
   const tr = (key, ...args) => copy[key][languages.indexOf(lang)].replace(/\{(\d+)\}/g, (_, i) => args[i]);
   const portraitNotice = window.matchMedia('(orientation: portrait) and (max-width: 820px)');
   function applyLanguage() {
@@ -586,7 +624,22 @@ body:has(#photo-chapter:not([hidden])) .season-group{display:none}
     const slot = $($('photo-dialog').open ? 'photo-lang' : $('popup').open ? 'popup-lang' : state.activeMachine && !portraitNotice.matches ? 'machine-lang' : 'map-lang');
     if ($('site-language').parentElement !== slot) slot.append($('site-language'));
   }
-  const MACRO_STEPS = ['insieme', 'cavedio', 'piano13', 'piano14', 'controllo'];
+  const MACRO_STEPS = PROFILE === 'single'
+    ? ['insieme', 'cavedio', 'piano', 'controllo']
+    : ['insieme', 'cavedio', 'piano13', 'piano14', 'controllo'];
+  if (PROFILE === 'single') {
+    for (let i = MACRO_STEPS.length; $(`step-tab-${i}`); i++) $(`step-tab-${i}`).remove();
+    for (const btn of document.querySelectorAll('[data-board$="-p14"]')) btn.remove();
+    document.querySelector('[data-board="plc-p13"]').textContent = 'EVCO';
+  }
+  const profileLinks = PROFILE === 'single'
+    ? { single: './', attico: 'interna/' }
+    : { single: '../', attico: './' };
+  for (const kind of ['single', 'attico']) {
+    const link = $(`profile-${kind}`);
+    link.href = profileLinks[kind];
+    if (kind === PROFILE) link.setAttribute('aria-current', 'page');
+  }
   const photoBoards = {
     flow: { file: 'cavedio-flussi', caption: 'flowKey' },
     parts: { file: 'cavedio-componenti-temperature', caption: 'partsKey' },
@@ -752,18 +805,47 @@ body:has(#photo-chapter:not([hidden])) .season-group{display:none}
     }
   }
 
-  function render() {
+  // Shortens header labels group by group, only as far as needed to avoid clipping.
+  function fitHeader() {
+    const header = document.querySelector('header');
     const compact = window.matchMedia('(max-width: 1260px)').matches;
+    const seasonCompact = s => {
+      const [main, detail] = U.seasons[s].split('·').map(part => part.trim());
+      return s === 'winter' || !detail ? main : `${main.split(' ')[0]} ${detail}`;
+    };
+    const groups = [
+      on => { $('sim-btn').textContent = on ? tr('simCompact') : U.simBtn; $('tags-btn').textContent = on ? tr('tagsCompact') : U.tagsBtn; },
+      on => { $('guide-btn').textContent = on ? '📘' : U.guideBtn; },
+      on => { for (const [kind, key] of [['single', 'profileSingle'], ['attico', 'profileAttico']]) $(`profile-${kind}`).textContent = tr(on ? `${key}Compact` : key); },
+      on => { $('brand').style.display = on ? 'none' : ''; },
+      on => { for (const s of ['winter', 'summer', 'peak']) $(`season-${s}`).textContent = on ? seasonCompact(s) : U.seasons[s]; },
+      on => {
+        $('chapter-tab').textContent = `📷 ${on ? '' : `${MACRO_STEPS.length + 1} · `}${tr('photos')}`;
+        for (let i = 0; i < MACRO_STEPS.length; i++) $(`step-tab-${i}`).textContent = on ? U.stepTabsCompact[i] : U.stepTabs[i];
+      }
+    ];
+    const fits = () => header.scrollWidth <= header.clientWidth + 1 &&
+      $('theme-btn').getBoundingClientRect().right <= header.getBoundingClientRect().right + 1;
+    groups.forEach(apply => apply(compact));
+    for (const apply of groups) {
+      if (fits()) break;
+      apply(true);
+    }
+  }
+
+  function render() {
     const st = CONTENT.steps[state.step];
     $('brand').textContent = U.brand;
     $('photo-chapter').hidden = !state.board;
     $('main-layout').hidden = Boolean(state.board);
     document.querySelector('footer').hidden = Boolean(state.board);
-    $('chapter-tab').textContent = `📷 ${compact ? '' : '6 · '}${tr('photos')}`;
     $('chapter-tab').setAttribute('aria-pressed', String(Boolean(state.board)));
+    for (const kind of ['single', 'attico']) {
+      const key = `profile${kind === 'single' ? 'Single' : 'Attico'}`;
+      $(`profile-${kind}`).title = tr(key);
+    }
     for (let i = 0; i < MACRO_STEPS.length; i++) {
       const btn = $(`step-tab-${i}`);
-      btn.textContent = compact ? U.stepTabsCompact[i] : U.stepTabs[i];
       btn.title = U.stepTabs[i];
       btn.setAttribute('aria-pressed', String(!state.board && st.navTab === i));
     }
@@ -794,17 +876,14 @@ body:has(#photo-chapter:not([hidden])) .season-group{display:none}
 
     for (const s of ['winter', 'summer', 'peak']) {
       const b = $(`season-${s}`);
-      b.textContent = compact ? U.seasons[s].split('·')[0].trim() : U.seasons[s];
       b.title = U.seasons[s];
       b.setAttribute('aria-pressed', String(state.season === s));
     }
-    $('sim-btn').textContent = compact ? tr('simCompact') : U.simBtn;
-    $('tags-btn').textContent = compact ? tr('tagsCompact') : U.tagsBtn;
-    $('guide-btn').textContent = compact ? '📘' : U.guideBtn;
     for (const [id, label] of [['sim-btn', U.simBtn], ['tags-btn', U.tagsBtn], ['guide-btn', U.guideBtn]]) {
       $(id).title = label;
       $(id).setAttribute('aria-label', label);
     }
+    fitHeader();
 
     $('main-layout').classList.toggle('map-expanded', state.mapExpanded);
     $('toggle-guide-btn').textContent = state.mapExpanded ? U.showGuideBtn : U.expandMapBtn;
@@ -845,7 +924,7 @@ body:has(#photo-chapter:not([hidden])) .season-group{display:none}
     ).join('');
     $('pz-layer').value = state.layerFilter;
 
-    $('viewport').innerHTML = localizeDiagram(renderApartmentMap(stepKey, state.season, stepKey, ORIGINAL_CONTENT.p14ValveLabels, !simpleControl()), lang);
+    $('viewport').innerHTML = localizeDiagram(renderApartmentMap(stepKey, state.season, stepKey, ORIGINAL_CONTENT.p14ValveLabels, !simpleControl(), PROFILE), lang);
     const svg = $('viewport').querySelector('svg.vector-map');
     if (svg) svg.setAttribute('data-layer-filter', state.layerFilter);
     applyCamToDom();
@@ -883,7 +962,7 @@ body:has(#photo-chapter:not([hidden])) .season-group{display:none}
       `<button type="button" data-ms-mode="${idx}" aria-pressed="${modeIdx === idx}">${esc(md.label)}</button>`
     ).join('');
 
-    $('ms-canvas').innerHTML = localizeDiagram(renderComponentCutaway(state.activeMachine, modeIdx, partIdx, 'mc'), lang);
+    $('ms-canvas').innerHTML = localizeDiagram(renderComponentCutaway(state.activeMachine, modeIdx, partIdx, 'mc', PROFILE), lang);
     $('ms-mode-summary').textContent = m.modes[modeIdx].summary;
     $('ms-title').textContent = m.title;
     $('ms-subtitle').textContent = m.subtitle;
@@ -1021,16 +1100,35 @@ body:has(#photo-chapter:not([hidden])) .season-group{display:none}
       [9, tr('boost', 'RNW2 P14', 29), rnw14_2Int]
     ];
 
+    const single = PROFILE === 'single';
+    const r1Deum = !isWin && s.p13Rh > 59, r1Int = !isWin && s.p13Temp > 27.0;
+    const r2Deum = !isWin && s.p14Rh > 59, r2Int = !isWin && s.p14Temp > 27.0;
+    const camOn = isWin ? s.p14Temp < 21.5 : s.p14Temp > 25.0;
+    const singlePorts = [
+      [1, tr('taco'), salaOn || camOn || bagno1On],
+      [2, tr('cool'), r1Deum || r1Int || r2Deum || r2Int],
+      [3, tr('dehum', 'RNW 1', 59), r1Deum],
+      [4, tr('dehum', 'RNW 2', 59), r2Deum],
+      [5, tr('boost', 'RNW 2', 27), r2Int],
+      [8, tr('living'), salaOn],
+      [9, tr('bath', 1), bagno1On],
+      [10, tr('boost', 'RNW 1', 27), r1Int],
+      [11, tr('bedroom'), camOn]
+    ];
+
     let note = '';
-    if (waterTooWarm && (rnw13Deum || rnw14_1Deum || rnw14_2Deum)) {
+    if (waterTooWarm && (single ? r1Deum || r2Deum : rnw13Deum || rnw14_1Deum || rnw14_2Deum)) {
       note = tr('protect', s.tWaterIn.toFixed(1));
-    } else if (p14OnlyCoolWarning) {
+    } else if (single && r2Deum && !r1Deum) {
+      note = tr('nightOnly', s.p14Rh, s.p13Rh);
+    } else if (!single && p14OnlyCoolWarning) {
       note = tr('p14Only', s.p14Rh, s.p13Rh);
     } else if (isWin) {
       note = tr('winterNote', s.tExt.toFixed(1), tMandSet.toFixed(1));
     } else {
       note = tr('summerNote', maxDew.toFixed(1), tMandSet.toFixed(1));
     }
+    const zone13 = single ? tr('zoneDay') : 13, zone14 = single ? tr('zoneNight') : 14;
     const slider = (key, label, outputId, min, max, step, digits, unit) =>
       `<div class="sim-row"><label for="slider-${key}"><span>${label}</span><output id="${outputId}">${s[key].toFixed(digits)} ${unit}</output></label><input id="slider-${key}" type="range" data-sim-key="${key}" min="${min}" max="${max}" step="${step}" value="${s[key]}"></div>`;
     const ports = (floor, count, rows) =>
@@ -1044,10 +1142,10 @@ body:has(#photo-chapter:not([hidden])) .season-group{display:none}
       `<div class="cat-bar"><button type="button" data-sim-season="winter" aria-pressed="${isWin}">${tr('winter')}</button><button type="button" data-sim-season="summer" aria-pressed="${!isWin}">${tr('summer')}</button></div>` +
       slider('tExt', tr('outdoor'), 'o-ext', -5, 38, 0.2, 1, '°C') +
       slider('tWaterIn', tr('water'), 'o-win', 11, 48, 0.5, 1, '°C') +
-      slider('p13Temp', tr('temp', 13), 'o-t13', 18, 32, 0.1, 1, '°C') +
-      slider('p13Rh', tr('rh', 13), 'o-rh13', 30, 80, 1, 0, '%') +
-      slider('p14Temp', tr('temp', 14), 'o-t14', 18, 32, 0.1, 1, '°C') +
-      slider('p14Rh', tr('rh', 14), 'o-rh14', 30, 80, 1, 0, '%') +
+      slider('p13Temp', tr('temp', zone13), 'o-t13', 18, 32, 0.1, 1, '°C') +
+      slider('p13Rh', tr('rh', zone13), 'o-rh13', 30, 80, 1, 0, '%') +
+      slider('p14Temp', tr('temp', zone14), 'o-t14', 18, 32, 0.1, 1, '°C') +
+      slider('p14Rh', tr('rh', zone14), 'o-rh14', 30, 80, 1, 0, '%') +
       `</div>` +
       `<div class="sim-outputs">` +
       `<div class="kpi-strip">` +
@@ -1056,8 +1154,8 @@ body:has(#photo-chapter:not([hidden])) .season-group{display:none}
       `<div class="kpi-box"><small>${tr('boardState')}</small><strong>${tr(isWin ? 'standby' : waterTooWarm ? 'fan' : 'compressor')}</strong></div>` +
       `</div>` +
       `<div class="ms-summary-banner">${esc(note)}</div>` +
-      `<div class="port-cols">` +
-      ports(13, 43, p13Ports) + ports(14, 28, p14Ports) +
+      `<div class="port-cols"${single ? ' style="grid-template-columns:1fr"' : ''}>` +
+      (single ? ports('', 43, singlePorts) : ports(13, 43, p13Ports) + ports(14, 28, p14Ports)) +
       `</div></div></div>`;
   }
 
@@ -1115,7 +1213,7 @@ body:has(#photo-chapter:not([hidden])) .season-group{display:none}
       $('popup-body').innerHTML = experimentLinks() + `<div class="sg-how-card"><h4>${tr(lab.kind === 'heat' ? 'labHeat' : 'labDry')}</h4><p>${tr(lab.kind+'Story')}</p></div>
         <div class="lab-chain">
           <figure><img src="media/${lab.kind === 'heat' ? 'evco-epjgraph-prodotto' : 'newtohm-snd-mth-prodotto'}.jpg" alt=""><figcaption>${lab.kind === 'heat' ? 'EPJgraph' : 'T / % RH'} →</figcaption></figure>
-          <figure id="lab-request"><img src="media/evco-cpro3-prodotto.jpg" alt=""><figcaption>EVCO · P13 →</figcaption></figure>
+          <figure id="lab-request"><img src="media/evco-cpro3-prodotto.jpg" alt=""><figcaption>EVCO${PROFILE === 'single' ? '' : ' · P13'} →</figcaption></figure>
           <figure id="lab-device"><img src="media/${lab.kind === 'heat' ? 'rbm-1002b-prodotto' : 'rnw411-prodotto'}.jpg" alt=""><figcaption>${lab.kind === 'heat' ? 'OUT8 · RBM' : 'OUT3 · ID2 · RNW 411'}</figcaption></figure>
         </div><strong id="lab-reading"></strong><svg id="lab-chart" viewBox="0 0 544 154" style="width:100%;max-height:30dvh;fill:currentColor;font-size:13px" role="img" aria-label="${tr('chartKey')}"></svg>
         <small>${tr('chartKey')}</small><div class="ms-summary-banner" id="lab-action"></div>
@@ -1382,7 +1480,7 @@ body:has(#photo-chapter:not([hidden])) .season-group{display:none}
   }
   $('board-to-map').addEventListener('click', () => {
     const floor = photoBoards[state.board].floor;
-    const step = floor ? `piano${floor}` : 'cavedio';
+    const step = floor ? (PROFILE === 'single' ? 'piano' : `piano${floor}`) : 'cavedio';
     goToStepById(step);
     $(portraitNotice.matches ? 'chapter-tab' : `step-tab-${MACRO_STEPS.indexOf(step)}`).focus();
   });
@@ -1595,6 +1693,7 @@ body:has(#photo-chapter:not([hidden])) .season-group{display:none}
     }
   });
   window.matchMedia('(max-width: 1260px)').addEventListener('change', render);
+  window.addEventListener('resize', fitHeader);
   window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', () => animator.refresh(document));
   portraitNotice.addEventListener('change', placeLanguageSelector);
 

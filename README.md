@@ -2,10 +2,22 @@
 
 - **Applicazione interattiva pubblicata (GitHub Pages):** <https://faustinopalma.github.io/impianti-appartamento/>
 - **Anteprima locale offline:** apri `docs/index.html` in Microsoft Edge (rigenerabile con `npm run build`).
-- **Guida principale:** si apre su **Singolo piano** (un PLC, un collettore, due deumidificatori). È possibile selezionare un solo deumidificatore oppure passare a **Multipiano (attico)** e confrontare i due piani.
-- **Versione interna pubblica:** [atlante interattivo dell’attico](https://faustinopalma.github.io/impianti-appartamento/interna/) (`docs/interna/index.html`). Il branch `archivio/attico-completo` conserva la precedente versione di `main` al commit `1c65e02`.
+- **Atlante principale (`docs/index.html`):** esempio completo di appartamento su un solo piano con un collettore, un PLC EVCO e due deumidificatori RNW 411. È la configurazione più diffusa nel condominio.
+- **Atlante dell’attico (`docs/interna/index.html`):** il caso reale su due piani, con due collettori, due PLC e tre deumidificatori, pubblicato su <https://faustinopalma.github.io/impianti-appartamento/interna/>. Il branch `archivio/attico-completo` conserva la precedente versione di `main` al commit `1c65e02`.
+- **Selettore in intestazione:** **Singolo piano · Multipiano (attico)** passa da un atlante all’altro mantenendo la lingua scelta.
 
-## Atlante dettagliato dei piani 13 e 14
+## Atlante a singolo piano
+
+L’atlante principale segue la stessa struttura dell’attico in 4 schede (`Insieme`, `Cavedio`, `Piano`, `Controllo`) più il capitolo **📷 5 · Foto**. Dalla pianta si aprono quattro viste dei locali: `Sala` (zona giorno), `Camera` e `Bagno` (zona notte) e il `Disimpegno` con gli apparati.
+
+- **Idraulica:** il cavedio Ulteria 13.2 alimenta un collettore RBM a 7 vie (Sala 4 anelli, Bagno 1, Camera 2) e, in estate, i due deumidificatori.
+- **Controllo:** un PLC EVCO c-pro 3 giga PLUS AO (43 I/O) con display EPJgraph in Sala su CANbus, due sonde 503 su RS-485 (Camera e Bagno) e BMS condominiale come Slave 62. Le uscite usate sono OUT1 Taco, OUT2 valvola Cool, OUT3/OUT10 per RNW 1, OUT4/OUT5 per RNW 2 e OUT8/OUT9/OUT11 per le testine.
+- **Deumidificatori:** RNW 1 serve la zona giorno e RNW 2 la zona notte. Entrambi si attivano oltre il 59% di UR in deumidifica e oltre 27 °C in integrazione; la condensa scarica nel sifone PP32 del bagno.
+- **Ipotesi dell’esempio:** la configurazione deriva dal piano 13 dell’attico. Uscite di RNW 2, suddivisione delle zone e soglie vanno verificate sul quadro di ogni appartamento. Spaccati interni e foto di riferimento sono gli stessi dell’attico.
+
+I laboratori **Simula la temperatura in Sala** e **Simula l’umidità della zona giorno** e il Simulatore usano gli stessi dispositivi dell’esempio.
+
+## Atlante dettagliato dei piani 13 e 14 (attico)
 
 Il selettore **Italiano · 简体中文 · English** cambia la lingua anche offline. Alla prima apertura il sito usa l’italiano. Le due tavole del cavedio si aprono nella lingua scelta; i ritagli fotografici dei manuali restano nella lingua del costruttore e hanno didascalie tradotte.
 
@@ -23,9 +35,9 @@ L’applicazione permette di esplorare l’impianto termico, aeraulico, elettric
 
 In **5 · Controllo** lo schema iniziale segue sensori, PLC e attuatori. **Mostra alimentazione** ripristina lo schema completo con QE-A e le linee di potenza. I pulsanti **Simula la temperatura in Sala** e **Simula l’umidità al piano 13** avviano subito l’esperimento, anche dal Simulatore. Quando il punto raggiunge il bordo destro, la traccia successiva inizia da sinistra su un grafico pulito; il tempo e la regolazione continuano. Si può introdurre una perturbazione, mettere in pausa o ricominciare. Tempi di risposta dell’ambiente e pendenze dei grafici sono illustrativi.
 
-- `src/` — grafo topologico (`src/data/apartment-graph.json`), contenuti e guide contestuali (`src/data/site-content.mjs`), generatore planare delle 5 viste principali (`src/apartment-maps.mjs`), generatore delle 8 viste reali dei locali (`src/room-views.mjs`), motore dei 12 spaccati interni (`src/component-cutaways.mjs`), interfaccia web a 2 colonne con barra locali e Pan & Zoom (`src/templates/app.template.html`) e builder (`src/build.mjs`).
-- `docs/` — artefatto autonomo pubblicato su GitHub Pages (`docs/index.html`), le 36 foto/schemi ottimizzati per l'identificazione dei dispositivi (`docs/media/*.jpg`, generati con `npm run extract-photos`) e le 13 tavole SVG esportate per Inkscape (`docs/diagrams/01-*.svg` … `13-*.svg`).
-- `tests/` — suite di validazione topologica e vincoli privacy/tema (`npm test`) e collaudo end-to-end in Microsoft Edge esterno su tutte le 13 viste, i 3 regimi stagionali e i 12 spaccati (`npm run verify`).
+- `src/` — grafo topologico (`src/data/apartment-graph.json`), contenuti e guide contestuali dell’attico (`src/data/site-content.mjs`) e del singolo piano (`src/data/single-content.mjs`), generatore planare delle 5 viste principali (`src/apartment-maps.mjs`), generatore delle 8 viste reali dei locali (`src/room-views.mjs`), viste dell’atlante a singolo piano (`src/single-views.mjs`), motore dei 12 spaccati interni (`src/component-cutaways.mjs`), interfaccia web condivisa dai due atlanti (`src/templates/app.template.html`) e builder (`src/build.mjs`), che genera `docs/index.html` (profilo `single`) e `docs/interna/index.html` (profilo `attico`).
+- `docs/` — i due atlanti autonomi pubblicati su GitHub Pages, le 36 foto/schemi ottimizzati per l'identificazione dei dispositivi (`docs/media/*.jpg`, generati con `npm run extract-photos`) e le 13 tavole SVG dell’attico esportate per Inkscape (`docs/diagrams/01-*.svg` … `13-*.svg`).
+- `tests/` — suite di validazione topologica, traduzioni dei due atlanti e vincoli privacy/tema (`npm test`) e collaudo end-to-end in Microsoft Edge esterno su entrambi gli atlanti: viste, locali, 3 regimi stagionali, spaccati, laboratori e lingue (`npm run verify`).
 
 Fotografie, certificazioni e manuali originali restano nell’archivio locale escluso da `.gitignore`.
 

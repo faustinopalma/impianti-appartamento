@@ -1,5 +1,8 @@
 // Spaccati interni animati ad alta fedeltà fisica, elettronica e reale per i 12 componenti dell'appartamento
-export function renderComponentCutaway(machineId, modeIdx = 0, activePart = 0, scope = 'mc') {
+export function renderComponentCutaway(machineId, modeIdx = 0, activePart = 0, scope = 'mc', profile = 'attico') {
+  const single = profile === 'single';
+  // Single-floor atlas lists only the main controller board and the control logic.
+  if (single && machineId === 'plc_evco' && modeIdx === 1) modeIdx = 2;
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const pfx = `${scope}-${machineId}-${modeIdx}`;
 
@@ -994,7 +997,9 @@ export function renderComponentCutaway(machineId, modeIdx = 0, activePart = 0, s
 
     // Morsettiera superiore POWER 230V + DIGITAL OUTPUTS (fedele alle foto!)
     body += `<rect x="158" y="54" width="68" height="36" rx="5" fill="var(--cp-text)"/><text class="svg-label svg-temp" x="192" y="76" font-size="10.5" style="fill:var(--cp-bg)" text-anchor="middle">230 VAC</text>`;
-    const outs = isP14
+    const outs = single
+      ? [[1, 'Pompa', true], [2, 'V.Cool', true], [3, 'RNW1 D', true], [4, 'RNW2 D', true], [5, 'RNW2 I', true], [8, 'Sala×4', true], [9, 'Bagno', true], [10, 'RNW1 I', true], [11, 'Cam.×2', true]]
+      : isP14
       ? [[1, 'RNW1 D', true], [2, '-', false], [3, 'RNW1 I', true], [4, 'Studio', true], [5, 'Bagno2', true], [6, 'Cam.3', true], [7, 'ponte', false], [8, 'RNW2 D', true], [9, 'RNW2 I', true]]
       : [[1, 'Pompa', true], [2, 'V.Cool', true], [3, 'RNW1 D', true], [4, '-', false], [8, 'Sala×4', true], [9, 'Bagno1', true], [10, 'RNW1 I', true], [11, 'Cam1×2', true], [14, '-', false]];
     outs.forEach(([num, role, wired], idx) => {
@@ -1152,11 +1157,29 @@ export function renderComponentCutaway(machineId, modeIdx = 0, activePart = 0, s
     pins += pin(0, 148, 148) + pin(1, 78, 282) + pin(2, 456, 345) + pin(3, 838, 390);
   }
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" class="vector-map machine-cutaway" data-machine="${esc(machineId)}" viewBox="0 0 880 460" role="group">` +
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" class="vector-map machine-cutaway" data-machine="${esc(machineId)}" viewBox="0 0 880 460" role="group">` +
     `<defs>${defs.join('')}</defs>` +
     `<g class="cutaway-focus">${focus}</g>` +
     `<g class="cutaway-body">${body}</g>` +
     `<g class="flow-layer" aria-hidden="true"></g>` +
     `<g class="cutaway-pins">${pins}</g>` +
     `</svg>`;
+  if (!single) return svg;
+  const singleText = new Map([
+    ['Regolatore PI · PLC P13', 'Regolatore PI · PLC'],
+    ['P13 · OUT1', 'PLC · OUT1'],
+    ['P13 · OUT2', 'PLC · OUT2'],
+    ['P14 RNW1/RNW2: Valv. Cool = 0', 'Acqua fredda comune ai 2 RNW'],
+    ['Cassetta Reale Collettore RBM (P13: 7 vie mostrate · P14: 5 vie analoghe)', 'Cassetta Collettore RBM (7 vie)'],
+    ['Solaio strutturale interpiano (P13 / P14)', 'Solaio strutturale'],
+    ['PIANO 13 · EPG9BXP PLUS AO (43 I/O «DOMO 43» · 14 Relè)', 'EPG9BXP PLUS AO (43 I/O «DOMO 43» · 14 Relè)'],
+    ['Primo Inferiore  ↔  P14', 'Appartamento'],
+    ['PLC P13 + PLC P14', 'PLC EVCO'],
+    ['230 V → PLC P13/P14 + Testine 230V', '230 V → PLC + Testine 230V'],
+    ['24 V SELV → 5 Sonde 503', '24 V SELV → 2 Sonde 503'],
+    ['3 × Macchine RDZ RNW 411', '2 × Macchine RDZ RNW 411'],
+    ['Ai 3 Deumidificatori RNW', 'Ai 2 Deumidificatori RNW']
+  ]);
+  return svg.replace(/(<text\b[^>]*>)([^<]*)(<\/text>)/g, (all, open, text, close) =>
+    singleText.has(text) ? open + esc(singleText.get(text)) + close : all);
 }

@@ -4,7 +4,7 @@ from playwright.sync_api import sync_playwright
 
 sys.stdout.reconfigure(encoding='utf-8')
 ROOT = Path(__file__).resolve().parent.parent
-GUIDE_URI = (ROOT / 'docs' / 'index.html').resolve().as_uri()
+SINGLE_URI = (ROOT / 'docs' / 'index.html').resolve().as_uri()
 INDEX_URI = (ROOT / 'docs' / 'interna' / 'index.html').resolve().as_uri()
 
 OVERLAP_CHECK_JS = r"""
@@ -57,16 +57,16 @@ VOID_ENDPOINT_CHECK_JS = r"""
   const offX = (sRect.width - vb[2] * scale) / 2;
   const offY = (sRect.height - vb[3] * scale) / 2;
   const toSvg = r => ({
-    x0: (r.left - sRect.left - offX) / scale,
-    y0: (r.top - sRect.top - offY) / scale,
-    x1: (r.right - sRect.left - offX) / scale,
-    y1: (r.bottom - sRect.top - offY) / scale
+    x0: (r.left - sRect.left - offX) / scale + vb[0],
+    y0: (r.top - sRect.top - offY) / scale + vb[1],
+    x1: (r.right - sRect.left - offX) / scale + vb[0],
+    y1: (r.bottom - sRect.top - offY) / scale + vb[1]
   });
 
   // Tutti i box terminali / componenti validi (esclusi i grandi contenitori di zona / stanza!)
   const boxes = [...svg.querySelectorAll('rect:not(.zone-box):not(.arch-room):not(.callout-box), circle, polygon')]
     .map(el => toSvg(el.getBoundingClientRect()))
-    .filter(b => (b.x1 - b.x0) > 4 && (b.x1 - b.x0) < 1380 && (b.y1 - b.y0) < 620);
+    .filter(b => (b.x1 - b.x0) > 4 && (b.x1 - b.x0) < 1380 && (b.y1 - b.y0) < 760);
 
   const paths = [...svg.querySelectorAll('[data-edge-id]')];
   const allPts = [];
@@ -144,27 +144,119 @@ PIPE_VISIBILITY_CHECK_JS = r"""
 }
 """
 
+HEADER_FITS_JS = "() => document.getElementById('theme-btn').getBoundingClientRect().right <= document.querySelector('header').getBoundingClientRect().right + 1"
+
+
+def check_single_atlas(page, browser):
+    def check_view(label):
+        end_res = page.evaluate(VOID_ENDPOINT_CHECK_JS)
+        assert end_res['ok'], f"Circuito nel vuoto in {label}: {end_res['dangling']}"
+        vis_res = page.evaluate(PIPE_VISIBILITY_CHECK_JS)
+        assert vis_res['ok'], f"Tracciati coperti in {label}: {vis_res['issues']}"
+        for season in ['winter', 'summer', 'peak']:
+            page.locator(f'#season-{season}').click()
+            res = page.evaluate(OVERLAP_CHECK_JS)
+            assert res['ok'], f"Sovrapposizione testo in {label} ({season}): {res['clashes']}"
+
+    assert page.locator('#profile-single').get_attribute('aria-current') == 'page'
+    assert page.locator('#profile-attico').get_attribute('href') == 'interna/'
+    for width in [1920, 1440, 1280]:
+        page.set_viewport_size({'width': width, 'height': 900})
+        page.wait_for_function(HEADER_FITS_JS, timeout=3000)
+    page.set_viewport_size({'width': 1440, 'height': 900})
+    assert page.locator('#step-tab-0').get_attribute('aria-pressed') == 'true'
+    assert page.locator('#step-tab-4').count() == 0
+    assert page.evaluate('document.documentElement.scrollHeight <= window.innerHeight + 1')
+    for target_id in ['cavedio', 'piano', 'controllo']:
+        page.locator('#step-tab-0').click()
+        page.locator(f'#viewport [data-drill-step="{target_id}"]').first.click()
+        assert page.locator(f'#viewport svg[data-diagram="{target_id}"]').count() == 1, f'Drill-down fallito verso {target_id}'
+    for step_idx, diag_id in enumerate(['insieme', 'cavedio', 'piano', 'controllo']):
+        page.locator(f'#step-tab-{step_idx}').click()
+        assert page.locator(f'#viewport svg[data-diagram="{diag_id}"]').count() == 1
+        check_view(diag_id)
+
+    power_nodes = page.locator('#viewport [data-open-machine="quadro_qea"]')
+    assert power_nodes.count() == 0
+    page.locator('#with-power').check()
+    assert power_nodes.count() == 2
+    page.locator('#with-power').uncheck()
+    for experiment in ['heat', 'dry']:
+        page.locator(f'#control-tools [data-experiment="{experiment}"]').click()
+        assert page.locator('#lab-run').inner_text() == 'Pausa'
+        assert 'P13' not in page.locator('#popup-body').inner_text()
+        page.locator('#close-popup').click()
+
+    page.locator('#step-tab-2').click()
+    for rid in ['loc_sala', 'loc_camera', 'loc_bagno', 'loc_apparati']:
+        page.locator(f'#viewport [data-drill-step="{rid}"]').first.click()
+        assert page.locator(f'#viewport svg[data-diagram="{rid}"]').count() == 1, f'Vista locale {rid} non aperta'
+        assert page.locator(f'#room-subbar button[data-drill-step="{rid}"]').get_attribute('aria-pressed') == 'true'
+        check_view(rid)
+        page.locator('#sg-back-overview').click()
+        assert page.locator('#viewport svg[data-diagram="piano"]').count() == 1
+
+    page.locator('#step-tab-1').click()
+    page.locator('#viewport [data-open-machine="valvola_sauter"]').first.click()
+    for mid in page.locator('#ms-select option').evaluate_all('opts => opts.map(o => o.value)'):
+        page.select_option('#ms-select', mid)
+        for index, mode in enumerate(page.locator('#ms-modes button').all()):
+            mode.click()
+            res = page.evaluate(OVERLAP_CHECK_JS)
+            assert res['ok'], f"Spaccato {mid}[{index}]: {res['clashes']}"
+    page.keyboard.press('Escape')
+
+    page.locator('#sim-btn').click()
+    presets = page.locator('[data-sim-preset]').evaluate_all('els => els.map(e => e.dataset.simPreset)')
+    assert 'summer_p14_only' not in presets and len(presets) >= 4
+    for preset in presets:
+        page.locator(f'[data-sim-preset="{preset}"]').click()
+        body = page.locator('#popup-body').inner_text()
+        assert 'P14' not in body and 'Studio' not in body, preset
+    page.locator('#close-popup').click()
+
+    assert page.locator('#chapter-tab').inner_text() == '📷 5 · Foto'
+    page.locator('#chapter-tab').click()
+    assert page.locator('#photo-chapter [data-board$="-p14"]').count() == 0
+    page.locator('#photo-chapter [data-board="plc-p13"]').click()
+    page.wait_for_function("document.querySelector('#board-image').complete && document.querySelector('#board-image').naturalWidth >= 2000")
+    page.locator('#board-to-map').click()
+    assert page.locator('#viewport svg[data-diagram="piano"]').count() == 1
+
+    for language in ['en', 'zh-CN']:
+        page.select_option('#site-language', language)
+        assert page.locator('#profile-attico').inner_text().strip() != ''
+        for tab in range(4):
+            page.locator(f'#step-tab-{tab}').click()
+            rooms = page.locator('#room-subbar button[data-drill-step]').evaluate_all(
+                'buttons => buttons.map(b => b.dataset.drillStep)') if tab == 2 else []
+            for room in rooms or [None]:
+                if room:
+                    page.locator(f'#room-subbar [data-drill-step="{room}"]').click()
+                for season in ['winter', 'summer', 'peak']:
+                    page.locator(f'#season-{season}').click()
+                    res = page.evaluate(OVERLAP_CHECK_JS)
+                    assert res['ok'], f"{language} {room or tab} {season}: {res['clashes']}"
+    page.select_option('#site-language', 'it')
+
+    page.set_viewport_size({'width': 780, 'height': 390})
+    assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth + 1')
+    page.set_viewport_size({'width': 1440, 'height': 900})
+
+
 def main():
     with sync_playwright() as pw:
         browser = pw.chromium.launch(channel='msedge', headless=False)
         page = browser.new_page(viewport={'width': 1440, 'height': 900})
         errors = []
         page.on('pageerror', lambda e: errors.append(str(e)))
-        page.goto(GUIDE_URI, wait_until='domcontentloaded')
-        def check_devices(floors, units):
-            for selector, expected in [('.floor', floors), ('[data-device="plc"]', floors),
-                                       ('[data-device="manifold"]', floors), ('[data-device="unit"]', units)]:
-                assert page.locator(selector).count() == expected
-        check_devices(1, 2)
-        page.select_option('#count', '1')
-        check_devices(1, 1)
-        page.locator('[data-profile="attico"]').click()
-        check_devices(2, 3)
-        assert [f.locator('[data-device="unit"]').count() for f in page.locator('.floor').all()] == [1, 2]
-        page.reload()
-        check_devices(1, 2)
-        page.locator('a[href="interna/index.html"]').click()
-        assert page.url == INDEX_URI
+        page.goto(SINGLE_URI, wait_until='domcontentloaded')
+        check_single_atlas(page, browser)
+        assert not errors, f'Errori JS nell’atlante singolo piano: {errors}'
+        page.goto(INDEX_URI, wait_until='domcontentloaded')
+        assert page.locator('#profile-attico').get_attribute('aria-current') == 'page'
+        assert page.locator('#profile-single').get_attribute('href') == '../'
+        page.wait_for_function(HEADER_FITS_JS, timeout=3000)
 
         # 1. Verifica che la Home Page sia Livello 0 · Vista d'Insieme a Blocchi senza scroll pagina
         assert page.locator('#step-tab-0').get_attribute('aria-pressed') == 'true', 'La Home Page deve essere Insieme a Blocchi'

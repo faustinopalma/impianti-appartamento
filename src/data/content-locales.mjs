@@ -8,12 +8,12 @@ function isReference(path) {
     || (key === '0' && ['tagCats', 'layerFilters'].includes(path.at(-3)));
 }
 
-export function localizedContent(original, lang) {
+export function localizedContent(original, lang, extra) {
   if (lang !== 'en' && lang !== 'zh-CN') return original;
   const column = lang === 'en' ? 0 : 1;
   function visit(value, path) {
     if (typeof value === 'string' && !isReference(path)) {
-      const entry = translations.get(value);
+      const entry = translations.get(value) ?? extra?.get(value);
       if (!entry) throw new Error(`Missing ${lang} content at ${path.join('.')}: ${value}`);
       return entry[column];
     }

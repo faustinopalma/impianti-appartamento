@@ -4,6 +4,7 @@ import { readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SITE_CONTENT } from '../src/data/site-content.mjs';
+import { SINGLE_CONTENT, SINGLE_TRANSLATIONS } from '../src/data/single-content.mjs';
 import { localizedContent } from '../src/data/content-locales.mjs';
 import { localizeDiagram } from '../src/diagram-locales.mjs';
 import { renderApartmentMap } from '../src/apartment-maps.mjs';
@@ -143,6 +144,44 @@ test('Coerenza morsettiere PLC P13 (43 I/O) e P14 (28 I/O), bagni estivi e reti 
   assert.equal(graph.nodes.RNW14_2.rhSet, 61);
   const can = graph.busLinks.find(b => b.bus === 'CAN');
   assert.deepEqual(can.nodes, ['EPJGRAPH', 'PLC13', 'PLC14']);
+});
+
+test('Atlante singolo piano: tradotto, navigabile e senza riferimenti ai due piani dell’attico', () => {
+  const ids = SINGLE_CONTENT.steps.map(step => step.id);
+  assert.deepEqual(ids, ['insieme', 'cavedio', 'piano', 'controllo', 'loc_sala', 'loc_camera', 'loc_bagno', 'loc_apparati']);
+  const floorRefs = /P1[34]\b|Piano 1[34]|PLC1[34]|Bagno ?[12]\b|Camera ?[13]\b|Studio\b|12 anelli|3 RNW/;
+  const targets = svg => [...svg.matchAll(/\b(data-(?:edge-id|open-machine|drill-step|part-idx))="([^"]+)"/g)].map(m => m[0]);
+  for (const language of ['en', 'zh-CN']) {
+    const edition = localizedContent(SINGLE_CONTENT, language, SINGLE_TRANSLATIONS);
+    assert.deepEqual(edition.steps.map(step => step.id), ids);
+  }
+  for (const step of ids) {
+    for (const season of ['winter', 'summer', 'peak']) {
+      for (const withPower of [true, false]) {
+        const svg = renderApartmentMap(step, season, 'single', null, withPower, 'single');
+        assert(!floorRefs.test(svg.replace(/<[^>]+>/g, ' ')), `Riferimento ai piani dell’attico in ${step}/${season}`);
+        for (const m of svg.matchAll(/data-open-machine="([^"]+)"/g)) assert(SINGLE_CONTENT.machines[m[1]], `${step}: ${m[1]}`);
+        for (const m of svg.matchAll(/data-drill-step="([^"]+)"/g)) assert(ids.includes(m[1]), `${step}: ${m[1]}`);
+        for (const language of ['en', 'zh-CN']) assert.deepEqual(targets(localizeDiagram(svg, language)), targets(svg));
+      }
+    }
+  }
+  for (const step of SINGLE_CONTENT.steps) {
+    for (const dt of step.drillTargets || []) {
+      if (dt.kind === 'step') assert(ids.includes(dt.target), `${step.id}: ${dt.target}`);
+      else assert(dt.mode < SINGLE_CONTENT.machines[dt.target].modes.length, `${step.id}: ${dt.target}/${dt.mode}`);
+    }
+  }
+  for (const [id, machine] of Object.entries(SINGLE_CONTENT.machines)) {
+    for (const tag of machine.tags) assert(SINGLE_CONTENT.tags[tag], `${id}: tag ${tag}`);
+    for (let mode = 0; mode < machine.modes.length; mode++) {
+      assert(!floorRefs.test(renderComponentCutaway(id, mode, 0, 'single', 'single').replace(/<[^>]+>/g, ' ')), `${id} modo ${mode}`);
+    }
+  }
+  const rootHtml = readFileSync(path.join(root, 'docs', 'index.html'), 'utf8');
+  const internalHtml = readFileSync(path.join(root, 'docs', 'interna', 'index.html'), 'utf8');
+  assert(rootHtml.includes('const PROFILE = "single"') && internalHtml.includes('const PROFILE = "attico"'));
+  assert(rootHtml.includes("attico: 'interna/'") && internalHtml.includes("single: '../'"));
 });
 
 test('Copertura completa dei 12 spaccati interni e vincoli di privacy / tema Clawpilot', () => {

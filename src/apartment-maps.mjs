@@ -4,6 +4,7 @@
 // - Livello 2 ("loc_*")       : 8 Viste dedicate ad alta aderenza reale dei singoli locali e vani tecnici (in room-views.mjs)
 
 import { renderRoomView } from './room-views.mjs';
+import { renderSingleView } from './single-views.mjs';
 
 export const mapStyle = `
 .vector-map{display:block;width:100%;height:100%;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
@@ -53,7 +54,8 @@ svg[data-layer-filter="hyd"] .layer-elec{opacity:.07;pointer-events:none}
 svg[data-layer-filter="elec"] .layer-hyd{opacity:.12;pointer-events:none}
 `;
 
-export function renderApartmentMap(stepKey, season = 'summer', prefix = 'map', p14Labels = null, withPower = true) {
+export function renderApartmentMap(stepKey, season = 'summer', prefix = 'map', p14Labels = null, withPower = true, profile = 'attico') {
+  const single = profile === 'single';
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const isWinter = season === 'winter';
   const isSummer = season === 'summer' || season === 'peak';
@@ -287,9 +289,9 @@ export function renderApartmentMap(stepKey, season = 'summer', prefix = 'map', p
   };
 
   // Delega immediata per tutte le 8 viste dedicate dei singoli locali (Livello 2 · Zoom Semantico sui Locali)
-  if (stepKey.startsWith('loc_')) {
+  if (stepKey.startsWith('loc_') && !single) {
     const roomSvg = renderRoomView(stepKey, {
-      season, isWinter, isSummer, isPeak, supT, retT,
+      single: profile === 'single-room', season, isWinter, isSummer, isPeak, supT, retT,
       esc, line, makeGrad, jDot, pill, ctaBtn, wrapNode, wrapDrill, rotor, finalizeSvg
     });
     if (roomSvg) return roomSvg;
@@ -298,7 +300,7 @@ export function renderApartmentMap(stepKey, season = 'summer', prefix = 'map', p
   // ============================================================================
   // 1) "insieme" — LIVELLO 0 (HOME PAGE): VISTA D'INSIEME A BLOCCHI CLICCABILI
   // ============================================================================
-  if (stepKey === 'insieme') {
+  if (stepKey === 'insieme' && !single) {
     const W = 1520, H = 860;
     let zones = '', pipes = '', nodes = '', dots = '';
 
@@ -445,7 +447,7 @@ export function renderApartmentMap(stepKey, season = 'summer', prefix = 'map', p
   // ============================================================================
   // 2) "cavedio" — LIVELLO 1: VISTA DEDICATA CAVEDIO TECNICO E RIMESCOLAMENTO
   // ============================================================================
-  if (stepKey === 'cavedio') {
+  if (stepKey === 'cavedio' && !single) {
     const W = 1520, H = 880;
     let zones = '', pipes = '', nodes = '', dots = '';
 
@@ -753,6 +755,14 @@ export function renderApartmentMap(stepKey, season = 'summer', prefix = 'map', p
 
     return finalizeSvg(W, H, stepKey, season, zones, pipes, nodes, dots);
   };
+
+  if (single) {
+    return renderSingleView(stepKey, {
+      season, isWinter, isSummer, isPeak, priT, supT, retT, withPower,
+      esc, line, makeGrad, jDot, pill, ctaBtn, wrapNode, wrapDrill, rotor, finalizeSvg, renderConceptualFloor,
+      base: key => renderApartmentMap(key, season, prefix, p14Labels, withPower, 'single-room')
+    });
+  }
 
   if (stepKey === 'piano13') {
     return renderConceptualFloor({

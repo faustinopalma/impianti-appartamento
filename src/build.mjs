@@ -2,11 +2,13 @@ import { readFileSync, writeFileSync, mkdirSync, rmSync, existsSync } from 'node
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { SITE_CONTENT } from './data/site-content.mjs';
+import { SINGLE_CONTENT, SINGLE_TRANSLATIONS } from './data/single-content.mjs';
 import { localizedContent } from './data/content-locales.mjs';
 import { localizeDiagram } from './diagram-locales.mjs';
 import { mapStyle, renderApartmentMap, createFlowAnimator } from './apartment-maps.mjs';
 import { renderRoomView } from './room-views.mjs';
 import { renderComponentCutaway } from './component-cutaways.mjs';
+import { renderSingleView } from './single-views.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const graph = JSON.parse(readFileSync(path.join(root, 'src', 'data', 'apartment-graph.json'), 'utf8'));
@@ -20,26 +22,33 @@ for (const [nodeId, node] of Object.entries(graph.nodes)) {
 
 const template = readFileSync(path.join(root, 'src', 'templates', 'app.template.html'), 'utf8');
 const serialize = value => JSON.stringify(value).replaceAll('<', '\\u003c');
-const editions = Object.fromEntries(['en', 'zh-CN'].map(lang => [lang, localizedContent(SITE_CONTENT, lang)]));
 const diagramLocaleSource = readFileSync(path.join(root, 'src', 'diagram-locales.mjs'), 'utf8')
   .replace(/^export (?=(?:function|const) )/gm, '');
-const localeHelpers = `const contentEditions = ${serialize(editions)};
+const escapeHtml = value => value.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+
+function buildHtml(content, profile, extraTranslations) {
+  const editions = Object.fromEntries(['en', 'zh-CN'].map(lang => [lang, localizedContent(content, lang, extraTranslations)]));
+  const localeHelpers = `const contentEditions = ${serialize(editions)};
   const localizedContent = (original, language) => language === 'it' ? original : contentEditions[language];
   const localizeDiagram = (() => {
     ${diagramLocaleSource}
     return localizeDiagram;
   })();`;
-const html = template
-  .replace('{{MAP_STYLE}}', mapStyle)
-  .replace('{{CONTENT}}', () => serialize(SITE_CONTENT))
-  .replace('{{LOCALE_HELPERS}}', () => localeHelpers)
-  .replace('{{ROOM_RENDERER}}', renderRoomView.toString())
-  .replace('{{MAP_RENDERER}}', renderApartmentMap.toString())
-  .replace('{{CUTAWAY_RENDERER}}', renderComponentCutaway.toString())
-  .replace('{{FLOW_ANIMATOR}}', createFlowAnimator.toString());
-
-if (/\{\{[A-Z_]+\}\}/.test(html)) {
-  throw new Error('Token template non espanso in app.template.html');
+  const html = template
+    .replace('{{PAGE_TITLE}}', () => escapeHtml(content.title))
+    .replace('{{MAP_STYLE}}', mapStyle)
+    .replace('{{PROFILE}}', () => JSON.stringify(profile))
+    .replace('{{CONTENT}}', () => serialize(content))
+    .replace('{{LOCALE_HELPERS}}', () => localeHelpers)
+    .replace('{{ROOM_RENDERER}}', () => renderRoomView.toString())
+    .replace('{{SINGLE_RENDERER}}', () => renderSingleView.toString())
+    .replace('{{MAP_RENDERER}}', () => renderApartmentMap.toString())
+    .replace('{{CUTAWAY_RENDERER}}', () => renderComponentCutaway.toString())
+    .replace('{{FLOW_ANIMATOR}}', () => createFlowAnimator.toString());
+  if (/\{\{[A-Z_]+\}\}/.test(html)) {
+    throw new Error(`Token template non espanso in app.template.html (${profile})`);
+  }
+  return html;
 }
 
 const docsDir = path.join(root, 'docs');
@@ -48,11 +57,9 @@ if (existsSync(diagDir)) rmSync(diagDir, { recursive: true, force: true });
 mkdirSync(diagDir, { recursive: true });
 const internalDir = path.join(docsDir, 'interna');
 mkdirSync(internalDir, { recursive: true });
+writeFileSync(path.join(docsDir, 'index.html'), buildHtml(SINGLE_CONTENT, 'single', SINGLE_TRANSLATIONS), 'utf8');
 // Keep the historical media URLs and leave inline SVG fragment references local.
-writeFileSync(path.join(internalDir, 'index.html'), html.replace(/(["'`])(?:\.\/)?media\//g, '$1../media/'), 'utf8');
-const guide = readFileSync(path.join(root, 'src', 'templates', 'guide.template.html'), 'utf8');
-const themeHead = template.slice(template.indexOf('<script>'), template.indexOf('{{MAP_STYLE}}'));
-writeFileSync(path.join(docsDir, 'index.html'), guide.replace('{{THEME_HEAD}}', () => themeHead), 'utf8');
+writeFileSync(path.join(internalDir, 'index.html'), buildHtml(SITE_CONTENT, 'attico').replace(/(["'`])(?:\.\/)?media\//g, '$1../media/'), 'utf8');
 writeFileSync(path.join(docsDir, '.nojekyll'), '', 'utf8');
 
 // Le copie italiane mantengono gli URL storici; le traduzioni sono in sottocartelle.
@@ -87,4 +94,4 @@ for (const [stepId, fileName] of [
   }
 }
 
-console.log('Build completata: guida condominiale in docs/index.html e atlante dell’attico in docs/interna/index.html.');
+console.log('Build completata: atlante singolo piano in docs/index.html e atlante dell’attico in docs/interna/index.html.');

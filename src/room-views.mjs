@@ -4,7 +4,7 @@
 
 export function renderRoomView(stepKey, ctx) {
   const {
-    season, isWinter, isSummer, isPeak, supT, retT,
+    single = false, season, isWinter, isSummer, isPeak, supT, retT,
     esc, line, makeGrad, jDot, pill, ctaBtn, wrapNode, wrapDrill, rotor, finalizeSvg
   } = ctx;
 
@@ -157,7 +157,12 @@ export function renderRoomView(stepKey, ctx) {
     zones += `<text class="zone-caption" x="628" y="74" text-anchor="middle">Zona Soggiorno · Volume a Doppia Altezza (h. 5,80 m)</text>`;
 
     // Affaccio soppalco P14 in alto + salita aria calda/umida per convezione
-    nodes += wrapDrill('loc_studio', 'Z14', 'Apri Vista Reale Studio / Soppalco Piano 14 soprastante',
+    if (single) {
+      zones += `<rect x="386" y="88" width="484" height="104" rx="12" fill="var(--cp-surface)" stroke="var(--cp-border-strong)" stroke-width="1.6"/>` +
+        `<text class="svg-label svg-title" x="628" y="120" font-size="12.6" text-anchor="middle">Soggiorno e Pranzo · Zona Giorno</text>` +
+        `<text class="svg-label svg-sub" x="628" y="146" font-size="10.4" text-anchor="middle">Il display EPJgraph misura T e UR della zona giorno</text>` +
+        `<text class="svg-label svg-sub" x="628" y="166" font-size="10.4" text-anchor="middle">e comanda il RNW 1 tramite il PLC</text>`;
+    } else nodes += wrapDrill('loc_studio', 'Z14', 'Apri Vista Reale Studio / Soppalco Piano 14 soprastante',
       `<rect class="drill-frame" x="386" y="88" width="484" height="104" rx="12"/>` +
       `<line x1="398" y1="164" x2="858" y2="164" stroke="var(--cp-border-strong)" stroke-width="3"/>` +
       Array.from({ length: 16 }, (_, i) => `<line x1="${414 + i * 28}" y1="132" x2="${414 + i * 28}" y2="164" stroke="var(--cp-border-strong)" stroke-width="1.6"/>`).join('') +
@@ -249,7 +254,9 @@ export function renderRoomView(stepKey, ctx) {
 
     nodes += navDoorBar('piano13', '◀ Torna alla Pianta Piano 13', [
       { step: 'loc_disimpegno_p13', tags: 'COL13 RNW13', label: '🚪 Vai a Disimpegno, Collettore 7v e RNW ▸' },
-      { step: 'loc_studio', tags: 'Z14', label: '▴ Sali al Piano 14 → Studio / Soppalco' },
+      single
+        ? { step: 'loc_camera1', tags: 'Z13', label: '🛏 Vai alla Camera ▸' }
+        : { step: 'loc_studio', tags: 'Z14', label: '▴ Sali al Piano 14 → Studio / Soppalco' },
       { step: 'cavedio', tags: 'MOD', label: '🔧 Esci sul Pianerottolo → Cavedio 13.2' }
     ]);
     return finalizeSvg(W, H, 'loc_sala', season, zones, pipes, nodes, dots);
@@ -282,6 +289,38 @@ export function renderRoomView(stepKey, ctx) {
     nodes += portBox(1332, 256, 172, 84, 'loc_bagno1', '💧 Scarico Bagno 1', 'Innesto sifone PP32', 'PP32');
     pipes += line('dp13-cond', [[976, 280], [1050, 280], [1050, 304], [1082, 304], [1082, 280], [1332, 280]], 'link', 'link', { kind: 'condensate', dim: isWinter, marker: isSummer });
 
+    if (single) {
+      // Due RNW 411 affiancati: RNW 1 zona giorno (Sala), RNW 2 zona notte (Camera); acqua al RNW 2 sopra le macchine
+      pipes += line('dp-cw2-in', [[150, 102], [150, 86], [690, 86], [690, 92]], 'link', 'link', { thin: true, dim: isWinter, marker: isSummer });
+      pipes += line('dp-cw2-out', [[760, 92], [760, 80], [120, 80], [120, 102]], 'warning', 'warning', { thin: true, dim: isWinter, marker: isSummer });
+      pipes += line('dp-cond1', [[640, 282], [662, 282]], 'link', 'link', { kind: 'condensate', dim: isWinter, marker: isSummer });
+      const rnwCard = (x, tag, title, aria, thresholds, withGrille) =>
+        wrapNode('deumidificatore_rnw', isPeak ? 1 : 0, tag, aria,
+          `<rect class="machine-card" x="${x}" y="92" width="314" height="202" rx="14"/>` +
+          `<text class="svg-label svg-title" x="${x + 157}" y="118" font-size="12.6" text-anchor="middle">${esc(title)}</text>` +
+          `<rect class="machine-sub" x="${x + 18}" y="132" width="124" height="96" rx="9"/>` +
+          `<text class="svg-label svg-title" x="${x + 80}" y="156" font-size="11" text-anchor="middle">Batteria H₂O</text>` +
+          `<text class="svg-label svg-temp" x="${x + 80}" y="178" font-size="10.6" text-anchor="middle">${isWinter ? 'OFF' : '~14,0 °C'}</text>` +
+          `<text class="svg-label svg-sub" x="${x + 80}" y="198" font-size="9.4" text-anchor="middle">+ Circuito R134a</text>` +
+          `${rotor(x + 196, 180, 22, isWinter ? 0 : 2.2)}` +
+          `<text class="svg-label svg-sub" x="${x + 266}" y="176" font-size="10" text-anchor="middle">Mandata</text>` +
+          `<text class="svg-label svg-temp" x="${x + 266}" y="194" font-size="10" text-anchor="middle">${isWinter ? '0 m³/h' : (isPeak ? '300 m³/h' : '200 m³/h')}</text>` +
+          `<text class="svg-label svg-sub" x="${x + 157}" y="246" font-size="9.8" text-anchor="middle">${esc(thresholds)}</text>` +
+          (withGrille
+            ? `<rect x="${x + 102}" y="256" width="164" height="30" rx="5" fill="var(--cp-surface-soft)" stroke="var(--cp-border-strong)" stroke-width="1.5"/>` +
+              `<text class="svg-label svg-temp" x="${x + 184}" y="275" font-size="10.2" text-anchor="middle">Ripresa R 300 m³/h</text>`
+            : pill(x + 157, 272, isWinter ? 'Spento in inverno' : (isPeak ? 'Integrazione fresco' : 'Isotermico'), 9.6))
+        );
+      nodes += rnwCard(326, 'RNW1', 'RNW 411 #1 · Zona Giorno (Sala)', 'Deumidificatore RNW 411 #1 · Zona Giorno (Sala)', 'UR > 59% (OUT 3) · T > 27 °C (OUT 10)', true);
+      nodes += rnwCard(662, 'RNW2', 'RNW 411 #2 · Zona Notte (Camera)', 'Deumidificatore RNW 411 #2 · Zona Notte (Camera)', 'UR > 59% (OUT 4) · T > 27 °C (OUT 5)', false);
+      nodes += wrapNode('scheda_rdz', isPeak ? 1 : 0, 'RDZ RNW1 RNW2', '2 Schede elettroniche RDZ a bordo dei RNW 411',
+        `<rect class="machine-card" x="1018" y="166" width="268" height="96" rx="11"/>` +
+        `<text class="svg-label svg-title" x="1152" y="190" font-size="12" text-anchor="middle">2 × Schede Bordo RDZ</text>` +
+        `<text class="svg-label svg-temp" x="1152" y="210" font-size="10.2" text-anchor="middle">#1: OUT 3 · OUT 10 — #2: OUT 4 · OUT 5</text>` +
+        pill(1152, 240, 'Consensi dal PLC', 9.8)
+      );
+      pipes += line('dp13-brd-link', [[1018, 214], [976, 214]], 'accent', 'accent', { kind: 'bus', thin: true, marker: true });
+    } else {
     // Macchina RDZ RNW 411 nel controsoffitto
     nodes += wrapNode('deumidificatore_rnw', isPeak ? 1 : 0, 'RNW13', 'Deumidificatore a soffitto RDZ RNW 411 (#1 P13) · Clicca per spaccato frigorifero e idronico',
       `<rect class="machine-card" x="326" y="92" width="650" height="202" rx="14"/>` +
@@ -313,6 +352,7 @@ export function renderRoomView(stepKey, ctx) {
       pill(1152, 240, 'Consensi da PLC P13', 9.8)
     );
     pipes += line('dp13-brd-link', [[1018, 214], [976, 214]], 'accent', 'accent', { kind: 'bus', thin: true, marker: true });
+    }
 
     // BASSO: Parete Disimpegno con Cassetta Zincata C P13.2 aperta — Collettore RBM 7 Vie (fedele alla foto tredicesimo-0.jpg!)
     const cX = 110, cY = 386, cW = 1340, cH = 434;
@@ -474,7 +514,7 @@ export function renderRoomView(stepKey, ctx) {
     nodes += navDoorBar('piano13', '◀ Torna alla Pianta Piano 13', [
       { step: 'loc_disimpegno_p13', tags: 'COL13 RNW13', label: '🚪 Esci nel Disimpegno P13 (Collettore + RNW)' },
       { step: 'loc_camera1', tags: 'Z13', label: '🛏 Vai a Camera 1 (P13) ▸' },
-      { step: 'loc_bagno2', tags: 'Z14', label: '🚿 Confronta con Bagno 2 soprastante (P14) ▴' }
+      ...(single ? [] : [{ step: 'loc_bagno2', tags: 'Z14', label: '🚿 Confronta con Bagno 2 soprastante (P14) ▴' }])
     ]);
     return finalizeSvg(W, H, 'loc_bagno1', season, zones, pipes, nodes, dots);
   }
@@ -537,7 +577,7 @@ export function renderRoomView(stepKey, ctx) {
     nodes += navDoorBar('piano13', '◀ Torna alla Pianta Piano 13', [
       { step: 'loc_disimpegno_p13', tags: 'COL13 RNW13', label: '🚪 Torna al Disimpegno P13 (Collettore + RNW)' },
       { step: 'loc_bagno1', tags: 'Z13', label: '🚿 Vai a Bagno 1 (P13)' },
-      { step: 'loc_camera3', tags: 'Z14', label: '🛏 Confronta con Camera 3 soprastante (P14) ▴' }
+      ...(single ? [] : [{ step: 'loc_camera3', tags: 'Z14', label: '🛏 Confronta con Camera 3 soprastante (P14) ▴' }])
     ]);
     return finalizeSvg(W, H, 'loc_camera1', season, zones, pipes, nodes, dots);
   }
