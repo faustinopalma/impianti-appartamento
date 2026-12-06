@@ -1,7 +1,11 @@
-# Impianto dell’appartamento (Piani 13 e 14) — Architettura a Drill-Down, Flussi Concettuali e Locali Dedicati
+# Guida agli impianti degli appartamenti
 
 - **Applicazione interattiva pubblicata (GitHub Pages):** <https://faustinopalma.github.io/impianti-appartamento/>
 - **Anteprima locale offline:** apri `docs/index.html` in Microsoft Edge (rigenerabile con `npm run build`).
+- **Guida principale:** si apre su **Singolo piano** (un PLC, un collettore, due deumidificatori). È possibile selezionare un solo deumidificatore oppure passare a **Multipiano (attico)** e confrontare i due piani.
+- **Versione interna pubblica:** [atlante interattivo dell’attico](https://faustinopalma.github.io/impianti-appartamento/interna/) (`docs/interna/index.html`). Il branch `archivio/attico-completo` conserva la precedente versione di `main` al commit `1c65e02`.
+
+## Atlante dettagliato dei piani 13 e 14
 
 Il selettore **Italiano · 简体中文 · English** cambia la lingua anche offline. Alla prima apertura il sito usa l’italiano. Le due tavole del cavedio si aprono nella lingua scelta; i ritagli fotografici dei manuali restano nella lingua del costruttore e hanno didascalie tradotte.
 

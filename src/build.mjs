@@ -46,7 +46,13 @@ const docsDir = path.join(root, 'docs');
 const diagDir = path.join(docsDir, 'diagrams');
 if (existsSync(diagDir)) rmSync(diagDir, { recursive: true, force: true });
 mkdirSync(diagDir, { recursive: true });
-writeFileSync(path.join(docsDir, 'index.html'), html, 'utf8');
+const internalDir = path.join(docsDir, 'interna');
+mkdirSync(internalDir, { recursive: true });
+// Keep the historical media URLs and leave inline SVG fragment references local.
+writeFileSync(path.join(internalDir, 'index.html'), html.replace(/(["'`])(?:\.\/)?media\//g, '$1../media/'), 'utf8');
+const guide = readFileSync(path.join(root, 'src', 'templates', 'guide.template.html'), 'utf8');
+const themeHead = template.slice(template.indexOf('<script>'), template.indexOf('{{MAP_STYLE}}'));
+writeFileSync(path.join(docsDir, 'index.html'), guide.replace('{{THEME_HEAD}}', () => themeHead), 'utf8');
 writeFileSync(path.join(docsDir, '.nojekyll'), '', 'utf8');
 
 // Le copie italiane mantengono gli URL storici; le traduzioni sono in sottocartelle.
@@ -81,4 +87,4 @@ for (const [stepId, fileName] of [
   }
 }
 
-console.log(`Build completata: ${Object.keys(graph.nodes).length} nodi grafo, ${Object.keys(SITE_CONTENT.machines).length} spaccati interni, 13 viste gerarchiche a drill-down (5 macro + 8 locali reali, 0 incroci) generate in docs/index.html.`);
+console.log('Build completata: guida condominiale in docs/index.html e atlante dell’attico in docs/interna/index.html.');

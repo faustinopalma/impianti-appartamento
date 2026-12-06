@@ -11,7 +11,7 @@ import { renderComponentCutaway } from '../src/component-cutaways.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const graph = JSON.parse(readFileSync(path.join(root, 'src', 'data', 'apartment-graph.json'), 'utf8'));
-const builtHtml = readFileSync(path.join(root, 'docs', 'index.html'), 'utf8');
+const builtHtml = ['index.html', 'interna/index.html'].map(file => readFileSync(path.join(root, 'docs', file), 'utf8')).join('\n');
 
 test('Le edizioni localizzate mantengono gli stessi collegamenti, flussi e foto', () => {
   const targets = svg => [...svg.matchAll(/\b(data-(?:edge-id|open-machine|drill-step|part-idx))="([^"]+)"/g)]

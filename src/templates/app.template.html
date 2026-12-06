@@ -297,6 +297,7 @@ body:has(#photo-chapter:not([hidden])) .season-group{display:none}
     <button type="button" id="season-peak" data-season="peak"></button>
   </div>
   <div class="tools-group">
+    <a href="../index.html" data-copy="publicGuide"></a>
     <span id="map-lang"><select id="site-language" data-aria="language" data-tip="language"><option value="it" lang="it">Italiano</option><option value="en" lang="en">English</option><option value="zh-CN" lang="zh-CN">简体中文</option></select></span>
     <button type="button" id="sim-btn"></button>
     <button type="button" id="tags-btn"></button>
@@ -474,6 +475,7 @@ body:has(#photo-chapter:not([hidden])) .season-group{display:none}
   const esc = v => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   let U = CONTENT.ui;
   const copy = {
+    publicGuide: ['Guida condominiale', 'Residents’ guide', '住户指南'],
     withPower: ['Mostra alimentazione', 'Show power supply', '显示供电'],
     controlPath: ['Dalle sonde ai PLC, dai PLC agli attuatori', 'From sensors to controllers and actuators', '从传感器到控制器与执行器'],
     controlIntro: ['Segui la misura da sinistra a destra. Il PLC del piano confronta il valore con la soglia e invia un comando alla zona o alla scheda RDZ.', 'Follow the reading from left to right. The floor controller compares it with the threshold and issues a zone command or an RDZ request.', '从左到右跟踪测量值。楼层控制器将读数与阈值比较，向分区或 RDZ 发出指令。'],

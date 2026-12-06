@@ -4,7 +4,8 @@ from playwright.sync_api import sync_playwright
 
 sys.stdout.reconfigure(encoding='utf-8')
 ROOT = Path(__file__).resolve().parent.parent
-INDEX_URI = (ROOT / 'docs' / 'index.html').resolve().as_uri()
+GUIDE_URI = (ROOT / 'docs' / 'index.html').resolve().as_uri()
+INDEX_URI = (ROOT / 'docs' / 'interna' / 'index.html').resolve().as_uri()
 
 OVERLAP_CHECK_JS = r"""
 () => {
@@ -149,7 +150,21 @@ def main():
         page = browser.new_page(viewport={'width': 1440, 'height': 900})
         errors = []
         page.on('pageerror', lambda e: errors.append(str(e)))
-        page.goto(INDEX_URI, wait_until='domcontentloaded')
+        page.goto(GUIDE_URI, wait_until='domcontentloaded')
+        def check_devices(floors, units):
+            for selector, expected in [('.floor', floors), ('[data-device="plc"]', floors),
+                                       ('[data-device="manifold"]', floors), ('[data-device="unit"]', units)]:
+                assert page.locator(selector).count() == expected
+        check_devices(1, 2)
+        page.select_option('#count', '1')
+        check_devices(1, 1)
+        page.locator('[data-profile="attico"]').click()
+        check_devices(2, 3)
+        assert [f.locator('[data-device="unit"]').count() for f in page.locator('.floor').all()] == [1, 2]
+        page.reload()
+        check_devices(1, 2)
+        page.locator('a[href="interna/index.html"]').click()
+        assert page.url == INDEX_URI
 
         # 1. Verifica che la Home Page sia Livello 0 · Vista d'Insieme a Blocchi senza scroll pagina
         assert page.locator('#step-tab-0').get_attribute('aria-pressed') == 'true', 'La Home Page deve essere Insieme a Blocchi'
@@ -388,7 +403,7 @@ def main():
             for board, stem in [('flow', 'flussi'), ('parts', 'componenti-temperature')]:
                 page.locator(f'#photo-chapter [data-board="{board}"]').click()
                 src = page.locator('#board-image').get_attribute('src')
-                assert src == f'media/cavedio-{stem}{suffix}.webp' and (ROOT / 'docs' / src).is_file()
+                assert src == f'../media/cavedio-{stem}{suffix}.webp' and (ROOT / 'docs' / 'interna' / src).is_file()
             page.locator('#board-to-map').click()
             if language != 'it':
                 def check_labels(context):
