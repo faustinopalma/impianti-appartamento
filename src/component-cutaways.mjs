@@ -895,7 +895,7 @@ export function renderComponentCutaway(machineId, modeIdx = 0, activePart = 0, s
 
     // 5) Scarico condensa Ø14 con Sifone ad U verso PP32
     body += pipe([[284, 296], [284, 418], [326, 418], [326, 386], [368, 386], [368, 426], [568, 426]], 'link', 'link', { kind: 'condensate', animated: compOn || isDefrost, dim: !compOn && !isDefrost });
-    body += `<text class="svg-label svg-title" x="676" y="430" font-size="12.5" text-anchor="middle">Sifone → Scarico Bagno PP32</text>`;
+    body += `<text class="svg-label svg-title" x="676" y="430" font-size="12.5" text-anchor="middle">Sifone PP32 → Rete di scarico</text>`;
 
     focus += organBox(0, 98, 84, 116, 192) + organBox(1, 238, 84, 96, 218) +
       organBox(2, 350, 84, 180, 270) + organBox(3, 492, 84, 220, 192) + organBox(4, 268, 294, 316, 146);

@@ -169,9 +169,9 @@ const piano = {
       '左侧 7 路 RBM 分水器从管井接收 38.6 °C 热水，为客厅/厨房（OUT 8，4 路）、卧室（OUT 11，2 路）和卫生间（OUT 9，1 路）地暖供水。右侧两台除湿机关闭。'
     ),
     summer: L(
-      "L'acqua a 19,0 °C rinfresca Sala/Cucina e Camera mentre il Bagno resta chiuso (OUT 9 OFF). RNW 1 asciuga l'aria della zona giorno e RNW 2 quella della zona notte con acqua fredda a ~14 °C; la condensa scende nel sifone PP32 del Bagno.",
-      'Water at 19.0 °C cools Living/Kitchen and Bedroom while the Bathroom stays closed (OUT 9 OFF). RNW 1 dries the day-zone air and RNW 2 the night-zone air with ~14 °C cold water; condensate drains to the PP32 trap in the Bathroom.',
-      '19.0 °C 的水为客厅/厨房和卧室降温，卫生间保持关闭（OUT 9 OFF）。RNW 1 使用约 14 °C 冷水为日间区除湿，RNW 2 为夜间区除湿；冷凝水排入卫生间 PP32 存水弯。'
+      "L'acqua a 19,0 °C rinfresca Sala/Cucina e Camera mentre il Bagno resta chiuso (OUT 9 OFF). RNW 1 asciuga l'aria della zona giorno e RNW 2 quella della zona notte con acqua fredda a ~14 °C; ogni macchina scarica la condensa tramite sifone PP32 nella rete di scarico.",
+      'Water at 19.0 °C cools Living/Kitchen and Bedroom while the Bathroom stays closed (OUT 9 OFF). RNW 1 dries the day-zone air and RNW 2 the night-zone air with ~14 °C cold water; each unit drains condensate through a PP32 trap into the drain network.',
+      '19.0 °C 的水为客厅/厨房和卧室降温，卫生间保持关闭（OUT 9 OFF）。RNW 1 使用约 14 °C 冷水为日间区除湿，RNW 2 为夜间区除湿；每台机组的冷凝水经 PP32 存水弯排入排水管网。'
     ),
     peak: L(
       "Oltre i 27 °C le schede RDZ attivano l'integrazione frigorifera (OUT 10 per RNW 1, OUT 5 per RNW 2): le unità salgono a 300 m³/h e immettono aria fresca (~16–19 °C) in Sala e Camera, in sinergia col pavimento radiante.",
@@ -216,7 +216,7 @@ const piano = {
     {
       kind: 'step', target: 'loc_bagno',
       label: L('🚿 Bagno (OUT 9 · 1 anello «B1»)', '🚿 Bathroom (OUT 9 · 1 «B1» loop)', '🚿 卫生间（OUT 9 · 1 个「B1」回路）'),
-      sub: 'Blocco estivo pavimento, sifone PP32, VMC R80 e IRSAP'
+      sub: 'Blocco estivo pavimento, VMC R80 e IRSAP'
     },
     {
       kind: 'step', target: 'loc_apparati',
@@ -469,9 +469,9 @@ const loc_bagno = {
       '卫生间地板完全停止（OUT 9 = OFF，「夏季启用 = 否」）：赤脚下没有冷水循环，也没有淋浴水汽造成结露的风险。'
     ),
     peak: L(
-      'Anche in pieno picco estivo l\'anello B1 rimane chiuso; la sonda 503 Modbus #2 continua a misurare T e UR mentre il sifone a muro riceve la condensa PP32 di entrambi i deumidificatori.',
-      'Even at the summer peak loop B1 stays closed; the 503 Modbus #2 sensor keeps measuring T and RH while the wall trap receives the PP32 condensate from both dehumidifiers.',
-      '即使在夏季高峰，B1 回路也保持关闭；503 Modbus #2 传感器继续测量温度和湿度，墙内存水弯接收两台除湿机的 PP32 冷凝水。'
+      'Anche in pieno picco estivo l\'anello B1 rimane chiuso e la sonda 503 Modbus #2 continua a misurare T e UR.',
+      'Even at the summer peak loop B1 stays closed and the 503 Modbus #2 sensor keeps measuring T and RH.',
+      '即使在夏季高峰，B1 回路也保持关闭，503 Modbus #2 传感器继续测量温度和湿度。'
     )
   },
   howItWorks: [
@@ -492,11 +492,11 @@ const loc_bagno = {
       )
     ],
     [
-      L('3 · Sonda 503 Modbus #2, IRSAP Ares e scarico PP32', '3 · 503 Modbus #2 sensor, IRSAP Ares and PP32 drain', '3 · 503 Modbus #2 传感器、IRSAP Ares 与 PP32 排水'),
+      L('3 · Sonda 503 Modbus #2 e IRSAP Ares', '3 · 503 Modbus #2 sensor and IRSAP Ares', '3 · 503 Modbus #2 传感器与 IRSAP Ares'),
       L(
-        "A parete trovi la placca 503 con sonda NewtOhm SND-mTH (indirizzo Modbus #2), lo scaldasalviette elettrico autonomo IRSAP Ares (utilizzabile anche a impianto spento) e l'innesto sifonato PP32 che raccoglie la condensa di RNW 1 e RNW 2.",
-        'On the wall are the 503 plate with the NewtOhm SND-mTH sensor (Modbus address #2), the stand-alone IRSAP Ares electric towel warmer (usable with the system off) and the PP32 trapped inlet that collects condensate from RNW 1 and RNW 2.',
-        '墙上有装有 NewtOhm SND-mTH 传感器的 503 面板（Modbus 地址 #2）、独立的 IRSAP Ares 电热毛巾架（系统关闭时也可使用），以及收集 RNW 1 和 RNW 2 冷凝水的 PP32 带存水弯接口。'
+        "A parete trovi la placca 503 con sonda NewtOhm SND-mTH (indirizzo Modbus #2) e lo scaldasalviette elettrico autonomo IRSAP Ares (utilizzabile anche a impianto spento).",
+        'On the wall are the 503 plate with the NewtOhm SND-mTH sensor (Modbus address #2) and the stand-alone IRSAP Ares electric towel warmer (usable with the system off).',
+        '墙上有装有 NewtOhm SND-mTH 传感器的 503 面板（Modbus 地址 #2）以及独立的 IRSAP Ares 电热毛巾架（系统关闭时也可使用）。'
       )
     ]
   ],
@@ -537,9 +537,9 @@ const loc_apparati = {
       '打开墙柜门可见 2 根保温管从左侧进入：38.6 °C 热水流经下方红色集管（7 个流量计），从上方蓝色集管返回（7 个执行器 S·S·S·S·B1·C1·C1 全部开启）。吊顶内两台 RNW 411 关闭。'
     ),
     summer: L(
-      "Nella cassetta RBM la 5ª testina «B1» (Bagno, OUT 9) resta chiusa mentre le 4 «S» e le 2 «C1» fanno circolare acqua a 19 °C. Nel controsoffitto RNW 1 (OUT 3) e RNW 2 (OUT 4) asciugano l'aria oltre il 59% UR e scaricano la condensa nel tubo PP32 verso il Bagno.",
-      'In the RBM box the 5th actuator «B1» (Bathroom, OUT 9) stays closed while the 4 «S» and 2 «C1» circulate 19 °C water. In the false ceiling RNW 1 (OUT 3) and RNW 2 (OUT 4) dry the air above 59% RH and drain condensate through the PP32 pipe to the Bathroom.',
-      'RBM 箱内第 5 个执行器「B1」（卫生间，OUT 9）保持关闭，4 个「S」和 2 个「C1」循环 19 °C 的水。吊顶内 RNW 1（OUT 3）和 RNW 2（OUT 4）在相对湿度超过 59% 时除湿，并通过 PP32 管将冷凝水排往卫生间。'
+      "Nella cassetta RBM la 5ª testina «B1» (Bagno, OUT 9) resta chiusa mentre le 4 «S» e le 2 «C1» fanno circolare acqua a 19 °C. Nel controsoffitto RNW 1 (OUT 3) e RNW 2 (OUT 4) asciugano l'aria oltre il 59% UR e scaricano la condensa nel tubo PP32 con sifone, collegato alla rete di scarico.",
+      'In the RBM box the 5th actuator «B1» (Bathroom, OUT 9) stays closed while the 4 «S» and 2 «C1» circulate 19 °C water. In the false ceiling RNW 1 (OUT 3) and RNW 2 (OUT 4) dry the air above 59% RH and drain condensate through the trapped PP32 pipe into the drain network.',
+      'RBM 箱内第 5 个执行器「B1」（卫生间，OUT 9）保持关闭，4 个「S」和 2 个「C1」循环 19 °C 的水。吊顶内 RNW 1（OUT 3）和 RNW 2（OUT 4）在相对湿度超过 59% 时除湿，冷凝水经带存水弯的 PP32 管排入排水管网。'
     ),
     peak: L(
       'Con T > 27 °C le schede RDZ attivano anche il 2° consenso (OUT 10 per RNW 1, OUT 5 per RNW 2): i ventilatori passano a 300 m³/h mandando aria fresca alla Sala e alla Camera.',
@@ -565,11 +565,11 @@ const loc_apparati = {
       )
     ],
     [
-      L('3 · Scarico condensa sifonato PP32 verso il Bagno', '3 · PP32 trapped condensate drain to the Bathroom', '3 · 通往卫生间的 PP32 带存水弯冷凝水排水'),
+      L('3 · Scarico condensa sifonato PP32 nella rete di scarico', '3 · PP32 trapped condensate drain to the drain network', '3 · 接入排水管网的 PP32 带存水弯冷凝水排水'),
       L(
-        "La condensa delle due batterie fredde esce dal fianco delle macchine e confluisce in un tubo PP32 con sifone anti-odore che si innesta nello scarico del Bagno adiacente.",
-        'Condensate from the two cold coils leaves the side of the units and joins a PP32 pipe with an odour trap connected to the adjacent Bathroom drain.',
-        '两个冷盘管的冷凝水从机组侧面排出，汇入带防臭存水弯的 PP32 管，接入相邻卫生间的排水。'
+        "La condensa delle due batterie fredde esce dal fianco delle macchine e confluisce in un tubo PP32 con sifone anti-odore che si innesta nella rete di scarico.",
+        'Condensate from the two cold coils leaves the side of the units and joins a PP32 pipe with an odour trap connected to the drain network.',
+        '两个冷盘管的冷凝水从机组侧面排出，汇入带防臭存水弯的 PP32 管，接入排水管网。'
       )
     ]
   ],
@@ -687,9 +687,9 @@ const tags = {
     ...bt.PP32,
     step: 'piano',
     body: L(
-      "Raccoglie il vapore condensato sugli evaporatori frigoriferi (fino a 31,4 L/giorno nominali per unità) dei 2 RNW e lo convoglia allo scarico del Bagno tramite sifone anti-odore.",
-      'Collects the condensate from the refrigeration evaporators of the 2 RNW units (up to 31.4 L/day nominal per unit) and routes it to the Bathroom drain through an odour trap.',
-      '收集 2 台 RNW 制冷蒸发器上的冷凝水（每台名义最多 31.4 升/天），经防臭存水弯排入卫生间下水。'
+      "Raccoglie il vapore condensato sugli evaporatori frigoriferi (fino a 31,4 L/giorno nominali per unità) dei 2 RNW e lo convoglia nella rete di scarico tramite sifone anti-odore.",
+      'Collects the condensate from the refrigeration evaporators of the 2 RNW units (up to 31.4 L/day nominal per unit) and routes it into the drain network through an odour trap.',
+      '收集 2 台 RNW 制冷蒸发器上的冷凝水（每台名义最多 31.4 升/天），经防臭存水弯排入排水管网。'
     )
   },
   EPJ: {

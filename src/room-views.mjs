@@ -96,6 +96,12 @@ export function renderRoomView(stepKey, ctx) {
       (sub ? `<text class="svg-label svg-sub" x="${x + w / 2}" y="${y + h / 2 + 12}" font-size="9.4" text-anchor="middle">${esc(sub)}</text>` : '')
     );
 
+  // Sifone PP32 della condensa RNW: punto terminale statico verso la rete di scarico
+  const drainBox = (x, y, w, h, title, sub, tags = 'PP32') =>
+    `<g data-tags="${esc(tags)}"><rect class="machine-sub" x="${x}" y="${y}" width="${w}" height="${h}" rx="10"/>` +
+    `<text class="svg-label svg-title" x="${x + w / 2}" y="${y + h / 2 - (sub ? 4 : -4)}" font-size="10.8" text-anchor="middle">${esc(title)}</text>` +
+    (sub ? `<text class="svg-label svg-sub" x="${x + w / 2}" y="${y + h / 2 + 12}" font-size="9.4" text-anchor="middle">${esc(sub)}</text>` : '') + `</g>`;
+
   // Barra inferiore di navigazione "cammina tra i locali adiacenti"
   const navDoorBar = (backStep, backLabel, links) => {
     let b = wrapDrill(backStep, '', backLabel, ctaBtn(168, 854, backLabel, 268, 30, 11.8));
@@ -273,7 +279,7 @@ export function renderRoomView(stepKey, ctx) {
     zones += `<rect class="zone-box" x="40" y="48" width="1480" height="316" rx="16"/>`;
     zones += `<text class="zone-caption" x="780" y="74" text-anchor="middle">A Soffitto (h. 2,40 m) · Botola d'Ispezione Aperta su Deumidificatore RDZ RNW 411 (#1 P13)</text>`;
 
-    // Circuito chiuso acqua refrigerata Cavedio ⇄ RNW 411 + Circuiti chiusi aria Sala e Camera 1 + Sifone Bagno 1
+    // Circuito chiuso acqua refrigerata Cavedio ⇄ RNW 411 + Circuiti chiusi aria Sala e Camera 1 + Condensa al sifone PP32
     nodes += portBox(56, 102, 164, 108, 'cavedio', '⇄ Cavedio 13.2', 'Acqua 20×15 (~14/19°)', 'MOD TECH');
     pipes += line('dp13-cw-in', [[220, 134], [326, 134]], 'link', 'link', { dim: isWinter, marker: isSummer });
     pipes += line('dp13-cw-out', [[326, 182], [220, 182]], 'warning', 'warning', { dim: isWinter, marker: isSummer });
@@ -286,7 +292,7 @@ export function renderRoomView(stepKey, ctx) {
     pipes += line('dp13-air-cam1', [[976, 118], [1332, 118]], isPeak ? 'link' : 'success', isPeak ? 'link' : 'success', { kind: 'air', thin: true, dim: isWinter, marker: isSummer });
     pipes += line('dp13-ret-cam1', [[1332, 152], [976, 152]], 'warning', 'warning', { kind: 'air', thin: true, dim: isWinter, marker: isSummer });
 
-    nodes += portBox(1332, 256, 172, 84, 'loc_bagno1', '💧 Scarico Bagno 1', 'Innesto sifone PP32', 'PP32');
+    nodes += drainBox(1332, 256, 172, 84, '💧 Sifone PP32', '→ Rete di scarico');
     pipes += line('dp13-cond', [[976, 280], [1050, 280], [1050, 304], [1082, 304], [1082, 280], [1332, 280]], 'link', 'link', { kind: 'condensate', dim: isWinter, marker: isSummer });
 
     if (single) {
@@ -438,11 +444,11 @@ export function renderRoomView(stepKey, ctx) {
   }
 
   // ============================================================================
-  // 3) P13 · BAGNO 1 (2,6 m², doccia 80×160, VMC R80, sifone PP32, IRSAP, B1)
+  // 3) P13 · BAGNO 1 (2,6 m², doccia 80×160, VMC R80, IRSAP, B1)
   // ============================================================================
   if (stepKey === 'loc_bagno1') {
     zones += `<text class="svg-label svg-title" x="42" y="28" font-size="15.5">PIANO 13 · Vista Reale Locale: BAGNO 1 (2,6 m² · Doccia 80×160 · h. 2,70 / 2,40 m)</text>`;
-    zones += `<text class="svg-label svg-sub" x="1518" y="28" font-size="11.8" text-anchor="end">Anello B1 (OUT 9): attivo in inverno · ESCLUSO in estate · Sonda 503 Modbus #2 · Scarico PP32</text>`;
+    zones += `<text class="svg-label svg-sub" x="1518" y="28" font-size="11.8" text-anchor="end">Anello B1 (OUT 9): attivo in inverno · ESCLUSO in estate · Sonda 503 Modbus #2</text>`;
 
     // Controsoffitto h. 2,40 m con Estrazione VMC R80 (separata dal deumidificatore!)
     zones += `<rect class="zone-box" x="40" y="48" width="1480" height="148" rx="16"/>`;
@@ -454,13 +460,7 @@ export function renderRoomView(stepKey, ctx) {
     // Pareti e sanitari reali del Bagno 1
     zones += `<rect class="zone-box" x="40" y="212" width="1480" height="370" rx="16"/>`;
 
-    // Parete SX: Innesto scarico condensa sifonato PP32 (da RNW Disimpegno -> Colonna Scarico Bagno) + Sonda 503 Modbus #2
-    nodes += portBox(54, 246, 118, 66, 'loc_disimpegno_p13', '← Da RNW P13', 'Condensa PP32', 'RNW13');
-    zones += `<rect x="182" y="242" width="170" height="88" rx="10" fill="var(--cp-surface)" stroke="var(--cp-link)" stroke-width="1.5"/>`;
-    zones += `<text class="svg-label svg-title" x="267" y="264" font-size="11.2" text-anchor="middle">Sifone a Muro PP32</text>`;
-    zones += `<rect x="316" y="510" width="84" height="48" rx="8" fill="var(--cp-surface-soft)" stroke="var(--cp-border-strong)" stroke-width="1.4"/>`;
-    zones += `<text class="svg-label svg-sub" x="358" y="538" font-size="9.6" text-anchor="middle">Colonna Scarico</text>`;
-    pipes += line('b1-cond-in', [[172, 286], [242, 286], [242, 314], [274, 314], [274, 286], [364, 286], [364, 510]], 'link', 'link', { kind: 'condensate', dim: isWinter, marker: isSummer });
+    // Parete SX: Sonda 503 Modbus #2 (la condensa dei RNW non arriva nel bagno)
 
     nodes += portBox(54, 412, 82, 54, 'controllo', '⇄ PLC P13', 'RS-485', 'PLC13');
     nodes += wallProbe503(152, 382, 'Sonda Bagno 1', 'Modbus #2 · P13', isWinter ? 'Set Inverno: 21,5 °C' : 'Estate: solo lettura T/UR', 'SND MBUS Z13');
@@ -663,7 +663,7 @@ export function renderRoomView(stepKey, ctx) {
     zones += `<text class="svg-label svg-title" x="42" y="28" font-size="15.5">PIANO 14 · Dettaglio Apparati di Piano: 2 × RNW in Cascata, PLC P14 e Collettore «14.2»</text>`;
     zones += `<text class="svg-label svg-sub" x="1518" y="28" font-size="11.8" text-anchor="end">Cascata deumidificatori (48% + 61% UR) · PLC 28 I/O · Cassetta 14.2 con ingressi a destra</text>`;
 
-    // ALTO: Circuito Chiuso Acqua Refrigerata (Montanti Cavedio 26x20 ⇄ RNW 1 + RNW 2) + Condensa PP32 -> Sifone Bagno 2
+    // ALTO: Circuito Chiuso Acqua Refrigerata (Montanti Cavedio 26x20 ⇄ RNW 1 + RNW 2) + Condensa PP32 -> sifone e rete di scarico
     zones += `<rect class="zone-box" x="40" y="48" width="738" height="326" rx="16"/>`;
     zones += `<text class="zone-caption" x="430" y="74" text-anchor="middle">Controsoffitto Vano Tecnico (h. 2,50 m) · 1° Stadio RNW 1 (> 48% UR)</text>`;
 
@@ -693,6 +693,7 @@ export function renderRoomView(stepKey, ctx) {
       `<text class="svg-label svg-temp" x="597" y="188" font-size="10.2" text-anchor="middle">PLC P14: OUT 1 (Deum) · OUT 3 (Raffr)</text>` +
       `<text class="svg-label svg-sub" x="597" y="210" font-size="9.6" text-anchor="middle">Ripresa R 300 m³/h + «aspirazione umidità»</text>` +
       `<text class="svg-label svg-sub" x="597" y="230" font-size="9.6" text-anchor="middle">Mandata aria → Soppalco/Studio e Camere</text>` +
+      `<text class="svg-label svg-sub" x="482" y="272" font-size="9.6" text-anchor="middle">💧 Condensa → sifone PP32 → rete di scarico</text>` +
       pill(482, 292, rnw1On ? '1° Stadio ATTIVO (parte per primo)' : 'Inverno: Disabilitato', 10)
     );
 
@@ -708,11 +709,11 @@ export function renderRoomView(stepKey, ctx) {
       `<rect class="machine-sub" x="1168" y="162" width="296" height="92" rx="8"/>` +
       `<text class="svg-label svg-temp" x="1316" y="188" font-size="10.4" text-anchor="middle">PLC P14: OUT 8 (Deum) · OUT 9 (Raffr)</text>` +
       `<text class="svg-label svg-sub" x="1316" y="210" font-size="9.8" text-anchor="middle">Ripresa R 300 m³/h nel Disimpegno P14</text>` +
-      `<text class="svg-label svg-sub" x="1316" y="230" font-size="9.8" text-anchor="middle">Scarico condensa sifonato PP32 → Bagno 2</text>` +
+      `<text class="svg-label svg-sub" x="1316" y="230" font-size="9.8" text-anchor="middle">💧 Condensa → sifone PP32 → rete di scarico</text>` +
       pill(1158, 292, rnw2On ? '2° Stadio ATTIVO (picco afa >61%)' : 'In attesa (UR sotto 61%)', 10) + `</g>`
     );
 
-    nodes += portBox(1338, 328, 166, 40, 'loc_bagno2', '💧 Sifone Bagno 2', '', 'PP32');
+    nodes += drainBox(1338, 328, 166, 40, '💧 Sifone PP32 → scarico', '');
     pipes += line('vp14-cond', [[1280, 318], [1280, 348], [1338, 348]], 'link', 'link', { kind: 'condensate', dim: isWinter, marker: isSummer });
 
     // BASSO SX: Scatola arancione da incasso PLC EVCO c-pro 3 P14 (fedele a quattordicesimo-0.jpg!)
@@ -815,12 +816,6 @@ export function renderRoomView(stepKey, ctx) {
       `</g>`;
 
     zones += `<rect class="zone-box" x="40" y="212" width="1480" height="370" rx="16"/>`;
-    nodes += portBox(54, 246, 118, 66, 'loc_vano_p14', '← Da RNW P14', 'Condensa PP32', 'RNW14-1 RNW14-2');
-    zones += `<rect x="182" y="242" width="170" height="88" rx="10" fill="var(--cp-surface)" stroke="var(--cp-link)" stroke-width="1.5"/>`;
-    zones += `<text class="svg-label svg-title" x="267" y="264" font-size="11.2" text-anchor="middle">Sifone a Muro PP32</text>`;
-    zones += `<rect x="316" y="510" width="84" height="48" rx="8" fill="var(--cp-surface-soft)" stroke="var(--cp-border-strong)" stroke-width="1.4"/>`;
-    zones += `<text class="svg-label svg-sub" x="358" y="538" font-size="9.6" text-anchor="middle">Colonna Scarico</text>`;
-    pipes += line('b2-cond-in', [[172, 286], [242, 286], [242, 314], [274, 314], [274, 286], [364, 286], [364, 510]], 'link', 'link', { kind: 'condensate', dim: isWinter, marker: isSummer });
 
     nodes += portBox(54, 412, 82, 54, 'loc_vano_p14', '⇄ PLC P14', 'RS-485', 'PLC14');
     nodes += wallProbe503(152, 382, 'Sonda Bagno 2', 'Modbus #2 · P14', isWinter ? 'Set Inverno: 21,5 °C' : 'Estate: solo misura T/UR', 'SND MBUS Z14');

@@ -12,7 +12,7 @@ L’atlante principale segue la stessa struttura dell’attico in 4 schede (`Ins
 
 - **Idraulica:** il cavedio Ulteria 13.2 alimenta un collettore RBM a 7 vie (Sala 4 anelli, Bagno 1, Camera 2) e, in estate, i due deumidificatori.
 - **Controllo:** un PLC EVCO c-pro 3 giga PLUS AO (43 I/O) con display EPJgraph in Sala su CANbus, due sonde 503 su RS-485 (Camera e Bagno) e BMS condominiale come Slave 62. Le uscite usate sono OUT1 Taco, OUT2 valvola Cool, OUT3/OUT10 per RNW 1, OUT4/OUT5 per RNW 2 e OUT8/OUT9/OUT11 per le testine.
-- **Deumidificatori:** RNW 1 serve la zona giorno e RNW 2 la zona notte. Entrambi si attivano oltre il 59% di UR in deumidifica e oltre 27 °C in integrazione; la condensa scarica nel sifone PP32 del bagno.
+- **Deumidificatori:** RNW 1 serve la zona giorno e RNW 2 la zona notte. Entrambi si attivano oltre il 59% di UR in deumidifica e oltre 27 °C in integrazione; ogni RNW scarica la condensa tramite sifone PP32 nella rete di scarico, senza passare dal bagno.
 - **Ipotesi dell’esempio:** la configurazione deriva dal piano 13 dell’attico. Uscite di RNW 2, suddivisione delle zone e soglie vanno verificate sul quadro di ogni appartamento. Spaccati interni e foto di riferimento sono gli stessi dell’attico.
 
 I laboratori **Simula la temperatura in Sala** e **Simula l’umidità della zona giorno** e il Simulatore usano gli stessi dispositivi dell’esempio.

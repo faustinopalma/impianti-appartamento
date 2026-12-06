@@ -389,7 +389,7 @@ export function renderApartmentMap(stepKey, season = 'summer', prefix = 'map', p
       `<text class="svg-label svg-title" x="1353" y="138" font-size="13.2" text-anchor="middle">2 × Deumidif. in Cascata</text>` +
       `<text class="svg-label svg-temp" x="1353" y="164" font-size="11" text-anchor="middle">RNW 1: >48% UR (${isSummer ? 'ATTIVO' : 'OFF'})</text>` +
       `<text class="svg-label svg-temp" x="1353" y="186" font-size="11" text-anchor="middle">RNW 2: >61% UR (${isPeak ? 'ATTIVO' : 'Stand-by'})</text>` +
-      `<text class="svg-label svg-sub" x="1353" y="210" font-size="10.6" text-anchor="middle">Scarico sifonato PP32 Bagno2</text>` +
+      `<text class="svg-label svg-sub" x="1353" y="210" font-size="10.6" text-anchor="middle">Condensa: 2 sifoni PP32 → scarico</text>` +
       pill(1353, 266, isWinter ? 'Spenti in inverno' : (isPeak ? '300 m³/h · Integraz.' : '200 m³/h · Isoterm.'), 10.2)
     );
 
@@ -414,7 +414,7 @@ export function renderApartmentMap(stepKey, season = 'summer', prefix = 'map', p
       `<text class="svg-label svg-title" x="1353" y="440" font-size="13.2" text-anchor="middle">1 × Deumidificatore RNW</text>` +
       `<text class="svg-label svg-temp" x="1353" y="466" font-size="11" text-anchor="middle">RNW 1: >59% UR (OUT3)</text>` +
       `<text class="svg-label svg-temp" x="1353" y="488" font-size="11" text-anchor="middle">Integraz.: >27 °C (OUT10)</text>` +
-      `<text class="svg-label svg-sub" x="1353" y="512" font-size="10.6" text-anchor="middle">Scarico sifonato PP32 Bagno1</text>` +
+      `<text class="svg-label svg-sub" x="1353" y="512" font-size="10.6" text-anchor="middle">Condensa: sifone PP32 → scarico</text>` +
       pill(1353, 568, isWinter ? 'Spento in inverno' : (isPeak ? '300 m³/h · Aria ~19 °C' : '200 m³/h · Aria ~26 °C'), 10.2)
     );
 
@@ -723,7 +723,7 @@ export function renderApartmentMap(stepKey, season = 'summer', prefix = 'map', p
       [462, 804], [462, 500], [424, 500]
     ], supT, retT, { groupId: `${cfg.id}-w3`, thin: true, animated: isWinter, dim: !isWinter, marker: isWinter, exchangeIdx: [3, 9] });
 
-    // Schede bocchette aria / sifone sul lato destro interno delle 3 stanze
+    // Schede bocchette aria (bagno senza aria RNW) sul lato destro interno delle 3 stanze
     cfg.rooms.forEach((rm, idx) => {
       const ry = 80 + idx * 260;
       if (idx < 2) {
@@ -735,13 +735,12 @@ export function renderApartmentMap(stepKey, season = 'summer', prefix = 'map', p
           pill(983, ry + 186, esc(rm.probeBadge), 9)
         );
       } else {
-        nodes += wrapNode('deumidificatore_rnw', isPeak ? 1 : 0, 'PP32', `Scarico condensa sifonato in ${rm.title}`,
+        nodes += `<g>` +
           `<rect class="machine-sub" x="898" y="${ry + 92}" width="170" height="114" rx="10"/>` +
-          `<text class="svg-label svg-title" x="983" y="${ry + 116}" font-size="11.4" text-anchor="middle">💧 Sifone PP32</text>` +
-          `<text class="svg-label svg-sub" x="983" y="${ry + 136}" font-size="9.6" text-anchor="middle">Riceve condensa RNW</text>` +
-          `<text class="svg-label svg-sub" x="983" y="${ry + 156}" font-size="9.4" text-anchor="middle">⊘ Aria bagno → VMC R80</text>` +
-          pill(983, ry + 186, esc(rm.probeBadge), 9)
-        );
+          `<text class="svg-label svg-title" x="983" y="${ry + 116}" font-size="11.4" text-anchor="middle">⊘ Nessuna aria RNW</text>` +
+          `<text class="svg-label svg-sub" x="983" y="${ry + 136}" font-size="9.6" text-anchor="middle">Ricambio aria: VMC R80</text>` +
+          `<text class="svg-label svg-sub" x="983" y="${ry + 156}" font-size="9.4" text-anchor="middle">Estrazione 80 m³/h</text>` +
+          pill(983, ry + 186, esc(rm.probeBadge), 9) + `</g>`;
       }
     });
 
@@ -786,7 +785,7 @@ export function renderApartmentMap(stepKey, season = 'summer', prefix = 'map', p
       rooms: [
         { stepId: 'loc_sala', tags: 'Z13 EPJ', title: '🛋 SALA e CUCINA (4 anelli «S» · OUT 8)', sub: 'Attiva Inv. 21,5 °C / Est. 23,5 °C · Misura da Display EPJgraph', airTitle: 'Bocchette M220 + M170', probeBadge: 'Sonda: EPJ CAN', active: true },
         { stepId: 'loc_camera1', tags: 'Z13 SND', title: '🛏 CAMERA 1 (2 anelli «C1» · OUT 11)', sub: 'Attiva Inv. 21,5 °C / Est. 25,0 °C · Gruppo Notte', airTitle: 'Bocchetta M160', probeBadge: 'Sonda 503 · MB#1', active: true },
-        { stepId: 'loc_bagno1', tags: 'Z13 SND PP32', title: '🚿 BAGNO 1 (1 anello «B1» · OUT 9)', sub: isWinter ? 'Inverno ATTIVO (21,5 °C) + IRSAP elettrico' : '⊘ Pavimento ESCLUSO IN ESTATE («Attiva in Estate = No»)', airTitle: '', probeBadge: 'Sonda 503 · MB#2', active: isWinter }
+        { stepId: 'loc_bagno1', tags: 'Z13 SND', title: '🚿 BAGNO 1 (1 anello «B1» · OUT 9)', sub: isWinter ? 'Inverno ATTIVO (21,5 °C) + IRSAP elettrico' : '⊘ Pavimento ESCLUSO IN ESTATE («Attiva in Estate = No»)', airTitle: '', probeBadge: 'Sonda 503 · MB#2', active: isWinter }
       ],
       buildRightColumn: h => {
         const airCol = isPeak ? 'link' : 'success';
@@ -799,7 +798,7 @@ export function renderApartmentMap(stepKey, season = 'summer', prefix = 'map', p
         h.addPipes(h.line('p13-cw-sup', [[1320, 182], [1320, 232]], 'link', 'link', { dim: isWinter, marker: isSummer }));
         h.addPipes(h.line('p13-cw-ret', [[1452, 232], [1452, 182]], 'warning', 'warning', { dim: isWinter, marker: isSummer }));
 
-        h.addNodes(wrapNode('deumidificatore_rnw', isPeak ? 1 : 0, 'RNW13', 'Deumidificatore RDZ RNW 411 (#1 Piano 13)',
+        h.addNodes(wrapNode('deumidificatore_rnw', isPeak ? 1 : 0, 'RNW13 PP32', 'Deumidificatore RDZ RNW 411 (#1 Piano 13)',
           `<rect class="machine-card" x="1196" y="232" width="380" height="280" rx="14"/>` +
           `<text class="svg-label svg-title" x="1386" y="262" font-size="13.6" text-anchor="middle">Deumidificatore RDZ RNW 411 (#1 P13)</text>` +
           `<text class="svg-label svg-sub" x="1386" y="284" font-size="10.4" text-anchor="middle">Soglia UR > 59% (OUT 3) · Integraz. T > 27 °C (OUT 10)</text>` +
@@ -810,6 +809,7 @@ export function renderApartmentMap(stepKey, season = 'summer', prefix = 'map', p
           `${h.rotor(1424, 366, 24, isSummer ? (isPeak ? 2.6 : 1.7) : 0)}` +
           `<text class="svg-label svg-temp" x="1512" y="362" font-size="10.8" text-anchor="middle">${isWinter ? '0 m³/h' : (isPeak ? '300 m³/h' : '200 m³/h')}</text>` +
           `<text class="svg-label svg-sub" x="1512" y="382" font-size="9.6" text-anchor="middle">${isPeak ? 'Integraz.' : 'Isoterm.'}</text>` +
+          `<text class="svg-label svg-sub" x="1386" y="452" font-size="10" text-anchor="middle">💧 Condensa → sifone PP32 → rete di scarico</text>` +
           h.pill(1386, 476, '⚙ Entra nello Spaccato RNW 411', 10)
         ));
 
@@ -821,8 +821,6 @@ export function renderApartmentMap(stepKey, season = 'summer', prefix = 'map', p
         h.addPipes(h.line('p13-air-c-sup', [[1196, 458], [1068, 458]], airCol, airCol, { kind: 'air', thin: true, dim: isWinter, marker: isSummer }));
         h.addPipes(h.line('p13-air-c-ret', [[1068, 492], [1196, 492]], 'warning', 'warning', { kind: 'air', thin: true, dim: isWinter, marker: isSummer }));
 
-        // Scarico condensa PP32 nel sifone del Bagno 1
-        h.addPipes(h.line('p13-pp32', [[1196, 506], [1142, 506], [1142, 748], [1068, 748]], 'link', 'link', { kind: 'condensate', dim: isWinter, marker: isSummer }));
 
         h.addNodes(wrapNode('scheda_rdz', isPeak ? 1 : 0, 'RDZ', 'Scheda a bordo macchina RDZ 0701448',
           `<rect class="machine-card" x="1196" y="556" width="380" height="148" rx="14"/>` +
@@ -866,7 +864,7 @@ export function renderApartmentMap(stepKey, season = 'summer', prefix = 'map', p
       rooms: [
         { stepId: 'loc_studio', tags: 'Z14 SND', title: '💻 STUDIO / SOPPALCO (2 anelli · OUT 4)', sub: 'Attivo Inv. 21,5 °C / Est. 23,0 °C (compensa aria calda dal P13)', airTitle: '2 × Bocchette M170', probeBadge: 'Sonda 503 · MB#1', active: true },
         { stepId: 'loc_camera3', tags: 'Z14 SND', title: '🛏 CAMERA 3 / «CAM 2» (anelli OUT 6)', sub: 'Attiva Inv. 21,5 °C / Est. 25,0 °C · Camera Matrimoniale', airTitle: 'Bocchetta M170', probeBadge: 'Sonda 503 · MB#3', active: true },
-        { stepId: 'loc_bagno2', tags: 'Z14 SND PP32', title: '🚿 BAGNO 2 (1 anello · OUT 5)', sub: isWinter ? 'Inverno ATTIVO (21,5 °C) + IRSAP elettrico' : '⊘ Pavimento ESCLUSO IN ESTATE («Attiva in Estate = No»)', airTitle: '', probeBadge: 'Sonda 503 · MB#2', active: isWinter }
+        { stepId: 'loc_bagno2', tags: 'Z14 SND', title: '🚿 BAGNO 2 (1 anello · OUT 5)', sub: isWinter ? 'Inverno ATTIVO (21,5 °C) + IRSAP elettrico' : '⊘ Pavimento ESCLUSO IN ESTATE («Attiva in Estate = No»)', airTitle: '', probeBadge: 'Sonda 503 · MB#2', active: isWinter }
       ],
       buildRightColumn: h => {
         const airCol = isPeak ? 'link' : 'success';
@@ -884,28 +882,30 @@ export function renderApartmentMap(stepKey, season = 'summer', prefix = 'map', p
         h.addPipes(h.line('p14-cw2-r', [[1572, 534], [1606, 534], [1606, 94], [1572, 94]], 'warning', 'warning', { thin: true, dim: !isPeak, animated: isPeak, marker: isPeak }));
 
         // 1° Stadio RNW 1 (> 48% UR)
-        h.addNodes(wrapNode('deumidificatore_rnw', isPeak ? 1 : 0, 'RNW14-1', '1° Deumidificatore RNW 1 P14 (> 48% UR)',
+        h.addNodes(wrapNode('deumidificatore_rnw', isPeak ? 1 : 0, 'RNW14-1 PP32', '1° Deumidificatore RNW 1 P14 (> 48% UR)',
           `<rect class="machine-card" x="1196" y="212" width="376" height="184" rx="14"/>` +
           `<text class="svg-label svg-title" x="1384" y="238" font-size="13.2" text-anchor="middle">1° Stadio · RNW 1 P14 (> 48% UR)</text>` +
           `<text class="svg-label svg-sub" x="1384" y="258" font-size="10.2" text-anchor="middle">Prioritario · OUT 1 Deum (48%) · OUT 3 Int (27 °C)</text>` +
           `${h.rotor(1262, 314, 21, isSummer ? (isPeak ? 2.6 : 1.8) : 0)}` +
           `<text class="svg-label svg-temp" x="1414" y="310" font-size="11.2" text-anchor="middle">${isWinter ? 'SPENTO (Inverno)' : (isPeak ? 'ATTIVO · 300 m³/h' : '1° STADIO IN MARCIA')}</text>` +
           `<text class="svg-label svg-sub" x="1414" y="330" font-size="9.8" text-anchor="middle">Parte per primo appena UR sale</text>` +
+          `<text class="svg-label svg-sub" x="1414" y="350" font-size="9.4" text-anchor="middle">💧 Condensa → sifone PP32</text>` +
           h.pill(1384, 370, '⚙ Spaccato RNW 1', 9.6)
         ));
 
         // 2° Stadio RNW 2 (> 61% UR)
-        h.addNodes(wrapNode('deumidificatore_rnw', isPeak ? 1 : 0, 'RNW14-2', '2° Deumidificatore RNW 2 P14 (> 61% UR)',
+        h.addNodes(wrapNode('deumidificatore_rnw', isPeak ? 1 : 0, 'RNW14-2 PP32', '2° Deumidificatore RNW 2 P14 (> 61% UR)',
           `<g opacity="${isPeak ? '1' : '.72'}"><rect class="machine-card" x="1196" y="424" width="376" height="184" rx="14"/>` +
           `<text class="svg-label svg-title" x="1384" y="450" font-size="13.2" text-anchor="middle">2° Stadio · RNW 2 P14 (> 61% UR)</text>` +
           `<text class="svg-label svg-sub" x="1384" y="470" font-size="10.2" text-anchor="middle">Rinforzo · OUT 8 Deum (61%) · OUT 9 Int (29 °C)</text>` +
           `${h.rotor(1262, 526, 21, isPeak ? 2.6 : 0)}` +
           `<text class="svg-label svg-temp" x="1414" y="522" font-size="11.2" text-anchor="middle">${isPeak ? 'RINFORZO ATTIVO!' : 'IN STAND-BY (UR ≤ 61%)'}</text>` +
           `<text class="svg-label svg-sub" x="1414" y="542" font-size="9.8" text-anchor="middle">Interviene solo nei picchi afosi</text>` +
+          `<text class="svg-label svg-sub" x="1414" y="562" font-size="9.4" text-anchor="middle">💧 Condensa → sifone PP32</text>` +
           h.pill(1384, 582, '⚙ Spaccato RNW 2', 9.6) + `</g>`
         ));
 
-        // Aria chiusa Studio + Camera 3 + Condensa PP32 in Bagno 2 (0 incroci!)
+        // Aria chiusa Studio + Camera 3 (0 incroci!)
         h.addPipes(h.line('p14-air-s-sup', [[1196, 244], [1158, 244], [1158, 202], [1068, 202]], airCol, airCol, { kind: 'air', thin: true, dim: isWinter, marker: isSummer }));
         h.addPipes(h.line('p14-air-s-ret', [[1068, 254], [1130, 254], [1130, 274], [1196, 274]], 'warning', 'warning', { kind: 'air', thin: true, dim: isWinter, marker: isSummer }));
 
@@ -914,7 +914,6 @@ export function renderApartmentMap(stepKey, season = 'summer', prefix = 'map', p
         h.addDots(h.jDot(1158, 458, isWinter ? 'border-strong' : airCol));
         h.addPipes(h.line('p14-air-c-ret', [[1068, 496], [1196, 496]], 'warning', 'warning', { kind: 'air', thin: true, dim: isWinter, marker: isSummer }));
 
-        h.addPipes(h.line('p14-pp32', [[1196, 582], [1142, 582], [1142, 748], [1068, 748]], 'link', 'link', { kind: 'condensate', dim: isWinter, marker: isSummer }));
 
         h.addNodes(wrapNode('scheda_rdz', isPeak ? 1 : 0, 'RDZ', '2 Schede RDZ 0701448 a bordo macchina P14',
           `<rect class="machine-card" x="1196" y="636" width="376" height="84" rx="12"/>` +

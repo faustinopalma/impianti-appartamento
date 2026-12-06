@@ -869,7 +869,8 @@ const diagramPhrases = new Map([
   ["Post H₂O", ["Water post-coil","水后置盘管"]],
   ["Tap 5 · 200 m³/h", ["Tap 5 · 200 m³/h","抽头5 · 200 m³/h"]],
   ["Acqua ~15 °C · ~240 l/h (1350 W)", ["Water ~15 °C · ~240 L/h (1350 W)","水温约15 °C · 约240 L/h（1350 W）"]],
-  ["Sifone → Scarico Bagno PP32", ["Trap → PP32 bathroom drain","存水弯 → 卫生间PP32排水"]],
+  ["Sifone PP32 → Rete di scarico", ["PP32 trap → drain network","PP32存水弯 → 排水管网"]],
+  ["Condensa 2 RNW → PP32 → scarico", ["Condensate 2 RNW → PP32 → drain","2台RNW冷凝水 → PP32 → 排水"]],
   ["RDZ RNW 411 · Unità Orizzontale Controsoffitto (300 m³/h · Integrazione)", ["RDZ RNW 411 · Horizontal ceiling unit (300 m³/h · extra cooling)","RDZ RNW 411 · 吊顶卧式机组（300 m³/h · 辅助制冷）"]],
   ["Aria ~19 °C", ["Air ~19 °C","空气约19 °C"]],
   ["Tap 2 · 300 m³/h", ["Tap 2 · 300 m³/h","抽头2 · 300 m³/h"]],
@@ -1138,6 +1139,17 @@ const diagramPhrases = new Map([
   ["230 V → PLC + Testine 230V", ["230 V → PLC + 230 V actuators","230 V → PLC＋230 V执行器"]],
   ["24 V SELV → 2 Sonde 503", ["24 V SELV → 2 × 503 sensors","24 V SELV → 2个503传感器"]],
   ["2 × Macchine RDZ RNW 411", ["2 × RDZ RNW 411 units","2台RDZ RNW 411机组"]],
+  ["Condensa: 2 sifoni PP32 → scarico", ["Condensate: 2 PP32 traps → drain","冷凝水：2个PP32存水弯 → 排水"]],
+  ["Condensa: sifone PP32 → scarico", ["Condensate: PP32 trap → drain","冷凝水：PP32存水弯 → 排水"]],
+  ["💧 Condensa → sifone PP32 → rete di scarico", ["💧 Condensate → PP32 trap → drain network","💧 冷凝水 → PP32存水弯 → 排水管网"]],
+  ["💧 Condensa → sifone PP32 → scarico", ["💧 Condensate → PP32 trap → drain","💧 冷凝水 → PP32存水弯 → 排水"]],
+  ["💧 Condensa → sifone PP32", ["💧 Condensate → PP32 trap","💧 冷凝水 → PP32存水弯"]],
+  ["⊘ Nessuna aria RNW", ["⊘ No RNW air","⊘ 无RNW送风"]],
+  ["Ricambio aria: VMC R80", ["Air change: R80 extract","换气：VMC R80排风"]],
+  ["Estrazione 80 m³/h", ["Extract 80 m³/h","排风 80 m³/h"]],
+  ["→ Rete di scarico", ["→ Drain network","→ 排水管网"]],
+  ["💧 Sifone PP32 → scarico", ["💧 PP32 trap → drain","💧 PP32存水弯 → 排水"]],
+  ["Anello B1 (OUT 9): attivo in inverno · ESCLUSO in estate · Sonda 503 Modbus #2", ["B1 loop (OUT 9): winter active · summer OFF · Modbus 503 sensor #2","B1回路（OUT 9）：冬季开启 · 夏季禁用 · Modbus 503传感器2号"]],
 ]);
 
 export function localizeDiagram(svg, lang = 'it') {

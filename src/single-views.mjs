@@ -1,5 +1,6 @@
 // Viste dell'atlante "singolo piano": appartamento tipo con 1 collettore, 1 PLC e 2 deumidificatori RNW 411.
 // La funzione è autosufficiente perché build.mjs la inietta nel sito con Function.prototype.toString().
+
 export function renderSingleView(stepKey, ctx) {
   const {
     season, isWinter, isSummer, isPeak, priT, supT, retT, withPower,
@@ -62,8 +63,6 @@ export function renderSingleView(stepKey, ctx) {
     ["PIANO 13 · Vista Reale Locale: BAGNO 1 (2,6 m² · Doccia 80×160 · h. 2,70 / 2,40 m)", "APPARTAMENTO · Vista Reale Locale: BAGNO (2,6 m² · Doccia 80×160 · h. 2,70 / 2,40 m)"],
     ["Pavimento Radiante Bagno 1 (Anello B1 · OUT 9) · Entra nello spaccato interno", "Pavimento Radiante Bagno (Anello B1 · OUT 9) · Entra nello spaccato interno"],
     ["Spaccato Pavimento Gres · Singolo Anello \"B1\" (P13-A.2-4 · 262 W · OUT 9 ATTIVO: Mandata 38,6 °C)", "Spaccato Pavimento Gres · Singolo Anello \"B1\" (262 W · OUT 9 ATTIVO: Mandata 38,6 °C)"],
-    ["← Da RNW P13 · Condensa PP32", "← Da 2×RNW · Condensa PP32"],
-    ["← Da RNW P13", "← Da 2×RNW"],
     ["⇄ PLC P13 · RS-485", "⇄ PLC · RS-485"],
     ["⇄ PLC P13", "⇄ PLC"],
     ["Sonda Bagno 1 (Modbus #2 · P13) · Clicca per spaccato interno sonda · Entra nello spaccato interno", "Sonda Bagno (Modbus #2) · Clicca per spaccato interno sonda · Entra nello spaccato interno"],
@@ -76,8 +75,6 @@ export function renderSingleView(stepKey, ctx) {
     ["A Soffitto (h. 2,40 m) · Botola d'Ispezione Aperta su Deumidificatore RDZ RNW 411 (#1 P13)", "A Soffitto (h. 2,40 m) · Botole d'Ispezione Aperte sui 2 Deumidificatori RDZ RNW 411"],
     ["⇄ Aria Camera 1 · M160 + Ripresa porta", "⇄ Aria Camera · M160 + Ripresa porta"],
     ["⇄ Aria Camera 1", "⇄ Aria Camera"],
-    ["💧 Scarico Bagno 1 · Innesto sifone PP32", "💧 Scarico Bagno · Innesto sifone PP32"],
-    ["💧 Scarico Bagno 1", "💧 Scarico Bagno"],
     ["Collettore RBM 7 Vie Piano 13 (C P13.2) · Clicca per spaccato meccanico testina e flussimetro · Entra nello spaccato interno", "Collettore RBM 7 Vie · Clicca per spaccato meccanico testina e flussimetro · Entra nello spaccato interno"],
     ["A Parete · Cassetta Zincata C P13.2 Aperta: Collettore RBM 7 Vie (Ingressi da SINISTRA, come in foto)", "A Parete · Cassetta Zincata Aperta: Collettore RBM 7 Vie (Ingressi da SINISTRA, come in foto)"],
     ["« Bagno 1 »", "« Bagno »"],
@@ -189,7 +186,7 @@ export function renderSingleView(stepKey, ctx) {
       t(1353, 226, 'svg-temp', 11, 'RNW 1 Sala: >59% UR (OUT3)') +
       t(1353, 248, 'svg-temp', 11, 'RNW 2 Camera: >59% UR (OUT4)') +
       t(1353, 270, 'svg-sub', 10.6, 'Integraz. >27 °C: OUT10 · OUT5') +
-      t(1353, 292, 'svg-sub', 10.6, 'Scarico sifonato PP32 Bagno') +
+      t(1353, 292, 'svg-sub', 10.6, 'Condensa 2 RNW → PP32 → scarico') +
       pill(1353, 380, isWinter ? 'Spenti in inverno' : (isPeak ? '300 m³/h · Aria ~19 °C' : '200 m³/h · Aria ~26 °C'), 10.2) +
       t(816, 446, 'svg-sub', 11.4, 'I 3 locali serviti', 'start') +
       rooms.map(([cx, name, setp, probe]) =>
@@ -246,7 +243,7 @@ export function renderSingleView(stepKey, ctx) {
       rooms: [
         { stepId: 'loc_sala', tags: 'Z EPJ', title: '🛋 SALA e CUCINA (4 anelli «S» · OUT 8)', sub: 'Attiva Inv. 21,5 °C / Est. 23,5 °C · Misura da Display EPJgraph', airTitle: 'RNW 1 · M220 + M170', probeBadge: 'Sonda: EPJ CAN', active: true },
         { stepId: 'loc_camera', tags: 'Z SND', title: '🛏 CAMERA (2 anelli «C1» · OUT 11)', sub: 'Attiva Inv. 21,5 °C / Est. 25,0 °C · Gruppo Notte', airTitle: 'RNW 2 · Bocchetta M160', probeBadge: 'Sonda 503 · MB#1', active: true },
-        { stepId: 'loc_bagno', tags: 'Z SND PP32', title: '🚿 BAGNO (1 anello «B1» · OUT 9)', sub: isWinter ? 'Inverno ATTIVO (21,5 °C) + IRSAP elettrico' : '⊘ Pavimento ESCLUSO IN ESTATE («Attiva in Estate = No»)', airTitle: '', probeBadge: 'Sonda 503 · MB#2', active: isWinter }
+        { stepId: 'loc_bagno', tags: 'Z SND', title: '🚿 BAGNO (1 anello «B1» · OUT 9)', sub: isWinter ? 'Inverno ATTIVO (21,5 °C) + IRSAP elettrico' : '⊘ Pavimento ESCLUSO IN ESTATE («Attiva in Estate = No»)', airTitle: '', probeBadge: 'Sonda 503 · MB#2', active: isWinter }
       ],
       buildRightColumn: h => {
         const airCol = isPeak ? 'link' : 'success';
@@ -272,15 +269,14 @@ export function renderSingleView(stepKey, ctx) {
           t(1414, y + 118, 'svg-sub', 9.8, note) +
           pill(1384, y + 158, pillTxt, 9.6)
         );
-        h.addNodes(rnw(212, 'RNW1', 'RNW 411 #1 · Zona Giorno (Sala)', 'UR > 59% (OUT 3) · T > 27 °C (OUT 10)', 'Condensa → sifone PP32 Bagno', '⚙ Spaccato RNW 1'));
-        h.addNodes(rnw(424, 'RNW2', 'RNW 411 #2 · Zona Notte (Camera)', 'UR > 59% (OUT 4) · T > 27 °C (OUT 5)', 'Condensa → sifone PP32 Bagno', '⚙ Spaccato RNW 2'));
+        h.addNodes(rnw(212, 'RNW1 PP32', 'RNW 411 #1 · Zona Giorno (Sala)', 'UR > 59% (OUT 3) · T > 27 °C (OUT 10)', '💧 Condensa → sifone PP32 → scarico', '⚙ Spaccato RNW 1'));
+        h.addNodes(rnw(424, 'RNW2 PP32', 'RNW 411 #2 · Zona Notte (Camera)', 'UR > 59% (OUT 4) · T > 27 °C (OUT 5)', '💧 Condensa → sifone PP32 → scarico', '⚙ Spaccato RNW 2'));
 
         const air = { kind: 'air', thin: true, dim: isWinter, marker: isSummer };
         h.addPipes(line('pS-air-s-sup', [[1196, 244], [1158, 244], [1158, 202], [1068, 202]], airCol, airCol, air));
         h.addPipes(line('pS-air-s-ret', [[1068, 254], [1130, 254], [1130, 274], [1196, 274]], 'warning', 'warning', air));
         h.addPipes(line('pS-air-c-sup', [[1196, 458], [1068, 458]], airCol, airCol, air));
         h.addPipes(line('pS-air-c-ret', [[1068, 496], [1196, 496]], 'warning', 'warning', air));
-        h.addPipes(line('pS-pp32', [[1196, 582], [1142, 582], [1142, 748], [1068, 748]], 'link', 'link', { kind: 'condensate', dim: isWinter, marker: isSummer }));
 
         h.addNodes(wrapNode('scheda_rdz', isPeak ? 1 : 0, 'RDZ', '2 Schede elettroniche RDZ a bordo dei RNW 411',
           `<rect class="machine-card" x="1196" y="636" width="376" height="84" rx="12"/>` +

@@ -39,7 +39,8 @@ export const SITE_CONTENT = {
     legend: [
       { cls: "hot", label: "Acqua calda / ritorno" },
       { cls: "cool", label: "Acqua fredda" },
-      { cls: "air", label: "Aria + condensa PP32" },
+      { cls: "air", label: "Aria deumidificata" },
+      { cls: "cond", label: "Condensa PP32" },
       { cls: "bus", label: "Elettrico / CAN / RS-485" }
     ],
     layerFilters: [
@@ -164,19 +165,19 @@ export const SITE_CONTENT = {
       title: "Piano 13: apparati tecnici separati a lato e circuiti chiusi d'acqua e d'aria verso le 3 stanze",
       summaries: {
         winter: "A sinistra il Collettore RBM 7 vie riceve acqua a 38,6 °C dal Cavedio e alimenta i 3 circuiti chiusi a pavimento di Sala/Cucina (4 vie su OUT 8), Camera 1 (2 vie su OUT 11) e Bagno 1 (1 via su OUT 9). A destra il deumidificatore RNW 411 è spento.",
-        summer: "A sinistra l'acqua a 19,0 °C rinfresca Sala/Cucina e Camera 1 mentre il Bagno 1 resta chiuso (OUT 9 OFF). A destra il deumidificatore RNW 411 riceve acqua fredda a ~14 °C, asciuga l'aria di Sala e Camera 1 in ricircolo chiuso e scarica condensa nel sifone PP32 del Bagno 1.",
+        summer: "A sinistra l'acqua a 19,0 °C rinfresca Sala/Cucina e Camera 1 mentre il Bagno 1 resta chiuso (OUT 9 OFF). A destra il deumidificatore RNW 411 riceve acqua fredda a ~14 °C, asciuga l'aria di Sala e Camera 1 in ricircolo chiuso e scarica la condensa con il proprio sifone PP32 nella rete di scarico.",
         peak: "Oltre i 27 °C la scheda RDZ attiva anche l'integrazione frigorifera (OUT 10): RNW 411 sale a 300 m³/h inviando aria fresca (~16–19 °C) in Sala e Camera 1 in sinergia col pavimento radiante."
       },
       howItWorks: [
         ["1 · Circuiti radianti e deumidificazione", "A sinistra trovi il gruppo Acqua Radiante e Regolazione (Collettore RBM 7 vie, PLC P13 43 I/O, Quadro QE-A e sonde); a destra il gruppo Aria e Deumidificazione (RNW 411 e scheda RDZ); al centro le 3 stanze attraversate dai flussi chiusi."],
-        ["2 · Ogni circuito è chiuso: andata, scambio in stanza e ritorno", "Sia i circuiti a pavimento sia i canali dell'aria mostrano l'intero percorso continuo di mandata e ritorno. Il Bagno 1 riceve solo lo scarico condensa sifonato PP32, mentre la sua aria esce sulla VMC esterna."],
+        ["2 · Ogni circuito è chiuso: andata, scambio in stanza e ritorno", "Sia i circuiti a pavimento sia i canali dell'aria mostrano l'intero percorso continuo di mandata e ritorno. Il Bagno 1 non ha bocchette RNW: la sua aria esce sulla VMC esterna e la condensa del deumidificatore va nella rete di scarico tramite il sifone PP32."],
         ["3 · Drill-down su ogni stanza e su ogni apparato", "Clicca una delle 3 stanze al centro (o usa la barra in alto) per aprire la scheda dedicata dell'ambiente, oppure clicca qualsiasi componente laterale per entrare nel suo spaccato interno."]
       ],
       drillTitle: "🔍 Clicca una stanza o il gruppo apparati per scendere nel dettaglio (Livello 2):",
       drillTargets: [
         { kind: "step", target: "loc_sala", label: "🛋 Sala e Angolo Cottura (OUT 8 · 4 anelli «S»)", sub: "Display EPJgraph, bocchette M220+M170 e pavimento" },
         { kind: "step", target: "loc_camera1", label: "🛏 Camera 1 (OUT 11 · 2 anelli «C1»)", sub: "Bocchetta M160, Sonda 503 MB#1 e doppio anello" },
-        { kind: "step", target: "loc_bagno1", label: "🚿 Bagno 1 (OUT 9 · 1 anello «B1»)", sub: "Blocco estivo pavimento, sifone PP32, VMC R80 e IRSAP" },
+        { kind: "step", target: "loc_bagno1", label: "🚿 Bagno 1 (OUT 9 · 1 anello «B1»)", sub: "Blocco estivo pavimento, VMC R80 e IRSAP" },
         { kind: "step", target: "loc_disimpegno_p13", label: "⚙ Dettaglio Apparati P13 (Collettore 7v + RNW)", sub: "Vista ravvicinata di cassetta RBM 7 vie e unità RNW 411" }
       ],
       tags: ["COL13", "Z13", "RNW13", "RDZ", "PP32", "EPJ", "SND", "PLC13", "QE-A"]
@@ -193,10 +194,10 @@ export const SITE_CONTENT = {
       summaries: {
         winter: "A sinistra il Collettore «14.2» a 5 vie riceve acqua a 38,6 °C (montante 32×20) e alimenta i circuiti chiusi di Studio/Soppalco (OUT 4), Camera 3 (OUT 6) e Bagno 2 (OUT 5). A destra entrambi i deumidificatori restano spenti.",
         summer: "In estate ordinaria il Bagno 2 resta escluso (OUT 5 OFF). A destra parte solo il 1° stadio prioritario RNW 1 (> 48% UR su OUT 1), mentre il 2° stadio RNW 2 (> 61% UR su OUT 8) resta in stand-by automatico.",
-        peak: "Oltre il 61% UR (o > 29 °C) entra in marcia anche il 2° deumidificatore RNW 2: entrambe le unità lavorano a 300 m³/h in ricircolo chiuso su Studio e Camera 3, scaricando condensa nel sifone PP32 del Bagno 2."
+        peak: "Oltre il 61% UR (o > 29 °C) entra in marcia anche il 2° deumidificatore RNW 2: entrambe le unità lavorano a 300 m³/h in ricircolo chiuso su Studio e Camera 3 e ciascuna scarica la condensa con il proprio sifone PP32 nella rete di scarico."
       },
       howItWorks: [
-        ["1 · Simmetria col Piano 13: Acqua a sinistra, Stanze al centro, Aria a destra", "Anche al Piano 14 gli apparati tecnici sono raggruppati ai lati per mostrare senza sovrapposizioni i circuiti chiusi di acqua radiante (a sinistra) e di aria deumidificata + condensa (a destra) verso i 3 locali."],
+        ["1 · Simmetria col Piano 13: Acqua a sinistra, Stanze al centro, Aria a destra", "Anche al Piano 14 gli apparati tecnici sono raggruppati ai lati per mostrare senza sovrapposizioni i circuiti chiusi di acqua radiante (a sinistra) e di aria deumidificata (a destra) verso i 3 locali."],
         ["2 · Perché al Piano 14 ci sono 2 deumidificatori in cascata (48% e 61%)?", "L'aria calda e umida della zona giorno sale per convezione attraverso il doppio volume verso il Piano 14: RNW 1 interviene subito oltre il 48% UR, mentre RNW 2 si aggiunge in automatico solo nei picchi oltre il 61% UR."],
         ["3 · Controllo centralizzato dal display in Sala tramite CANbus", "Il PLC P14 (28 I/O) legge le 3 sonde 503 del piano (Studio MB#1, Bagno 2 MB#2, Camera 3 MB#3) ed è consultabile/configurabile direttamente dal display EPJgraph giù in Sala."]
       ],
@@ -204,7 +205,7 @@ export const SITE_CONTENT = {
       drillTargets: [
         { kind: "step", target: "loc_studio", label: "💻 Studio / Soppalco (OUT 4 · Set estivo 23 °C)", sub: "Affaccio su doppia altezza, 2×M170, Sonda MB#1 e 2 anelli" },
         { kind: "step", target: "loc_camera3", label: "🛏 Camera 3 / «Cam 2» (OUT 6 · Matrimoniale)", sub: "Bocchetta M170, Sonda MB#3 e 3 anelli a pavimento" },
-        { kind: "step", target: "loc_bagno2", label: "🚿 Bagno 2 (OUT 5 · Escluso in estate)", sub: "Blocco estivo pavimento, sifone PP32, VMC R80 e IRSAP" },
+        { kind: "step", target: "loc_bagno2", label: "🚿 Bagno 2 (OUT 5 · Escluso in estate)", sub: "Blocco estivo pavimento, VMC R80 e IRSAP" },
         { kind: "step", target: "loc_vano_p14", label: "⚙ Dettaglio Apparati P14 (14.2 + PLC + 2×RNW)", sub: "Vista ravvicinata di collettore da dx, PLC e cascata RNW" }
       ],
       tags: ["COL14", "Z14", "RNW14-1", "RNW14-2", "RDZ", "PP32", "SND", "PLC14", "EPJ"]
@@ -277,13 +278,13 @@ export const SITE_CONTENT = {
       title: "P13 · Dettaglio Apparati di Piano: Deumidificatore RNW 411 e Cassetta Collettore 7 Vie",
       summaries: {
         winter: "Aprendo lo sportello a muro C P13.2 vedi i 2 tubi coibentati entrare da SINISTRA: l'acqua a 38,6 °C passa nella barra rossa inferiore (7 flussimetri) e torna nella barra blu superiore (7 testine S·S·S·S·B1·C1·C1 tutte attive). Sopra la botola, RNW 411 è spento.",
-        summer: "Nella cassetta RBM la 5ª testina «B1» (Bagno 1, OUT 9) resta chiusa mentre le 4 «S» e le 2 «C1» fanno circolare acqua a 19 °C. Nel controsoffitto sopra la griglia R 300 m³/h, RNW 411 asciuga l'aria (>59% UR) e scarica condensa nel tubo PP32 verso Bagno 1.",
+        summer: "Nella cassetta RBM la 5ª testina «B1» (Bagno 1, OUT 9) resta chiusa mentre le 4 «S» e le 2 «C1» fanno circolare acqua a 19 °C. Nel controsoffitto sopra la griglia R 300 m³/h, RNW 411 asciuga l'aria (>59% UR) e scarica la condensa con il sifone PP32 nella rete di scarico.",
         peak: "Con T > 27 °C la scheda RDZ a bordo macchina attiva anche il 2° consenso (OUT 10): il ventilatore passa a 300 m³/h mandando aria fresca a Sala e Camera 1."
       },
       howItWorks: [
         ["1 · A parete: come leggere dal vivo il Collettore RBM 7 vie", "A differenza del P14, qui al P13 i tubi principali entrano da SINISTRA con due termometri analogici tondi (rosso sotto = mandata con flussimetri; blu sopra = ritorno con testine bianche). Dietro le testine sulla lamiera e sul fronte si leggono S, S, S, S (OUT 8 Sala), B1 (OUT 9 Bagno 1) e C1, C1 (OUT 11 Camera 1)."],
         ["2 · A soffitto: botola d'ispezione e griglia R 300 m³/h", "Alzando lo sguardo nel corridoio (ribassato a h. 2,40 m) trovi la griglia di ripresa R 300 m³/h e la botola d'accesso al deumidificatore orizzontale RDZ RNW 411, alimentato dai tubi acqua fredda 20×15 (~14 °C)."],
-        ["3 · Scarico condensa sifonato PP32 verso il Bagno 1", "Il vapore acqueo condensato dalla batteria fredda esce dal fianco destro della macchina tramite un tubo PP32 dotato di sifone (per bloccare gli odori) che si innesta nello scarico del Bagno 1 adiacente."]
+        ["3 · Scarico condensa sifonato PP32 nella rete di scarico", "Il vapore acqueo condensato dalla batteria fredda esce dal fianco destro della macchina tramite un tubo PP32 dotato di sifone (per bloccare gli odori) che si innesta nella rete di scarico."]
       ],
       drillTitle: "⚙ Clicca un componente di questa nicchia tecnica (Livello 3):",
       drillTargets: [
@@ -305,12 +306,12 @@ export const SITE_CONTENT = {
       summaries: {
         winter: "L'uscita OUT 9 apre la 5ª testina «B1» sul collettore del disimpegno: l'anello P13-A.2-4 (262 W) scalda le piastrelle davanti a lavabo e sanitari (escludendo il piatto doccia 80×160). A parete c'è anche lo scaldasalviette elettrico IRSAP Ares.",
         summer: "Il pavimento del Bagno 1 resta COMPLETAMENTE FERMO (OUT 9 = OFF, «Attiva in Estate = No»): nessuna circolazione fredda sotto i piedi scalzi né rischio di condensa col vapore della doccia!",
-        peak: "Anche in pieno picco estivo l'anello B1 rimane chiuso; la sonda 503 Modbus #2 continua a misurare T e UR mentre il sifone a muro riceve la condensa PP32 scaricata dal deumidificatore del disimpegno."
+        peak: "Anche in pieno picco estivo l'anello B1 rimane chiuso e la sonda 503 Modbus #2 continua a misurare T e UR."
       },
       howItWorks: [
         ["1 · Esclusione estiva voluta («Attiva in Estate = No»)", "Anche se sul display compare una temperatura estiva memorizzata (24,5 °C), il flag «Attiva in Estate» è su NO: il PLC P13 non eccita mai OUT 9 in modalità estiva."],
         ["2 · Estrazione VMC R80 separata dal deumidificatore", "La bocchetta a soffitto 200×150 mm (R80, 80 m³/h) aspira l'aria umida e gli odori espellendoli nella colonna VMC condominiale: l'aria del bagno NON entra mai nel ricircolo del deumidificatore RNW 411."],
-        ["3 · Sonda 503 Modbus #2, IRSAP Ares e scarico PP32", "A parete trovi la placca 503 con sonda NewtOhm SND-mTH (indirizzo Modbus #2 su P13), lo scaldasalviette elettrico autonomo IRSAP Ares (utilizzabile anche a impianto spento) e l'innesto sifonato PP32 della condensa."]
+        ["3 · Sonda 503 Modbus #2 e IRSAP Ares", "A parete trovi la placca 503 con sonda NewtOhm SND-mTH (indirizzo Modbus #2 su P13) e lo scaldasalviette elettrico autonomo IRSAP Ares (utilizzabile anche a impianto spento)."]
       ],
       drillTitle: "⚙ Approfondisci i componenti del Bagno 1 (Livello 3):",
       drillTargets: [
@@ -386,7 +387,7 @@ export const SITE_CONTENT = {
       summaries: {
         winter: "Nella scatola arancione a muro il PLC EVCO P14 (28 I/O) governa la cassetta zincata «14.2» dove i tubi 32×20 entrano da DESTRA alimentando le 5 vie RBM (OUT 4 Studio, OUT 5 Bagno 2, OUT 6 Camera 3). I 2 RNW a soffitto sono spenti.",
         summer: "Ecco la cascata dal vivo: sopra il Vano Tecnico il 1° deumidificatore RNW 1 è ATTIVO perché la sua soglia è 48% UR (OUT 1), mentre nel Disimpegno il 2° deumidificatore RNW 2 resta in STAND-BY (parte solo oltre 61% UR!).",
-        peak: "Superato il 61% UR (o 29 °C), il PLC P14 accende anche OUT 8 + OUT 9 facendo partire in rinforzo RNW 2 nel Disimpegno: entrambi i controsoffitti lavorano a 300 m³/h scaricando condensa in PP32 verso Bagno 2."
+        peak: "Superato il 61% UR (o 29 °C), il PLC P14 accende anche OUT 8 + OUT 9 facendo partire in rinforzo RNW 2 nel Disimpegno: entrambi i controsoffitti lavorano a 300 m³/h e ogni macchina scarica la condensa con il proprio sifone PP32 nella rete di scarico."
       },
       howItWorks: [
         ["1 · Dettaglio reale cassetta «14.2»: tubi principali da DESTRA", "Osservando la foto reale del collettore P14 (marcato «14.2» a pennarello in alto a destra sulla lamiera), le valvole a sfera blu (sopra, testine) e rossa (sotto, flussimetri) entrano da DESTRA — esattamente speculari rispetto al collettore P13!"],
@@ -414,10 +415,10 @@ export const SITE_CONTENT = {
       summaries: {
         winter: "Il relè P14·OUT 5 apre l'anello P14-A.2-4 scaldando il pavimento del Bagno 2 a 21,5 °C davanti a lavabo (131 cm) e sanitari, affiancato dallo scaldasalviette elettrico autonomo IRSAP Ares.",
         summer: "Come nel Bagno 1 sottostante, anche in Bagno 2 «Attiva in Estate» è su NO: l'uscita OUT 5 resta disattivata così le piastrelle rimangono asciutte e confortevoli.",
-        peak: "L'anello a pavimento resta chiuso; a soffitto aspira la bocchetta VMC R80 (200×150 mm) verso l'esterno mentre lo scarico sifonato riceve la condensa PP32 dei deumidificatori P14."
+        peak: "L'anello a pavimento resta chiuso e a soffitto la bocchetta VMC R80 (200×150 mm) aspira verso l'esterno."
       },
       howItWorks: [
-        ["1 · Simmetria verticale col Bagno 1 sottostante", "Il Bagno 2 ricalca esattamente la colonna impiantistica del Bagno 1 al P13: doccia 80×170 a destra, sanitari al centro, estrazione VMC R80 (200×150 a soffitto) e innesto condensa sifonato PP32."],
+        ["1 · Simmetria verticale col Bagno 1 sottostante", "Il Bagno 2 ricalca esattamente la colonna impiantistica del Bagno 1 al P13: doccia 80×170 a destra, sanitari al centro ed estrazione VMC R80 (200×150 a soffitto)."],
         ["2 · Blocco estivo OUT 5 + Scaldasalviette IRSAP Ares", "In estate il pavimento radiante è interdetto da software per comfort e igiene anti-condensa; nelle mezze stagioni puoi intiepidire l'ambiente o gli asciugamani col radiatore elettrico IRSAP Ares 230 V."],
         ["3 · Sonda 503 Modbus #2 del Piano 14", "La sonda incassata NewtOhm SND-mTH ha indirizzo Modbus #2 sul bus RS-485 del PLC P14 (distinto dal Modbus #2 del PLC P13 giù in Bagno 1)."]
       ],
@@ -470,7 +471,7 @@ export const SITE_CONTENT = {
     "RNW14-1": { cat: "aria", step: "piano14", machine: "deumidificatore_rnw", name: "Deumidificatore P14 #1 · RDZ RNW 411 (1° stadio)", units: "Gruppo Notte · P14: OUT1 Deum (48% UR), OUT3 Int (27 °C)", body: "Prima unità del controsoffitto P14: avendo soglia 48% UR (riavvio >50%), interviene per prima non appena l'umidità della zona notte superiore sale, mentre la seconda macchina resta in stand-by." },
     "RNW14-2": { cat: "aria", step: "piano14", machine: "deumidificatore_rnw", name: "Deumidificatore P14 #2 · RDZ RNW 411 (2° stadio)", units: "Gruppo Notte · P14: OUT8 Deum (61% UR), OUT9 Int (29 °C)", body: "Seconda unità del controsoffitto P14 configurata con soglie più alte (61% UR / 29 °C): entra in funzione come secondo stadio automatico nei picchi estivi." },
     "RDZ": { cat: "aria", step: "controllo", machine: "scheda_rdz", name: "Scheda elettronica a bordo RDZ 0701448", units: "Ingressi ID1/ID2/ID3 + NTC acqua/evap + HP + Autotrasformatore 6 tap", body: "Controllore interno a ciascun RNW 411: riceve i contatti puliti dal PLC ma decide autonomamente l'avvio del ventilatore (200 o 300 m³/h) e, dopo verifica NTC acqua ≤23 °C (stop >24 °C), del compressore ermetico." },
-    "PP32": { cat: "aria", step: "piano13", machine: "deumidificatore_rnw", name: "Scarico condensa sifonato PP32 e canali aria", units: "Attacco macchina Ø14 mm → sifone → scarico bagno PP32", body: "Raccoglie il vapore condensato sull'evaporatore frigorifero (fino a 31,4 L/giorno nominali per unità) convogliandolo agli scarichi di Bagno 1 e Bagno 2 tramite sifone anti-odore." },
+    "PP32": { cat: "aria", step: "piano13", machine: "deumidificatore_rnw", name: "Scarico condensa sifonato PP32 e canali aria", units: "Attacco macchina Ø14 mm → sifone PP32 → rete di scarico", body: "Raccoglie il vapore condensato sull'evaporatore frigorifero (fino a 31,4 L/giorno nominali per unità); ogni RNW lo convoglia nella rete di scarico con il proprio sifone anti-odore." },
     "EPJ": { cat: "controllo", step: "controllo", machine: "pannello_epj_sonde", name: "Pannello grafico unico EVCO EPJgraph (Sala)", units: "Display LCD blu 128×64 · Bus CAN (Nodo 99) · Sonda T+UR Sala integrata", body: "Terminale a parete installato in Sala: misura temperatura e umidità della Sala e permette tramite rete CANbus di selezionare e configurare sia il controllore del Piano 13 sia quello del Piano 14." },
     "SND": { cat: "controllo", step: "controllo", machine: "pannello_epj_sonde", name: "5 Sonde da incasso NewtOhm SMART SND-mTH", units: "Scatola 503 Living Now · 24 V SELV · RS-485 Modbus RTU 19200 8N1", body: "Moduli neri a 1 frutto (2 al P13: Camera1, Bagno1; 3 al P14: Studio, Bagno2, Camera3) con sensore digitale CMOS ±0,3 °C / ±3% UR, calcolo interno del punto di rugiada (reg. 1023) e 4 DIP-switch di indirizzo." },
     "PLC13": { cat: "controllo", step: "controllo", machine: "plc_evco", name: "Controllore PLC Piano 13 · EVCO c-pro 3 giga PLUS AO", units: "43 I/O (DOMO 43) · 115–230 VAC · Uscite cablate: 1, 2, 3, 8, 9, 10, 11", body: "Regolatore principale da 10 moduli DIN al P13: gestisce le 3 zone inferiori, l'RNW P13, la curva climatica/PI mandata (AI1 NTC), il consenso pompa (OUT1), la Valvola Cool (OUT2) e il dialogo col BMS condominiale." },
@@ -958,7 +959,7 @@ export const SITE_CONTENT = {
         },
         {
           name: "Scarico condensa Ø14 mm con Sifone idraulico verso PP32",
-          desc: "Il sifone (tipo RDZ SF-M a membrana siliconica o SF-P ad acqua verso tubazione PP32 dei bagni) lascia uscire l'acqua condensata impedendo che la depressione/pressione del ventilatore aspiri aria o odori dalla rete di scarico."
+          desc: "Il sifone (tipo RDZ SF-M a membrana siliconica o SF-P ad acqua verso la tubazione di scarico PP32) lascia uscire l'acqua condensata impedendo che la depressione/pressione del ventilatore aspiri aria o odori dalla rete di scarico."
         }
       ],
       logic: [

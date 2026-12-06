@@ -38,7 +38,7 @@
     "ELF2": { "type": "heat_meter", "domain": "water_thermal", "tag": "ELF2", "machine": "contatore_elf2", "ports": ["in", "out"], "label": "Contatore di energia termica Apator ELF 2" },
     "AFS_IN": { "type": "boundary", "domain": "water_sanitary", "tag": "AFS", "machine": "modulo_utenza", "label": "Ingresso acqua fredda sanitaria condominiale" },
     "AFS_OUT": { "type": "boundary", "domain": "water_sanitary", "tag": "AFS", "machine": "modulo_utenza", "label": "Utenze acqua sanitaria appartamento" },
-    "DRAIN_PP32": { "type": "drain", "domain": "condensate", "tag": "PP32", "machine": "deumidificatore_rnw", "label": "Scarico condensa sifonato PP32 verso bagno" },
+    "DRAIN_PP32": { "type": "drain", "domain": "condensate", "tag": "PP32", "machine": "deumidificatore_rnw", "label": "Scarico condensa sifonato PP32 verso la rete di scarico" },
     "QEA_Q3": { "type": "breaker", "domain": "power_230v", "tag": "QE-A", "machine": "quadro_qea", "spec": "RCBO 10A Curva C 30mA Tipo A" },
     "QEA_TR3": { "type": "transformer", "domain": "power_24v", "tag": "TR3", "machine": "quadro_qea", "spec": "100 VA · 230V / 12-24V SELV (F3.1 / F3.2)" },
     "QEA_Q4": { "type": "breaker", "domain": "power_230v", "tag": "QE-A", "machine": "quadro_qea", "spec": "RCBO 10A Curva C 30mA Tipo A" },
