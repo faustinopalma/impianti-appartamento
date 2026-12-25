@@ -417,7 +417,7 @@ export function renderComponentCutaway(machineId, modeIdx = 0, activePart = 0, s
 
     focus += organBox(0, 270, 34, 574, 52) + organBox(1, 72, 48, 88, 392) + organBox(2, 204, 80, 96, 268) +
       organBox(3, 74, 370, 442, 72) + organBox(4, 608, 314, 238, 126);
-    pins += pin(0, 412, 56) + pin(1, 78, 152) + pin(2, 198, 212) + pin(3, 528, 392) + pin(4, 650, 344);
+    pins += pin(0, 412, 56) + pin(1, 78, 152) + pin(2, 198, 212) + pin(3, 528, 392) + pin(4, 608, 374);
   }
 
   // 2. Regolazione primaria: la coibentazione non consente uno spaccato del corpo.
@@ -513,7 +513,7 @@ export function renderComponentCutaway(machineId, modeIdx = 0, activePart = 0, s
       `<text class="svg-label svg-temp" x="414" y="213" font-size="11" text-anchor="middle">Magnete N · Rotore PM</text>` +
       `<rect x="342" y="238" width="144" height="34" rx="6" fill="var(--cp-link)" fill-opacity=".28" stroke="var(--cp-link)" stroke-width="1.6"/>` +
       `<text class="svg-label svg-temp" x="414" y="259" font-size="11" text-anchor="middle">Magnete S · Bagnato</text></g>`;
-    body += `<text class="svg-label svg-sub" x="423" y="376" font-size="11.2" text-anchor="middle">Camicia ermetica senza tenuta meccanica: l'acqua lubrifica i cuscinetti ceramici</text>`;
+    body += `<text class="svg-label svg-sub" x="446" y="380" font-size="11.2" text-anchor="middle">Camicia ermetica senza tenuta meccanica: l'acqua lubrifica i cuscinetti ceramici</text>`;
 
     // Scatola elettronica Inverter a destra con selettore curva e LED
     body += `<rect class="machine-card" x="576" y="106" width="266" height="252" rx="18"/>`;
@@ -567,7 +567,7 @@ export function renderComponentCutaway(machineId, modeIdx = 0, activePart = 0, s
     // Pastiglia PTC + Capsula cera + Molla di chiusura 110 N
     body += `<rect x="${cx - 44}" y="66" width="88" height="22" rx="5" fill="var(--cp-${open ? 'danger' : 'surface-soft'})" fill-opacity="${open ? '.28' : '1'}" stroke="var(--cp-${open ? 'danger' : 'border-strong'})" stroke-width="1.6"/>`;
     body += `<text class="svg-label svg-temp" x="${cx}" y="81" font-size="10.8" text-anchor="middle">${open ? 'PTC 230V CALDO' : 'PTC 0V FREDDO'}</text>`;
-    body += `<rect x="${cx - 34}" y="${96 - Math.round(indLift * 0.4)}" width="68" height="44" rx="8" fill="${cBrass}" stroke="${cBrassDark}" stroke-width="1.6"/>`;
+    body += `<rect x="${cx - 39}" y="${96 - Math.round(indLift * 0.4)}" width="78" height="44" rx="8" fill="${cBrass}" stroke="${cBrassDark}" stroke-width="1.6"/>`;
     body += `<text class="svg-label svg-title" x="${cx}" y="${122 - Math.round(indLift * 0.4)}" font-size="11" text-anchor="middle">${open ? 'Cera dilatata' : 'Cera fredda'}</text>`;
     body += `<path d="M${cx - 56} 138l12 7l-12 7l12 7l-12 7M${cx + 56} 138l-12 7l12 7l-12 7l12 7" fill="none" stroke="var(--cp-border-strong)" stroke-width="2.2"/>`;
     body += `<rect x="${cx - 54}" y="182" width="108" height="18" rx="4" fill="var(--cp-text)"/>`;
@@ -624,7 +624,7 @@ export function renderComponentCutaway(machineId, modeIdx = 0, activePart = 0, s
     body += `<rect class="machine-sub" x="356" y="268" width="104" height="38" rx="7"/>`;
     body += `<circle cx="384" cy="287" r="10" fill="none" stroke="var(--cp-accent)" stroke-width="2.4"/>`;
     body += `<circle cx="432" cy="287" r="10" fill="none" stroke="var(--cp-accent)" stroke-width="2.4"/>`;
-    body += `<text class="svg-label svg-temp" x="278" y="291" font-size="10.8" text-anchor="middle">2 Bobine L1/L2</text>`;
+    body += `<text class="svg-label svg-temp" x="250" y="291" font-size="10.8" text-anchor="middle">2 Bobine L1/L2</text>`;
 
     // Unità elettronica integratore Apator ELF 2
     body += `<rect class="machine-card" x="260" y="130" width="320" height="122" rx="42"/>`;
@@ -658,14 +658,14 @@ export function renderComponentCutaway(machineId, modeIdx = 0, activePart = 0, s
       body += `<rect x="148" y="138" width="576" height="32" rx="6" fill="var(--cp-text)" fill-opacity=".86"/>`;
       body += `<rect x="102" y="134" width="44" height="40" rx="6" fill="var(--cp-surface-soft)" stroke="var(--cp-border-strong)" stroke-width="2"/>`;
       body += `<rect x="108" y="114" width="32" height="14" rx="4" fill="var(--cp-link)"/>`;
-      body += `<text class="svg-label svg-temp" x="80" y="158" font-size="11.5" text-anchor="middle">RITORNO</text>`;
+      body += `<text class="svg-label svg-temp" x="78" y="140" font-size="11.5" text-anchor="middle">RITORNO</text>`;
       body += pipe([[102, 154], [22, 154]], isSummer ? 'warning' : 'link', isSummer ? 'warning' : 'link', { thin: true, marker: true });
 
       // BARRA INFERIORE = MANDATA (Valvola ROSSA a sinistra + 7 flussometri trasparenti sopra!)
       body += `<rect x="148" y="328" width="576" height="32" rx="6" fill="var(--cp-text)" fill-opacity=".86"/>`;
       body += `<rect x="102" y="324" width="44" height="40" rx="6" fill="var(--cp-surface-soft)" stroke="var(--cp-border-strong)" stroke-width="2"/>`;
       body += `<rect x="108" y="304" width="32" height="14" rx="4" fill="var(--cp-danger)"/>`;
-      body += `<text class="svg-label svg-temp" x="80" y="348" font-size="11.5" text-anchor="middle">MANDATA</text>`;
+      body += `<text class="svg-label svg-temp" x="78" y="330" font-size="11.5" text-anchor="middle">MANDATA</text>`;
       body += pipe([[22, 344], [102, 344]], isSummer ? 'link' : 'danger', isSummer ? 'link' : 'danger', { thin: true, marker: true });
 
       // Gruppi sfiato aria + scarico a destra
@@ -707,7 +707,7 @@ export function renderComponentCutaway(machineId, modeIdx = 0, activePart = 0, s
 
       focus += organBox(0, 96, 260, 634, 108) + organBox(1, 96, 128, 634, 52) +
         organBox(2, 162, 56, 540, 76) + organBox(3, 722, 104, 42, 278) + organBox(4, 158, 366, 548, 74);
-      pins += pin(0, 124, 382) + pin(1, 124, 192) + pin(2, 152, 88) + pin(3, 742, 240) + pin(4, 440, 418);
+      pins += pin(0, 124, 382) + pin(1, 124, 192) + pin(2, 152, 88) + pin(3, 742, 212) + pin(4, 440, 418);
     } else {
       // Modo 3: Sezione interna completa di Barra Ritorno + Testina RBM 306 (sx) e Barra Mandata + Flussometro 0–4 L/min (dx)
       body += `<rect class="machine-card" x="34" y="22" width="388" height="416" rx="16"/>`;
@@ -715,7 +715,7 @@ export function renderComponentCutaway(machineId, modeIdx = 0, activePart = 0, s
 
       // Testina RBM 306 sezionata sopra la barra polimerica
       body += `<rect class="machine-sub" x="152" y="64" width="152" height="148" rx="14"/>`;
-      body += `<rect x="186" y="76" width="84" height="22" rx="5" fill="var(--cp-danger)" fill-opacity=".26" stroke="var(--cp-danger)"/>`;
+      body += `<rect x="166" y="76" width="124" height="22" rx="5" fill="var(--cp-danger)" fill-opacity=".26" stroke="var(--cp-danger)"/>`;
       body += `<text class="svg-label svg-temp" x="228" y="91" font-size="10.8" text-anchor="middle">PTC 230 V · 2,5 W</text>`;
       body += `<rect x="160" y="122" width="20" height="24" rx="3" fill="var(--cp-surface)" stroke="var(--cp-border-strong)"/>`;
       body += `<rect x="163" y="125" width="14" height="9" rx="2" fill="var(--cp-danger)"/>`;
@@ -840,21 +840,19 @@ export function renderComponentCutaway(machineId, modeIdx = 0, activePart = 0, s
 
     // Cassa orizzontale da controsoffitto RNW 411
     body += `<rect class="machine-card" x="78" y="48" width="724" height="310" rx="18"/>`;
-    body += `<text class="svg-label svg-title" x="440" y="74" font-size="14.5" text-anchor="middle">RDZ RNW 411 · Unità Orizzontale Controsoffitto (${isInt ? '300 m³/h · Integrazione' : '200 m³/h · Ricircolo'})</text>`;
 
     // Flusso ARIA da sinistra (ripresa 26 °C 65% UR) a destra (mandata bocchette)
     const airOutTone = isInt ? 'link' : (isIso ? 'success' : 'warning');
     body += pipe([[16, 188], [864, 188]], 'warning', airOutTone, { kind: 'air', speed: isInt ? 78 : 50, marker: true });
-    body += `<text class="svg-label svg-temp" x="52" y="152" font-size="12" text-anchor="middle">Ripresa</text>`;
-    body += `<text class="svg-label svg-temp" x="52" y="168" font-size="11.5" text-anchor="middle">26° · 65%</text>`;
-    body += `<text class="svg-label svg-temp" x="832" y="152" font-size="12" text-anchor="middle">${isInt ? 'Aria ~19 °C' : (isIso ? 'Aria ~26 °C' : 'Solo vent.')}</text>`;
-    body += `<text class="svg-label svg-temp" x="832" y="168" font-size="11.5" text-anchor="middle">${compOn ? '~38% UR' : '65% UR'}</text>`;
+    body += `<text class="svg-label svg-temp" x="41" y="152" font-size="12" text-anchor="middle">Ripresa</text>`;
+    body += `<text class="svg-label svg-temp" x="41" y="168" font-size="11.5" text-anchor="middle">26° · 65%</text>`;
+    body += `<text class="svg-label svg-temp" x="842" y="152" font-size="12" text-anchor="middle">${isInt ? 'Aria ~19 °C' : (isIso ? 'Aria ~26 °C' : 'Solo vent.')}</text>`;
+    body += `<text class="svg-label svg-temp" x="842" y="168" font-size="11.5" text-anchor="middle">${compOn ? '~38% UR' : '65% UR'}</text>`;
 
     // 1) Filtro aria + Batteria acqua Pre-trattamento (2 ranghi)
     body += `<rect class="plate-pack" x="104" y="108" width="24" height="160" rx="5"/>`;
     body += `<text class="svg-label svg-sub" x="116" y="98" font-size="10.5" text-anchor="middle">Filtro</text>`;
     body += `<rect class="plate-pack" x="158" y="108" width="48" height="160" rx="7"/>`;
-    body += `<text class="svg-label svg-temp" x="182" y="98" font-size="11" text-anchor="middle">Pre H₂O</text>`;
 
     // 2) Evaporatore frigorifero + Vaschetta gocce condensa
     body += `<rect x="256" y="108" width="56" height="160" rx="7" fill="var(--cp-${isDefrost ? 'warning' : 'link'})" fill-opacity=".22" stroke="var(--cp-${compOn ? 'link' : 'border-strong'})" stroke-width="2"/>`;
@@ -879,7 +877,6 @@ export function renderComponentCutaway(machineId, modeIdx = 0, activePart = 0, s
 
     // 4) Batteria acqua Post-trattamento / Integrazione + Ventilatore centrifugo
     body += `<rect class="plate-pack" x="498" y="108" width="52" height="160" rx="7"/>`;
-    body += `<text class="svg-label svg-temp" x="524" y="98" font-size="11" text-anchor="middle">Post H₂O</text>`;
     body += `<circle class="machine-card" cx="654" cy="188" r="48"/>`;
     body += impeller(654, 188, 34, fanRpm);
     body += `<text class="svg-label svg-temp" x="654" y="254" font-size="11.5" text-anchor="middle">${isInt ? 'Tap 2 · 300 m³/h' : 'Tap 5 · 200 m³/h'}</text>`;
@@ -892,6 +889,11 @@ export function renderComponentCutaway(machineId, modeIdx = 0, activePart = 0, s
     body += pipe([[182, 54], [524, 54], [524, 120], [540, 120], [540, 164], [508, 164], [508, 208], [540, 208], [540, 252], [524, 252], [524, 396], [182, 396]],
       wTone, 'warning', { thin: true, animated: isInt, dim: !isInt, exchangeIdx: [2, 9] });
     body += `<text class="svg-label svg-temp" x="358" y="34" font-size="12" text-anchor="middle">${isWarmWater ? '⚠ Acqua 25,5 °C (>24 °C: blocco comp.!)' : (isInt ? 'Acqua ~15 °C · 2650 W tot.' : 'Acqua ~15 °C · ~240 l/h (1350 W)')}</text>`;
+
+    // Titolo ed etichette dopo i tubi, con alone, per restare leggibili dove l'acqua li attraversa
+    body += `<text class="svg-label svg-title" x="440" y="74" font-size="14.5" text-anchor="middle" style="paint-order:stroke;stroke:var(--cp-surface);stroke-width:6px;stroke-linejoin:round">RDZ RNW 411 · Unità Orizzontale Controsoffitto (${isInt ? '300 m³/h · Integrazione' : '200 m³/h · Ricircolo'})</text>`;
+    body += `<text class="svg-label svg-temp" x="182" y="98" font-size="11" text-anchor="middle" style="paint-order:stroke;stroke:var(--cp-surface);stroke-width:6px;stroke-linejoin:round">Pre H₂O</text>`;
+    body += `<text class="svg-label svg-temp" x="524" y="98" font-size="11" text-anchor="middle" style="paint-order:stroke;stroke:var(--cp-surface);stroke-width:6px;stroke-linejoin:round">Post H₂O</text>`;
 
     // 5) Scarico condensa Ø14 con Sifone ad U verso PP32
     body += pipe([[284, 296], [284, 418], [326, 418], [326, 386], [368, 386], [368, 426], [568, 426]], 'link', 'link', { kind: 'condensate', animated: compOn || isDefrost, dim: !compOn && !isDefrost });
@@ -935,7 +937,7 @@ export function renderComponentCutaway(machineId, modeIdx = 0, activePart = 0, s
     body += `<text class="svg-label svg-sub" x="158" y="334" font-size="11" text-anchor="middle">Contatti puliti da PLC</text>`;
 
     // 3) Sonde NTC S1-S4 in alto a destra (Giallo acqua, Verde evaporatore)
-    body += `<rect x="524" y="68" width="166" height="54" rx="7" fill="var(--cp-success)" fill-opacity=".22" stroke="var(--cp-success)" stroke-width="1.8"/>`;
+    body += `<rect x="512" y="68" width="190" height="54" rx="7" fill="var(--cp-success)" fill-opacity=".22" stroke="var(--cp-success)" stroke-width="1.8"/>`;
     body += `<text class="svg-label svg-temp" x="607" y="90" font-size="11" text-anchor="middle">NTC Acqua (Giallo): ${isFault ? '25,5 °C!' : '15,0 °C'}</text>`;
     body += `<text class="svg-label svg-temp" x="607" y="109" font-size="11" text-anchor="middle">NTC Evap. (Verde): ${isFault ? 'Allarme' : '6,5 °C OK'}</text>`;
 
@@ -948,7 +950,7 @@ export function renderComponentCutaway(machineId, modeIdx = 0, activePart = 0, s
     body += `<text class="svg-label svg-sub" x="658" y="190" font-size="10.5" text-anchor="middle">${isInt ? 'Tap 2' : 'Tap 5'}</text>`;
 
     // Autotrasformatore a 6 prese sotto la scheda
-    body += `<rect class="machine-card" x="454" y="334" width="268" height="96" rx="14"/>`;
+    body += `<rect class="machine-card" x="454" y="334" width="268" height="108" rx="14"/>`;
     body += `<text class="svg-label svg-title" x="588" y="358" font-size="13" text-anchor="middle">Autotrasformatore Ventilatore (Prese 1–6)</text>`;
     for (let t = 1; t <= 6; t++) {
       const tx = 482 + (t - 1) * 42;
@@ -956,7 +958,8 @@ export function renderComponentCutaway(machineId, modeIdx = 0, activePart = 0, s
       body += `<rect x="${tx - 13}" y="374" width="26" height="24" rx="4" fill="var(--cp-${sel ? 'accent' : 'surface-soft'})" stroke="var(--cp-border-strong)"/>`;
       body += `<text class="svg-label" x="${tx}" y="390" font-size="11" font-weight="700" style="fill:var(--cp-${sel ? 'accent-fg' : 'text'})" text-anchor="middle">${t}</text>`;
     }
-    body += `<text class="svg-label svg-temp" x="588" y="418" font-size="11" text-anchor="middle">Tap 5 (rosso) = 200 m³/h · Tap 2 (nero) = 300 m³/h · C = 3,5 µF</text>`;
+    body += `<text class="svg-label svg-temp" x="588" y="415" font-size="9.4" text-anchor="middle">Tap 5 (rosso) = 200 m³/h · Tap 2 (nero) = 300 m³/h</text>`;
+    body += `<text class="svg-label svg-sub" x="588" y="431" font-size="10" text-anchor="middle">Condensatore C = 3,5 µF</text>`;
     body += pipe([[658, 204], [658, 334]], 'danger', 'danger', { kind: 'power', thin: true });
     body += pipe([[722, 382], [818, 382]], 'success', 'success', { kind: 'power', thin: true, marker: true });
     body += impeller(834, 382, 22, isInt ? 2.8 : 1.7);
@@ -973,7 +976,7 @@ export function renderComponentCutaway(machineId, modeIdx = 0, activePart = 0, s
     body += `<text class="svg-label svg-sub" x="445" y="198" font-size="10" text-anchor="middle">${isFault ? 'L.G rapido / Allarme M' : 'L.G fisso: Comp. ON'}</text>`;
 
     focus += organBox(0, 188, 64, 168, 72) + organBox(1, 188, 212, 252, 70) +
-      organBox(2, 518, 62, 178, 66) + organBox(3, 448, 140, 280, 296) + organBox(4, 372, 132, 146, 80);
+      organBox(2, 508, 62, 198, 66) + organBox(3, 448, 140, 280, 308) + organBox(4, 372, 132, 146, 80);
     pins += pin(0, 180, 134) + pin(1, 180, 246) + pin(2, 706, 95) + pin(3, 738, 344) + pin(4, 445, 118);
   }
 
@@ -1090,8 +1093,8 @@ export function renderComponentCutaway(machineId, modeIdx = 0, activePart = 0, s
     body += `<text class="svg-label svg-temp" x="654" y="296" font-size="11.5" text-anchor="middle">Reg. 1023 = Punto di Rugiada calcolato</text>`;
 
     // Dorsali CAN e RS-485 in basso verso i due PLC
-    body += pipe([[231, 334], [231, 418], [440, 418]], 'accent', 'accent', { kind: 'bus', animated: !isModbus, marker: true });
-    body += pipe([[654, 334], [654, 418], [468, 418]], 'link', 'link', { kind: 'bus', animated: true, marker: true });
+    body += pipe([[231, 334], [231, 418], [372, 418]], 'accent', 'accent', { kind: 'bus', animated: !isModbus, marker: true });
+    body += pipe([[654, 334], [654, 418], [536, 418]], 'link', 'link', { kind: 'bus', animated: true, marker: true });
     body += badge(454, 418, 'PLC P13 + PLC P14', 'accent', 156);
 
     focus += organBox(0, 56, 56, 350, 232) + organBox(1, 56, 288, 350, 52) +

@@ -69,7 +69,8 @@ export function renderRoomView(stepKey, ctx) {
       dots += jDot(x0, ySup, active ? supT : 'border-strong');
       dots += jDot(x0 + 34, yRet, active ? retT : 'border-strong');
     }
-    nodes += `<g style="pointer-events:none"><rect x="${(x0 + x1) / 2 - 66}" y="${ySup + 60}" width="132" height="20" rx="5" fill="var(--cp-surface)" stroke="var(--cp-border)" stroke-width="1"/><text class="svg-label svg-temp" x="${(x0 + x1) / 2}" y="${ySup + 74}" font-size="10" text-anchor="middle">${esc(label)}</text></g>`;
+    const labelW = Math.max(132, label.length * 6.6 + 16);
+    nodes += `<g style="pointer-events:none"><rect x="${(x0 + x1) / 2 - labelW / 2}" y="${ySup + 60}" width="${labelW}" height="20" rx="5" fill="var(--cp-surface)" stroke="var(--cp-border)" stroke-width="1"/><text class="svg-label svg-temp" x="${(x0 + x1) / 2}" y="${ySup + 74}" font-size="10" text-anchor="middle">${esc(label)}</text></g>`;
   };
 
   // Disegna scaldasalviette elettrico autonomo IRSAP Ares nei bagni
@@ -241,6 +242,7 @@ export function renderRoomView(stepKey, ctx) {
     zones += `<g><rect x="1292" y="242" width="206" height="320" rx="8" fill="var(--cp-bg-elevated)" stroke="var(--cp-border-strong)" stroke-width="2"/>` +
       `<rect x="1304" y="254" width="88" height="296" rx="4" fill="var(--cp-surface)" stroke="var(--cp-link)" stroke-width="1.4" fill-opacity=".65"/>` +
       `<rect x="1398" y="254" width="88" height="296" rx="4" fill="var(--cp-surface)" stroke="var(--cp-link)" stroke-width="1.4" fill-opacity=".65"/>` +
+      `<rect x="1334" y="383" width="122" height="64" rx="7" fill="var(--cp-surface)" stroke="var(--cp-border)"/>` +
       `<text class="svg-label svg-sub" x="1395" y="400" font-size="11" text-anchor="middle">Porta-finestra</text>` +
       `<text class="svg-label svg-temp" x="1395" y="418" font-size="10.4" text-anchor="middle">245 × 240 cm</text>` +
       `<text class="svg-label svg-sub" x="1395" y="438" font-size="10" text-anchor="middle">→ Balcone Esterno</text></g>`;
@@ -277,7 +279,7 @@ export function renderRoomView(stepKey, ctx) {
 
     // ALTO: Controsoffitto h. 2,40 m con Botola aperta sul Deumidificatore RDZ RNW 411 (#1 P13)
     zones += `<rect class="zone-box" x="40" y="48" width="1480" height="316" rx="16"/>`;
-    zones += `<text class="zone-caption" x="780" y="74" text-anchor="middle">A Soffitto (h. 2,40 m) · Botola d'Ispezione Aperta su Deumidificatore RDZ RNW 411 (#1 P13)</text>`;
+    zones += `<text class="zone-caption" x="780" y="${single ? 67 : 74}" text-anchor="middle">A Soffitto (h. 2,40 m) · Botola d'Ispezione Aperta su Deumidificatore RDZ RNW 411 (#1 P13)</text>`;
 
     // Circuito chiuso acqua refrigerata Cavedio ⇄ RNW 411 + Circuiti chiusi aria Sala e Camera 1 + Condensa al sifone PP32
     nodes += portBox(56, 102, 164, 108, 'cavedio', '⇄ Cavedio 13.2', 'Acqua 20×15 (~14/19°)', 'MOD TECH');
@@ -412,7 +414,7 @@ export function renderRoomView(stepKey, ctx) {
     p13Heads.forEach((hd, i) => {
       const hx = cX + 264 + i * 138;
       // Cavetto bianco ad arco della testina 230V NC
-      colInner += `<path d="M${hx} ${yBarTop - 54} Q${hx + 22} ${cY + 68} ${hx + 34} ${cY + 42}" fill="none" stroke="var(--cp-border-strong)" stroke-width="2"/>`;
+      colInner += `<path d="M${hx} ${yBarTop - 54} Q${hx + 16} ${cY + 78} ${hx + 32} ${cY + 74}" fill="none" stroke="var(--cp-border-strong)" stroke-width="2"/>`;
       // Testina bianca RBM / TECH 230V NC con scritta a pennarello sul fronte
       colInner += `<rect x="${hx - 22}" y="${yBarTop - 54}" width="44" height="38" rx="6" fill="var(--cp-surface)" stroke="var(--cp-${hd.on ? 'accent' : 'border-strong'})" stroke-width="1.8"/>`;
       colInner += `<text class="svg-label svg-title" x="${hx}" y="${yBarTop - 35}" font-size="12" text-anchor="middle">${esc(hd.mark)}</text>`;
@@ -560,6 +562,7 @@ export function renderRoomView(stepKey, ctx) {
     zones += `<g><rect x="1084" y="242" width="396" height="320" rx="8" fill="var(--cp-bg-elevated)" stroke="var(--cp-border-strong)" stroke-width="2"/>` +
       `<rect x="1102" y="256" width="174" height="292" rx="4" fill="var(--cp-surface)" fill-opacity=".65" stroke="var(--cp-link)" stroke-width="1.4"/>` +
       `<rect x="1288" y="256" width="174" height="292" rx="4" fill="var(--cp-surface)" fill-opacity=".65" stroke="var(--cp-link)" stroke-width="1.4"/>` +
+      `<rect x="1172" y="377" width="220" height="52" rx="7" fill="var(--cp-surface)" stroke="var(--cp-border)"/>` +
       `<text class="svg-label svg-title" x="1282" y="396" font-size="12.2" text-anchor="middle">Porta-Finestra 140 × 240 cm</text>` +
       `<text class="svg-label svg-sub" x="1282" y="418" font-size="10.4" text-anchor="middle">Affaccio su Balcone lato Nord</text></g>`;
 
@@ -647,7 +650,7 @@ export function renderRoomView(stepKey, ctx) {
     addFloorLoop('st-1a', 740, 1324, ySup, yRet, true, 'Anello P14-A.2-1a (Studio)', 'st-sup', 'st-ret');
 
     nodes += navDoorBar('piano14', '◀ Torna alla Pianta Piano 14', [
-      { step: 'loc_vano_p14', tags: 'COL14 PLC14 RNW14-1 RNW14-2', label: '⚙ Entra in Vano Tecnico P14 (Collettore 14.2 + 2×RNW) ▸' },
+      { step: 'loc_vano_p14', tags: 'COL14 PLC14 RNW14-1 RNW14-2', label: '⚙ Vano Tecnico P14 (Collettore 14.2 + RNW) ▸' },
       { step: 'loc_sala', tags: 'Z13', label: '▾ Torna giù in Sala P13' },
       { step: 'loc_camera3', tags: 'Z14', label: '🛏 Vai a Camera 3 (P14) ▸' }
     ]);
@@ -671,7 +674,8 @@ export function renderRoomView(stepKey, ctx) {
     zones += `<text class="zone-caption" x="1158" y="74" text-anchor="middle">Controsoffitto Disimpegno P14 (h. 2,40 m) · 2° Stadio RNW 2 (> 61% UR)</text>`;
 
     nodes += portBox(54, 122, 134, 196, 'cavedio', '⇄ Cavedio 26×20', 'Mandata + Ritorno H₂O', 'MOD TECH');
-    pipes += line('vp14-cw-main', [[121, 122], [121, 94], [890, 94], [890, 122]], 'link', 'link', { groupId: 'vp14-cw-s', thin: true, dim: isWinter, marker: rnw2On });
+    pipes += line('vp14-cw-main', [[121, 122], [121, 94], [262, 94]], 'link', 'link', { groupId: 'vp14-cw-s', thin: true, dim: isWinter, marker: false });
+    pipes += line('vp14-cw-2', [[262, 94], [890, 94], [890, 122]], 'link', 'link', { groupId: 'vp14-cw-s', thin: true, dim: !rnw2On, animated: rnw2On, marker: rnw2On });
     pipes += line('vp14-cw-1', [[262, 94], [262, 122]], 'link', 'link', { groupId: 'vp14-cw-s', thin: true, dim: !rnw1On, animated: rnw1On, marker: rnw1On });
     dots += jDot(262, 94, rnw1On ? 'link' : 'border-strong');
 
@@ -714,7 +718,7 @@ export function renderRoomView(stepKey, ctx) {
     );
 
     nodes += drainBox(1338, 328, 166, 40, '💧 Sifone PP32 → scarico', '');
-    pipes += line('vp14-cond', [[1280, 318], [1280, 348], [1338, 348]], 'link', 'link', { kind: 'condensate', dim: isWinter, marker: isSummer });
+    pipes += line('vp14-cond', [[1280, 318], [1280, 348], [1338, 348]], 'link', 'link', { kind: 'condensate', dim: !rnw2On, animated: rnw2On, marker: rnw2On });
 
     // BASSO SX: Scatola arancione da incasso PLC EVCO c-pro 3 P14 (fedele a quattordicesimo-0.jpg!)
     nodes += wrapNode('plc_evco', 1, 'PLC14 CAN MBUS', 'PLC EVCO c-pro 3 Piano 14 (21/28 I/O · Scatola arancione a muro)',
@@ -773,7 +777,7 @@ export function renderRoomView(stepKey, ctx) {
     ];
     p14Heads.forEach((hd, i) => {
       const hx = mX + 148 + i * 132;
-      c14 += `<path d="M${hx} ${yTop14 - 54} Q${hx - 18} ${mY + 66} ${hx - 28} ${mY + 44}" fill="none" stroke="var(--cp-border-strong)" stroke-width="2"/>`;
+      c14 += `<path d="M${hx} ${yTop14 - 54} Q${hx - 16} ${mY + 72} ${hx - 28} ${mY + 66}" fill="none" stroke="var(--cp-border-strong)" stroke-width="2"/>`;
       c14 += `<rect x="${hx - 22}" y="${yTop14 - 54}" width="44" height="38" rx="6" fill="var(--cp-surface)" stroke="var(--cp-${hd.on ? 'accent' : 'border-strong'})" stroke-width="1.8"/>`;
       c14 += `<text class="svg-label svg-sub" x="${hx}" y="${yTop14 - 31}" font-size="9.6" text-anchor="middle">rbm</text>`;
       c14 += `<rect x="${hx - 12}" y="${yTop14 - 16}" width="24" height="5" rx="1.5" fill="var(--cp-warning)"/>`;
@@ -789,7 +793,7 @@ export function renderRoomView(stepKey, ctx) {
       c14 += `<text class="svg-label svg-temp" x="${hx}" y="${yTop14 + 42}" font-size="10" text-anchor="middle">${esc(hd.out)}</text>`;
       c14 += `<text class="svg-label svg-sub" x="${hx}" y="${yTop14 + 56}" font-size="9.4" text-anchor="middle">${esc(hd.sub)}</text>`;
     });
-    c14 += `<text class="svg-label svg-sub" x="${mX + 430}" y="${mY + 74}" font-size="10.2" text-anchor="middle">*Ordine esatto delle 5 testine sul retro valvole P14 da confermare con foto etichette</text>`;
+    c14 += `<text class="svg-label svg-sub" x="${mX + 430}" y="${mY + 52}" font-size="10.2" text-anchor="middle">*Ordine esatto delle 5 testine sul retro valvole P14 da confermare con foto etichette</text>`;
     nodes += wrapNode('collettore_rbm', isWinter ? 0 : 1, 'COL14 Z14', 'Collettore RBM 5 Vie Piano 14 (Cassetta 14.2) · Clicca per spaccato interno', c14);
 
     pipes += line('vp14-plc-heads', [[428, 468], [468, 468]], 'accent', 'accent', { kind: 'power', thin: true, marker: true });
@@ -834,6 +838,7 @@ export function renderRoomView(stepKey, ctx) {
 
     zones += `<g><rect x="1020" y="236" width="468" height="328" rx="10" fill="var(--cp-bg-elevated)" stroke="var(--cp-border-strong)" stroke-width="2"/>` +
       `<rect x="1034" y="248" width="244" height="304" rx="6" fill="var(--cp-surface)" fill-opacity=".62" stroke="var(--cp-link)" stroke-width="1.5"/>` +
+      `<line x1="1194" y1="264" x2="1194" y2="288" stroke="var(--cp-border-strong)" stroke-width="3"/>` +
       `<path d="M1174 288 H1214" stroke="var(--cp-border-strong)" stroke-width="4" stroke-linecap="round"/>` +
       `<text class="svg-label svg-title" x="1156" y="406" font-size="13" text-anchor="middle">Box Doccia 80 × 170 cm</text>` +
       `<text class="svg-label svg-sub" x="1156" y="428" font-size="10.5" text-anchor="middle">(h. 2,70 m)</text>` +
@@ -907,6 +912,7 @@ export function renderRoomView(stepKey, ctx) {
     zones += `<g><rect x="1096" y="242" width="388" height="320" rx="8" fill="var(--cp-bg-elevated)" stroke="var(--cp-border-strong)" stroke-width="2"/>` +
       `<rect x="1116" y="256" width="168" height="292" rx="4" fill="var(--cp-surface)" fill-opacity=".65" stroke="var(--cp-link)" stroke-width="1.4"/>` +
       `<rect x="1296" y="256" width="168" height="292" rx="4" fill="var(--cp-surface)" fill-opacity=".65" stroke="var(--cp-link)" stroke-width="1.4"/>` +
+      `<rect x="1180" y="377" width="220" height="52" rx="7" fill="var(--cp-surface)" stroke="var(--cp-border)"/>` +
       `<text class="svg-label svg-title" x="1290" y="396" font-size="12.2" text-anchor="middle">Porta-Finestra 140×(110+130)</text>` +
       `<text class="svg-label svg-sub" x="1290" y="418" font-size="10.4" text-anchor="middle">Verso Copertura / Terrazza Nord</text></g>`;
 

@@ -4,11 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Impianto Appartamento P13 · P14 — Architettura a Blocchi e Drill-Down</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23b11f4b'/%3E%3Cpath d='M7 9h15a3.5 3.5 0 0 1 0 7H10a3.5 3.5 0 0 0 0 7h15' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
 <script>
   (() => {
     const param = new URLSearchParams(window.location.search).get("scoutTheme");
+    let saved = null;
+    try { saved = localStorage.getItem("site-theme"); } catch {}
     const theme =
-      param || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      param || (["light", "dark"].includes(saved) && saved) || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
     document.documentElement.setAttribute("data-theme", theme);
   })();
 </script>
@@ -118,7 +121,7 @@ svg[data-layer-filter="elec"] .layer-hyd{opacity:.12;pointer-events:none}
 [hidden]{display:none!important}
 html,body{width:100%;height:100%;margin:0;overflow:hidden;--safe-top:env(safe-area-inset-top,0px);--safe-right:env(safe-area-inset-right,0px);--safe-bottom:env(safe-area-inset-bottom,0px);--safe-left:env(safe-area-inset-left,0px);--safe-x-sum:calc(var(--safe-left) + var(--safe-right));--safe-y-sum:calc(var(--safe-top) + var(--safe-bottom))}
 body{height:100dvh;background:var(--cp-bg);color:var(--cp-text);font:15px/1.45 "Segoe UI",Aptos,Calibri,-apple-system,BlinkMacSystemFont,sans-serif;display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:var(--safe-top) 0 var(--safe-bottom) 0;touch-action:manipulation}
-button,select,input{font:inherit;color:var(--cp-text);background:var(--cp-surface);border:1px solid var(--cp-border);border-radius:.625rem;min-height:38px;padding:4px 10px;transition:border-color .15s ease,background .15s ease}
+button,select,input{font:inherit;color:var(--cp-text);background:var(--cp-surface);border:1px solid var(--cp-border);border-radius:.625rem;min-height:38px;padding:4px 10px;transition:border-color .15s ease,background-color .15s ease}
 button{cursor:pointer;white-space:nowrap}
 button:hover:not(:disabled),select:hover{border-color:var(--cp-accent)}
 button[aria-pressed="true"]{background:var(--cp-accent);color:var(--cp-accent-fg);border-color:var(--cp-accent);font-weight:600}
@@ -131,7 +134,20 @@ header{display:flex;align-items:center;gap:5px;padding:5px max(var(--safe-right)
 .stepper button{min-height:32px;padding:2px 8px;border-radius:9px;font-size:12.4px}
 .spacer{flex:1}
 .season-group,.tools-group{display:flex;align-items:center;gap:4px}
-#site-language{min-height:30px;font-size:12px;padding:2px 4px;max-width:92px}
+[lang="it"]{--flag:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 3 2' preserveAspectRatio='none'%3E%3Cpath fill='%23fff' d='M0 0h3v2H0z'/%3E%3Cpath fill='%23009246' d='M0 0h1v2H0z'/%3E%3Cpath fill='%23ce2b37' d='M2 0h1v2H2z'/%3E%3C/svg%3E")}
+[lang="en"]{--flag:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 40' preserveAspectRatio='none'%3E%3Cpath fill='%23012169' d='M0 0h60v40H0z'/%3E%3Cpath stroke='%23fff' stroke-width='8' d='M0 0l60 40M60 0L0 40'/%3E%3Cpath stroke='%23c8102e' stroke-width='3.5' d='M0 0l60 40M60 0L0 40'/%3E%3Cpath stroke='%23fff' stroke-width='14' d='M30 0v40M0 20h60'/%3E%3Cpath stroke='%23c8102e' stroke-width='8' d='M30 0v40M0 20h60'/%3E%3C/svg%3E")}
+[lang="zh-CN"]{--flag:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 20' preserveAspectRatio='none'%3E%3Cpath fill='%23ee1c25' d='M0 0h30v20H0z'/%3E%3Cpath fill='%23ff0' d='M5.00 2.00L6.76 7.43L2.15 4.07L7.85 4.07L3.24 7.43zM9.01 2.59L10.45 0.94L10.26 3.12L9.13 1.24L11.15 2.10zM10.86 4.16L12.83 3.20L11.80 5.13L11.49 2.97L13.02 4.54zM10.89 6.68L13.08 6.61L11.36 7.95L11.96 5.85L12.71 7.91zM9.10 8.28L11.15 9.05L9.04 9.63L10.41 7.92L10.30 10.11z'/%3E%3C/svg%3E")}
+#site-language{min-height:30px;font-size:12px;padding:2px 4px 2px 32px;background:var(--flag) 6px 50%/21px 14px no-repeat var(--cp-surface)}
+@supports (appearance:base-select){
+  #site-language,#site-language::picker(select){appearance:base-select}
+  #site-language{display:inline-flex;align-items:center;gap:4px;padding-right:7px;white-space:nowrap}
+  #site-language::picker-icon{font-size:9px}
+  #site-language::picker(select){margin-top:4px;padding:4px;border:1px solid var(--cp-border);border-radius:10px;background:var(--cp-surface);color:var(--cp-text)}
+  #site-language option{min-height:32px;padding:4px 10px 4px 36px;border-radius:7px;font-size:13px;background:var(--flag) 8px 50%/21px 14px no-repeat}
+  #site-language option::checkmark{display:none}
+  #site-language option:checked{background-color:var(--cp-accent-soft);font-weight:600}
+  #site-language option:hover,#site-language option:focus-visible{background-color:var(--cp-surface-soft)}
+}
 header,.ms-head{overflow-x:auto}
 .season-group button,.tools-group button{min-height:33px;font-size:12.4px;padding:3px 8px}
 .profile-group{display:flex;gap:2px;padding:2px;background:var(--cp-surface-soft);border:1px solid var(--cp-border);border-radius:10px}
@@ -302,9 +318,20 @@ dialog::backdrop{background:var(--cp-overlay)}
 #board-dismiss{position:absolute;top:max(8px,var(--safe-top));right:max(8px,var(--safe-right));min-height:44px}
 body:has(#photo-chapter:not([hidden])) .season-group{display:none}
 @media(max-width:1380px){.brand{display:none}}
+@media(max-width:1540px){
+  header{padding-left:max(var(--safe-left),10px);padding-right:max(var(--safe-right),10px)}
+  .stepper button,.season-group button,.tools-group button,.profile-group a{padding-left:6px;padding-right:6px}
+}
+@media(max-width:1260px){
+  header{gap:4px;padding-left:max(var(--safe-left),8px);padding-right:max(var(--safe-right),8px)}
+  .stepper,.season-group,.tools-group{gap:2px}
+  .stepper button,.season-group button,.tools-group button,.profile-group a{padding:2px 5px;font-size:11.4px}
+}
 @media(max-width:1023px),(max-height:579px){
   header{padding:3px max(var(--safe-right),10px) 3px max(var(--safe-left),10px);gap:4px}
   .stepper button,.season-group button,.tools-group button{min-height:30px;padding:2px 6px;font-size:11.4px}
+  .tools-group{display:contents}
+  #map-lang{order:-1;flex:none}
   main{grid-template-columns:minmax(0,1fr);padding:3px max(var(--safe-right),8px) 3px max(var(--safe-left),8px)}
   #side-guide,#toggle-guide-btn{display:none!important}
   .pz-hud button,.pz-hud select{min-height:25px;padding:1px 6px;font-size:10.8px}
@@ -313,6 +340,10 @@ body:has(#photo-chapter:not([hidden])) .season-group{display:none}
   .hint-text{display:none}
   .ms-body{grid-template-columns:minmax(0,1.25fr) minmax(240px,1fr);gap:8px;padding:4px 10px}
   .sim-grid,.tags-explorer,.port-cols{grid-template-columns:1fr}
+}
+@media(max-width:1023px) and (min-height:580px){
+  header{flex-wrap:wrap;justify-content:center}
+  .spacer{display:none}
 }
 @media(orientation:portrait) and (max-width:820px){
   body{grid-template-rows:auto minmax(0,1fr)}
@@ -838,7 +869,7 @@ const diagramPhrases = new Map([
   ["RCBO BTicino 10 A · 30 mA Tipo A", ["BTicino RCBO 10 A · 30 mA Type A","BTicino RCBO 10 A · 30 mA A型"]],
   ["Fusibile F3.3 (2A gG) → 230 VAC", ["F3.3 fuse (2 A gG) → 230 VAC","F3.3熔断器（2 A gG）→ 230 VAC"]],
   ["Alimenta PLC P13, PLC P14 e testine", ["Powers both PLCs and actuators","为P13、P14 PLC和执行器供电"]],
-  ["F3.1 → Trasf. TR3 (100 VA) → F3.2", ["F3.1 → TR3 transformer (100 VA) → F3.2","F3.1 → TR3变压器（100 VA）→ F3.2"]],
+  ["F3.1 → Trasf. TR3 (100 VA) → F3.2", ["F3.1 → TR3 transf. (100 VA) → F3.2","F3.1 → TR3变压器（100 VA）→ F3.2"]],
   ["Genera 24 V SELV isolati per Sonde 503", ["Isolated 24 V SELV for 503 sensors","为503传感器提供隔离24 V SELV电源"]],
   ["⚙ Spaccato QE-A / TR3", ["⚙ QE-A / TR3 cutaway","⚙ QE-A／TR3剖面图"]],
   ["Partenza Q4 Forza Motrice Deumidificatori · Entra nello spaccato interno", ["Q4 dehumidifier power feed · Open cutaway","Q4除湿机动力馈线 · 打开剖面图"]],
@@ -931,7 +962,7 @@ const diagramPhrases = new Map([
   ["Vista tecnica interattiva loc_sala", ["Interactive living room diagram","客厅交互式示意图"]],
   ["PIANO 13 · Dettaglio Locale: SALA / SOGGIORNO e ANGOLO COTTURA (29,1 m²)", ["FLOOR 13 · LIVING ROOM and KITCHENETTE (29.1 m²)","13层 · 客厅与开放式厨房（29.1 m²）"]],
   ["4 anelli pavimento (OUT 8) · Display EPJgraph CANbus · 2 bocchette aria 300×150 (M220 + M170)", ["4 floor loops (OUT 8) · EPJgraph CANbus display · 2 air outlets 300×150 (M220 + M170)","4个地面回路（OUT 8）· EPJgraph CAN屏 · 2个300×150风口（M220＋M170）"]],
-  ["Apparati Elettrici e Controllo (a parte)", ["Electrical and control equipment (separate)","电气与控制设备（单列）"]],
+  ["Apparati Elettrici e Controllo (a parte)", ["Electrical and controls (separate)","电气与控制设备（单列）"]],
   ["Alimentazione + CANbus", ["Power + CANbus","供电＋CAN总线"]],
   ["QE-A (TR3 24V SELV) alimenta", ["QE-A (TR3 24 V SELV) powers","QE-A（TR3 24 V SELV）供电至"]],
   ["PLC P13 e display EPJgraph", ["the P13 PLC and EPJgraph display","P13 PLC和EPJgraph显示屏"]],
@@ -961,10 +992,10 @@ const diagramPhrases = new Map([
   ["Pannello Touch EVCO EPJgraph in Sala (comando P13 + P14 e sonda Sala) · Entra nello spaccato interno", ["Living-room EVCO EPJgraph touch panel (P13/P14 control and room sensor) · Open cutaway","客厅EVCO EPJgraph触摸屏（控制P13/P14并测量客厅温湿度）· 打开剖面图"]],
   ["DOMO · P13 SALA [CAN]", ["DOMO · P13 LIVING ROOM [CAN]","DOMO · P13客厅 [CAN]"]],
   ["22,4 °C · 46,8%", ["22.4 °C · 46.8%","22.4 °C · 46.8%"]],
-  ["Rugiada 11,7 °C · Anti-cond.", ["Dew point 11.7 °C · Condensation guard","露点11.7 °C · 防结露"]],
+  ["Rugiada 11,7 °C · Anti-cond.", ["Dew point 11.7 °C · Anti-cond.","露点11.7 °C · 防结露"]],
   ["[ Selettore Piano 13 ⇄ Piano 14 ]", ["[ Floor selector: 13 ⇄ 14 ]","[ 楼层选择：13 ⇄ 14 ]"]],
   ["Display Touch EVCO EPJgraph", ["EVCO EPJgraph touch display","EVCO EPJgraph触摸屏"]],
-  ["Unico display casa + Sonda Sala", ["Single home display + living-room sensor","全屋唯一显示屏＋客厅传感器"]],
+  ["Unico display casa + Sonda Sala", ["Single display + living-room sensor","全屋唯一显示屏＋客厅传感器"]],
   ["⇄ RNW 411 P13 · Mandata + Ripresa R300", ["⇄ P13 RNW 411 · Supply + R300 return","⇄ P13 RNW 411 · 送风＋R300回风"]],
   ["Mandata + Ripresa R300", ["Supply + R300 return","送风＋R300回风"]],
   ["Bocchetta M170 (300×150 mm) verso Soggiorno · Clicca per spaccato Deumidificatore RDZ · Entra nello spaccato interno", ["Living-room M170 outlet (300×150 mm) · Open RDZ dehumidifier cutaway","客厅M170风口（300×150 mm）· 打开RDZ除湿机剖面图"]],
@@ -982,10 +1013,10 @@ const diagramPhrases = new Map([
   ["▴ Sali al Piano 14 → Studio / Soppalco", ["▴ Up to floor 14 → Study / mezzanine","▴ 上14层 → 书房／夹层"]],
   ["🔧 Esci sul Pianerottolo → Cavedio 13.2", ["🔧 Out to landing → Shaft 13.2","🔧 前往楼梯平台 → 13.2管井"]],
   ["Spaccato Pavimento Parquet · 4 Anelli Chiusi \"S · S · S · S\" su OUT 8 (Mandata 38,6 °C → Ritorno ~31 °C)", ["Parquet floor section · 4 closed “S · S · S · S” loops on OUT 8 (supply 38.6 °C → return ~31 °C)","木地板剖面 · OUT 8控制4个“S”闭式回路（供水38.6 °C → 回水约31 °C）"]],
-  ["21,5 °C · 44% UR", ["21.5 °C · 44% RH","21.5 °C · 相对湿度44%"]],
+  ["21,5 °C · 44% UR", ["21.5 °C · 44% RH","21.5 °C · 湿度44%"]],
   ["Inverno · Mandata 38,6 °C", ["Winter · Supply 38.6 °C","冬季 · 供水38.6 °C"]],
   ["Inverno: ferma", ["Winter: off","冬季：停运"]],
-  ["25,8 °C · 63% UR", ["25.8 °C · 63% RH","25.8 °C · 相对湿度63%"]],
+  ["25,8 °C · 63% UR", ["25.8 °C · 63% RH","25.8 °C · 湿度63%"]],
   ["Aria fresca ~16 °C", ["Cool air ~16 °C","冷风约16 °C"]],
   ["Vista tecnica interattiva loc_disimpegno_p13", ["Interactive P13 hall diagram","P13过厅交互式示意图"]],
   ["PIANO 13 · Dettaglio Apparati di Piano: Deumidificatore RNW 411 e Collettore RBM 7 Vie", ["FLOOR 13 · Equipment detail: RNW 411 dehumidifier and RBM 7-way manifold","13层 · 设备详图：RNW 411除湿机与RBM 7路分集水器"]],
@@ -1146,7 +1177,7 @@ const diagramPhrases = new Map([
   ["Anello P14-A.2-1b (Soppalco)", ["Loop P14-A.2-1b (mezzanine)","回路P14-A.2-1b（夹层）"]],
   ["Anello P14-A.2-1a (Studio)", ["Loop P14-A.2-1a (study)","回路P14-A.2-1a（书房）"]],
   ["◀ Torna alla Pianta Piano 14", ["◀ Back to floor 14 plan","◀ 返回14层平面图"]],
-  ["⚙ Entra in Vano Tecnico P14 (Collettore 14.2 + 2×RNW) ▸", ["⚙ Enter P14 service room (manifold 14.2 + 2×RNW) ▸","⚙ 进入P14设备间（14.2分集水器＋2台RNW）▸"]],
+  ["⚙ Vano Tecnico P14 (Collettore 14.2 + RNW) ▸", ["⚙ P14 service room (manifold 14.2 + RNW) ▸","⚙ P14设备间（14.2分集水器＋RNW）▸"]],
   ["▾ Torna giù in Sala P13", ["▾ Down to P13 living room","▾ 下楼返回P13客厅"]],
   ["🛏 Vai a Camera 3 (P14) ▸", ["🛏 Go to bedroom 3 (P14) ▸","🛏 前往卧室3（P14）▸"]],
   ["Spaccato Pavimento Parquet Soppalco · 2 Anelli Radianti su Uscita OUT 4 (Mandata 38,6 °C · Setpoint 21,5 °C)", ["Mezzanine parquet section · 2 radiant loops on OUT 4 (supply 38.6 °C · setpoint 21.5 °C)","夹层木地板剖面 · OUT 4控制2路（供水38.6 °C · 室温设定21.5 °C）"]],
@@ -1379,7 +1410,7 @@ const diagramPhrases = new Map([
   ["Aria ~26 °C", ["Air ~26 °C","空气约26 °C"]],
   ["~38% UR", ["~38% RH","湿度约38%"]],
   ["Filtro", ["Filter","过滤器"]],
-  ["Pre H₂O", ["Water pre-coil","水预冷盘管"]],
+  ["Pre H₂O", ["Pre H₂O","水预冷盘管"]],
   ["Evaporat.", ["Evap.","蒸发器"]],
   ["Comp. ON · EEV", ["Comp. ON · EEV","压缩机开 · EEV"]],
   ["Condens.", ["Cond.","冷凝器"]],
@@ -1410,7 +1441,8 @@ const diagramPhrases = new Map([
   ["Relè Fan", ["Fan relay","风机继电器"]],
   ["Tap 5", ["Tap 5","抽头5"]],
   ["Autotrasformatore Ventilatore (Prese 1–6)", ["Fan autotransformer (taps 1–6)","风机自耦变压器（抽头1–6）"]],
-  ["Tap 5 (rosso) = 200 m³/h · Tap 2 (nero) = 300 m³/h · C = 3,5 µF", ["Tap 5 (red) = 200 m³/h · Tap 2 (black) = 300 m³/h · C = 3.5 µF","抽头5（红）=200 m³/h · 抽头2（黑）=300 m³/h · C=3.5 µF"]],
+  ["Tap 5 (rosso) = 200 m³/h · Tap 2 (nero) = 300 m³/h", ["Tap 5 (red) = 200 m³/h · Tap 2 (black) = 300 m³/h","抽头5（红）=200 m³/h · 抽头2（黑）=300 m³/h"]],
+  ["Condensatore C = 3,5 µF", ["Capacitor C = 3.5 µF","电容 C = 3.5 µF"]],
   ["L.G fisso: Comp. ON", ["L.G steady: compressor ON","L.G常亮：压缩机开"]],
   ["Tap 2", ["Tap 2","抽头2"]],
   ["NTC Acqua (Giallo): 25,5 °C!", ["Water NTC (yellow): 25.5 °C!","水温NTC（黄）：25.5 °C！"]],
@@ -1450,7 +1482,7 @@ const diagramPhrases = new Map([
   ["Magnus: 22,4 °C + 46,8% UR ⇒ T_rug ≈ 10,5 °C", ["Magnus: 22.4 °C + 46.8% RH ⇒ dew point ≈10.5 °C","Magnus：22.4 °C＋湿度46.8% ⇒ 露点约10.5 °C"]],
   ["Sbarra Alimentazione Quadro Appartamento QE-A (230 V ~ 50 Hz)", ["QE-A apartment board supply busbar (230 V ~ 50 Hz)","公寓QE-A配电箱供电母排（230 V ~ 50 Hz）"]],
   ["Q3 · Termoreg.", ["Q3 · HVAC control","Q3 · 温控"]],
-  ["RCBO 10A C · 30mA Tipo A", ["RCBO 10 A C · 30 mA Type A","RCBO 10 A C型曲线 · 30 mA A型"]],
+  ["RCBO 10A C · 30mA Tipo A", ["RCBO 10 A C · 30 mA Type A","RCBO 10 A C型 · 30 mA A型"]],
   ["I · ON", ["I · ON","I · 开"]],
   ["230 V → PLC P13/P14 + Testine 230V", ["230 V → P13/P14 PLCs + 230 V actuators","230 V → P13/P14 PLC＋230 V执行器"]],
   ["24 V SELV → 5 Sonde 503", ["24 V SELV → 5 × 503 sensors","24 V SELV → 5个503传感器"]],
@@ -1760,7 +1792,8 @@ function localizeDiagram(svg, lang = 'it') {
       dots += jDot(x0, ySup, active ? supT : 'border-strong');
       dots += jDot(x0 + 34, yRet, active ? retT : 'border-strong');
     }
-    nodes += `<g style="pointer-events:none"><rect x="${(x0 + x1) / 2 - 66}" y="${ySup + 60}" width="132" height="20" rx="5" fill="var(--cp-surface)" stroke="var(--cp-border)" stroke-width="1"/><text class="svg-label svg-temp" x="${(x0 + x1) / 2}" y="${ySup + 74}" font-size="10" text-anchor="middle">${esc(label)}</text></g>`;
+    const labelW = Math.max(132, label.length * 6.6 + 16);
+    nodes += `<g style="pointer-events:none"><rect x="${(x0 + x1) / 2 - labelW / 2}" y="${ySup + 60}" width="${labelW}" height="20" rx="5" fill="var(--cp-surface)" stroke="var(--cp-border)" stroke-width="1"/><text class="svg-label svg-temp" x="${(x0 + x1) / 2}" y="${ySup + 74}" font-size="10" text-anchor="middle">${esc(label)}</text></g>`;
   };
 
   // Disegna scaldasalviette elettrico autonomo IRSAP Ares nei bagni
@@ -1932,6 +1965,7 @@ function localizeDiagram(svg, lang = 'it') {
     zones += `<g><rect x="1292" y="242" width="206" height="320" rx="8" fill="var(--cp-bg-elevated)" stroke="var(--cp-border-strong)" stroke-width="2"/>` +
       `<rect x="1304" y="254" width="88" height="296" rx="4" fill="var(--cp-surface)" stroke="var(--cp-link)" stroke-width="1.4" fill-opacity=".65"/>` +
       `<rect x="1398" y="254" width="88" height="296" rx="4" fill="var(--cp-surface)" stroke="var(--cp-link)" stroke-width="1.4" fill-opacity=".65"/>` +
+      `<rect x="1334" y="383" width="122" height="64" rx="7" fill="var(--cp-surface)" stroke="var(--cp-border)"/>` +
       `<text class="svg-label svg-sub" x="1395" y="400" font-size="11" text-anchor="middle">Porta-finestra</text>` +
       `<text class="svg-label svg-temp" x="1395" y="418" font-size="10.4" text-anchor="middle">245 × 240 cm</text>` +
       `<text class="svg-label svg-sub" x="1395" y="438" font-size="10" text-anchor="middle">→ Balcone Esterno</text></g>`;
@@ -1968,7 +2002,7 @@ function localizeDiagram(svg, lang = 'it') {
 
     // ALTO: Controsoffitto h. 2,40 m con Botola aperta sul Deumidificatore RDZ RNW 411 (#1 P13)
     zones += `<rect class="zone-box" x="40" y="48" width="1480" height="316" rx="16"/>`;
-    zones += `<text class="zone-caption" x="780" y="74" text-anchor="middle">A Soffitto (h. 2,40 m) · Botola d'Ispezione Aperta su Deumidificatore RDZ RNW 411 (#1 P13)</text>`;
+    zones += `<text class="zone-caption" x="780" y="${single ? 67 : 74}" text-anchor="middle">A Soffitto (h. 2,40 m) · Botola d'Ispezione Aperta su Deumidificatore RDZ RNW 411 (#1 P13)</text>`;
 
     // Circuito chiuso acqua refrigerata Cavedio ⇄ RNW 411 + Circuiti chiusi aria Sala e Camera 1 + Condensa al sifone PP32
     nodes += portBox(56, 102, 164, 108, 'cavedio', '⇄ Cavedio 13.2', 'Acqua 20×15 (~14/19°)', 'MOD TECH');
@@ -2103,7 +2137,7 @@ function localizeDiagram(svg, lang = 'it') {
     p13Heads.forEach((hd, i) => {
       const hx = cX + 264 + i * 138;
       // Cavetto bianco ad arco della testina 230V NC
-      colInner += `<path d="M${hx} ${yBarTop - 54} Q${hx + 22} ${cY + 68} ${hx + 34} ${cY + 42}" fill="none" stroke="var(--cp-border-strong)" stroke-width="2"/>`;
+      colInner += `<path d="M${hx} ${yBarTop - 54} Q${hx + 16} ${cY + 78} ${hx + 32} ${cY + 74}" fill="none" stroke="var(--cp-border-strong)" stroke-width="2"/>`;
       // Testina bianca RBM / TECH 230V NC con scritta a pennarello sul fronte
       colInner += `<rect x="${hx - 22}" y="${yBarTop - 54}" width="44" height="38" rx="6" fill="var(--cp-surface)" stroke="var(--cp-${hd.on ? 'accent' : 'border-strong'})" stroke-width="1.8"/>`;
       colInner += `<text class="svg-label svg-title" x="${hx}" y="${yBarTop - 35}" font-size="12" text-anchor="middle">${esc(hd.mark)}</text>`;
@@ -2251,6 +2285,7 @@ function localizeDiagram(svg, lang = 'it') {
     zones += `<g><rect x="1084" y="242" width="396" height="320" rx="8" fill="var(--cp-bg-elevated)" stroke="var(--cp-border-strong)" stroke-width="2"/>` +
       `<rect x="1102" y="256" width="174" height="292" rx="4" fill="var(--cp-surface)" fill-opacity=".65" stroke="var(--cp-link)" stroke-width="1.4"/>` +
       `<rect x="1288" y="256" width="174" height="292" rx="4" fill="var(--cp-surface)" fill-opacity=".65" stroke="var(--cp-link)" stroke-width="1.4"/>` +
+      `<rect x="1172" y="377" width="220" height="52" rx="7" fill="var(--cp-surface)" stroke="var(--cp-border)"/>` +
       `<text class="svg-label svg-title" x="1282" y="396" font-size="12.2" text-anchor="middle">Porta-Finestra 140 × 240 cm</text>` +
       `<text class="svg-label svg-sub" x="1282" y="418" font-size="10.4" text-anchor="middle">Affaccio su Balcone lato Nord</text></g>`;
 
@@ -2338,7 +2373,7 @@ function localizeDiagram(svg, lang = 'it') {
     addFloorLoop('st-1a', 740, 1324, ySup, yRet, true, 'Anello P14-A.2-1a (Studio)', 'st-sup', 'st-ret');
 
     nodes += navDoorBar('piano14', '◀ Torna alla Pianta Piano 14', [
-      { step: 'loc_vano_p14', tags: 'COL14 PLC14 RNW14-1 RNW14-2', label: '⚙ Entra in Vano Tecnico P14 (Collettore 14.2 + 2×RNW) ▸' },
+      { step: 'loc_vano_p14', tags: 'COL14 PLC14 RNW14-1 RNW14-2', label: '⚙ Vano Tecnico P14 (Collettore 14.2 + RNW) ▸' },
       { step: 'loc_sala', tags: 'Z13', label: '▾ Torna giù in Sala P13' },
       { step: 'loc_camera3', tags: 'Z14', label: '🛏 Vai a Camera 3 (P14) ▸' }
     ]);
@@ -2362,7 +2397,8 @@ function localizeDiagram(svg, lang = 'it') {
     zones += `<text class="zone-caption" x="1158" y="74" text-anchor="middle">Controsoffitto Disimpegno P14 (h. 2,40 m) · 2° Stadio RNW 2 (> 61% UR)</text>`;
 
     nodes += portBox(54, 122, 134, 196, 'cavedio', '⇄ Cavedio 26×20', 'Mandata + Ritorno H₂O', 'MOD TECH');
-    pipes += line('vp14-cw-main', [[121, 122], [121, 94], [890, 94], [890, 122]], 'link', 'link', { groupId: 'vp14-cw-s', thin: true, dim: isWinter, marker: rnw2On });
+    pipes += line('vp14-cw-main', [[121, 122], [121, 94], [262, 94]], 'link', 'link', { groupId: 'vp14-cw-s', thin: true, dim: isWinter, marker: false });
+    pipes += line('vp14-cw-2', [[262, 94], [890, 94], [890, 122]], 'link', 'link', { groupId: 'vp14-cw-s', thin: true, dim: !rnw2On, animated: rnw2On, marker: rnw2On });
     pipes += line('vp14-cw-1', [[262, 94], [262, 122]], 'link', 'link', { groupId: 'vp14-cw-s', thin: true, dim: !rnw1On, animated: rnw1On, marker: rnw1On });
     dots += jDot(262, 94, rnw1On ? 'link' : 'border-strong');
 
@@ -2405,7 +2441,7 @@ function localizeDiagram(svg, lang = 'it') {
     );
 
     nodes += drainBox(1338, 328, 166, 40, '💧 Sifone PP32 → scarico', '');
-    pipes += line('vp14-cond', [[1280, 318], [1280, 348], [1338, 348]], 'link', 'link', { kind: 'condensate', dim: isWinter, marker: isSummer });
+    pipes += line('vp14-cond', [[1280, 318], [1280, 348], [1338, 348]], 'link', 'link', { kind: 'condensate', dim: !rnw2On, animated: rnw2On, marker: rnw2On });
 
     // BASSO SX: Scatola arancione da incasso PLC EVCO c-pro 3 P14 (fedele a quattordicesimo-0.jpg!)
     nodes += wrapNode('plc_evco', 1, 'PLC14 CAN MBUS', 'PLC EVCO c-pro 3 Piano 14 (21/28 I/O · Scatola arancione a muro)',
@@ -2464,7 +2500,7 @@ function localizeDiagram(svg, lang = 'it') {
     ];
     p14Heads.forEach((hd, i) => {
       const hx = mX + 148 + i * 132;
-      c14 += `<path d="M${hx} ${yTop14 - 54} Q${hx - 18} ${mY + 66} ${hx - 28} ${mY + 44}" fill="none" stroke="var(--cp-border-strong)" stroke-width="2"/>`;
+      c14 += `<path d="M${hx} ${yTop14 - 54} Q${hx - 16} ${mY + 72} ${hx - 28} ${mY + 66}" fill="none" stroke="var(--cp-border-strong)" stroke-width="2"/>`;
       c14 += `<rect x="${hx - 22}" y="${yTop14 - 54}" width="44" height="38" rx="6" fill="var(--cp-surface)" stroke="var(--cp-${hd.on ? 'accent' : 'border-strong'})" stroke-width="1.8"/>`;
       c14 += `<text class="svg-label svg-sub" x="${hx}" y="${yTop14 - 31}" font-size="9.6" text-anchor="middle">rbm</text>`;
       c14 += `<rect x="${hx - 12}" y="${yTop14 - 16}" width="24" height="5" rx="1.5" fill="var(--cp-warning)"/>`;
@@ -2480,7 +2516,7 @@ function localizeDiagram(svg, lang = 'it') {
       c14 += `<text class="svg-label svg-temp" x="${hx}" y="${yTop14 + 42}" font-size="10" text-anchor="middle">${esc(hd.out)}</text>`;
       c14 += `<text class="svg-label svg-sub" x="${hx}" y="${yTop14 + 56}" font-size="9.4" text-anchor="middle">${esc(hd.sub)}</text>`;
     });
-    c14 += `<text class="svg-label svg-sub" x="${mX + 430}" y="${mY + 74}" font-size="10.2" text-anchor="middle">*Ordine esatto delle 5 testine sul retro valvole P14 da confermare con foto etichette</text>`;
+    c14 += `<text class="svg-label svg-sub" x="${mX + 430}" y="${mY + 52}" font-size="10.2" text-anchor="middle">*Ordine esatto delle 5 testine sul retro valvole P14 da confermare con foto etichette</text>`;
     nodes += wrapNode('collettore_rbm', isWinter ? 0 : 1, 'COL14 Z14', 'Collettore RBM 5 Vie Piano 14 (Cassetta 14.2) · Clicca per spaccato interno', c14);
 
     pipes += line('vp14-plc-heads', [[428, 468], [468, 468]], 'accent', 'accent', { kind: 'power', thin: true, marker: true });
@@ -2525,6 +2561,7 @@ function localizeDiagram(svg, lang = 'it') {
 
     zones += `<g><rect x="1020" y="236" width="468" height="328" rx="10" fill="var(--cp-bg-elevated)" stroke="var(--cp-border-strong)" stroke-width="2"/>` +
       `<rect x="1034" y="248" width="244" height="304" rx="6" fill="var(--cp-surface)" fill-opacity=".62" stroke="var(--cp-link)" stroke-width="1.5"/>` +
+      `<line x1="1194" y1="264" x2="1194" y2="288" stroke="var(--cp-border-strong)" stroke-width="3"/>` +
       `<path d="M1174 288 H1214" stroke="var(--cp-border-strong)" stroke-width="4" stroke-linecap="round"/>` +
       `<text class="svg-label svg-title" x="1156" y="406" font-size="13" text-anchor="middle">Box Doccia 80 × 170 cm</text>` +
       `<text class="svg-label svg-sub" x="1156" y="428" font-size="10.5" text-anchor="middle">(h. 2,70 m)</text>` +
@@ -2598,6 +2635,7 @@ function localizeDiagram(svg, lang = 'it') {
     zones += `<g><rect x="1096" y="242" width="388" height="320" rx="8" fill="var(--cp-bg-elevated)" stroke="var(--cp-border-strong)" stroke-width="2"/>` +
       `<rect x="1116" y="256" width="168" height="292" rx="4" fill="var(--cp-surface)" fill-opacity=".65" stroke="var(--cp-link)" stroke-width="1.4"/>` +
       `<rect x="1296" y="256" width="168" height="292" rx="4" fill="var(--cp-surface)" fill-opacity=".65" stroke="var(--cp-link)" stroke-width="1.4"/>` +
+      `<rect x="1180" y="377" width="220" height="52" rx="7" fill="var(--cp-surface)" stroke="var(--cp-border)"/>` +
       `<text class="svg-label svg-title" x="1290" y="396" font-size="12.2" text-anchor="middle">Porta-Finestra 140×(110+130)</text>` +
       `<text class="svg-label svg-sub" x="1290" y="418" font-size="10.4" text-anchor="middle">Verso Copertura / Terrazza Nord</text></g>`;
 
@@ -2676,7 +2714,7 @@ function localizeDiagram(svg, lang = 'it') {
     ["Bocchetta M160 (300×150 mm, 160 m³/h) sopra porta Camera 1 · Entra nello spaccato interno", "Bocchetta M160 (300×150 mm, 160 m³/h) sopra porta Camera · Entra nello spaccato interno"],
     ["Sonda Camera 1 (Modbus #1 · P13) · Clicca per spaccato interno sonda · Entra nello spaccato interno", "Sonda Camera (Modbus #1) · Clicca per spaccato interno sonda · Entra nello spaccato interno"],
     ["Sonda Camera 1", "Sonda Camera"],
-    ["Modbus #1 · P13", "Modbus #1 · RS-485"],
+    ["Modbus #1 · P13", "Modbus #1"],
     ["⇄ Bus RS-485 PLC P13 · Porta Master A2/B2 (19200)", "⇄ Bus RS-485 PLC · Porta Master A2/B2 (19200)"],
     ["⇄ Bus RS-485 PLC P13", "⇄ Bus RS-485 PLC"],
     ["⇄ Collettore P13 · 2 vie «C1» (OUT 11)", "⇄ Collettore · 2 vie «C1» (OUT 11)"],
@@ -2689,7 +2727,7 @@ function localizeDiagram(svg, lang = 'it') {
     ["⇄ PLC P13", "⇄ PLC"],
     ["Sonda Bagno 1 (Modbus #2 · P13) · Clicca per spaccato interno sonda · Entra nello spaccato interno", "Sonda Bagno (Modbus #2) · Clicca per spaccato interno sonda · Entra nello spaccato interno"],
     ["Sonda Bagno 1", "Sonda Bagno"],
-    ["Modbus #2 · P13", "Modbus #2 · RS-485"],
+    ["Modbus #2 · P13", "Modbus #2"],
     ["⇄ Collettore P13 · Via #5 «B1» (OUT 9)", "⇄ Collettore · Via #5 «B1» (OUT 9)"],
     ["🚪 Esci nel Disimpegno P13 (Collettore + RNW)", "🚪 Esci nel Disimpegno (Collettore + 2 RNW)"],
     ["🛏 Vai a Camera 1 (P13) ▸", "🛏 Vai alla Camera ▸"],
@@ -3569,10 +3607,10 @@ function localizeDiagram(svg, lang = 'it') {
 
     nodes += wrapNode('pompa_taco', 0, 'TACO MOD', 'Circolatore Taco ES2 sulla mandata miscelata ai pannelli',
       `<rect class="machine-card" x="358" y="444" width="196" height="154" rx="14"/>` +
-      `${rotor(394, 496, 19, 1.9)}` +
-      `<text class="svg-label svg-title" x="476" y="478" font-size="13.8" text-anchor="middle">Pompa Taco ES2</text>` +
-      `<text class="svg-label svg-temp" x="476" y="499" font-size="10.8" text-anchor="middle">P13·OUT1 (ritardo 60 s)</text>` +
-      `<text class="svg-label svg-sub" x="476" y="518" font-size="10.2" text-anchor="middle">Mandata ai pannelli P13+P14</text>` +
+      `${rotor(456, 545, 18, 1.9)}` +
+      `<text class="svg-label svg-title" x="456" y="478" font-size="13.8" text-anchor="middle">Pompa Taco ES2</text>` +
+      `<text class="svg-label svg-temp" x="456" y="499" font-size="10.8" text-anchor="middle">P13·OUT1 (ritardo 60 s)</text>` +
+      `<text class="svg-label svg-sub" x="456" y="518" font-size="10.2" text-anchor="middle">Mandata ai pannelli P13+P14</text>` +
       `<text class="svg-label svg-temp" x="456" y="576" font-size="11" style="fill:var(--cp-${supT})" text-anchor="middle">Miscelata · ${isWinter ? '38,6 °C' : '19,0 °C'}</text>`
     );
 
@@ -3594,7 +3632,6 @@ function localizeDiagram(svg, lang = 'it') {
     for (const bp of bottomPorts) {
       zones += `<rect x="${bp.cx - 14}" y="684" width="28" height="36" rx="4" fill="var(--cp-warning)" fill-opacity=".45" stroke="var(--cp-border-strong)" stroke-width="1.4"/>`;
       zones += `<rect x="${bp.cx - 6}" y="688" width="12" height="34" rx="4" fill="var(--cp-danger)"/>`;
-      zones += `<rect x="${bp.cx + 22}" y="668" width="26" height="54" rx="3" fill="var(--cp-surface)" stroke="var(--cp-border)" stroke-width="1"/>`;
       nodes += wrapDrill(bp.target, 'MOD', `${bp.num} — ${bp.dest}`,
         `<rect class="drill-frame" x="${bp.cx - 102}" y="744" width="204" height="72" rx="11"/>` +
         `<text class="svg-label svg-title" x="${bp.cx}" y="766" font-size="11.6" text-anchor="middle">${esc(bp.num)}</text>` +
@@ -4523,7 +4560,7 @@ function localizeDiagram(svg, lang = 'it') {
 
     focus += organBox(0, 270, 34, 574, 52) + organBox(1, 72, 48, 88, 392) + organBox(2, 204, 80, 96, 268) +
       organBox(3, 74, 370, 442, 72) + organBox(4, 608, 314, 238, 126);
-    pins += pin(0, 412, 56) + pin(1, 78, 152) + pin(2, 198, 212) + pin(3, 528, 392) + pin(4, 650, 344);
+    pins += pin(0, 412, 56) + pin(1, 78, 152) + pin(2, 198, 212) + pin(3, 528, 392) + pin(4, 608, 374);
   }
 
   // 2. Regolazione primaria: la coibentazione non consente uno spaccato del corpo.
@@ -4619,7 +4656,7 @@ function localizeDiagram(svg, lang = 'it') {
       `<text class="svg-label svg-temp" x="414" y="213" font-size="11" text-anchor="middle">Magnete N · Rotore PM</text>` +
       `<rect x="342" y="238" width="144" height="34" rx="6" fill="var(--cp-link)" fill-opacity=".28" stroke="var(--cp-link)" stroke-width="1.6"/>` +
       `<text class="svg-label svg-temp" x="414" y="259" font-size="11" text-anchor="middle">Magnete S · Bagnato</text></g>`;
-    body += `<text class="svg-label svg-sub" x="423" y="376" font-size="11.2" text-anchor="middle">Camicia ermetica senza tenuta meccanica: l'acqua lubrifica i cuscinetti ceramici</text>`;
+    body += `<text class="svg-label svg-sub" x="446" y="380" font-size="11.2" text-anchor="middle">Camicia ermetica senza tenuta meccanica: l'acqua lubrifica i cuscinetti ceramici</text>`;
 
     // Scatola elettronica Inverter a destra con selettore curva e LED
     body += `<rect class="machine-card" x="576" y="106" width="266" height="252" rx="18"/>`;
@@ -4673,7 +4710,7 @@ function localizeDiagram(svg, lang = 'it') {
     // Pastiglia PTC + Capsula cera + Molla di chiusura 110 N
     body += `<rect x="${cx - 44}" y="66" width="88" height="22" rx="5" fill="var(--cp-${open ? 'danger' : 'surface-soft'})" fill-opacity="${open ? '.28' : '1'}" stroke="var(--cp-${open ? 'danger' : 'border-strong'})" stroke-width="1.6"/>`;
     body += `<text class="svg-label svg-temp" x="${cx}" y="81" font-size="10.8" text-anchor="middle">${open ? 'PTC 230V CALDO' : 'PTC 0V FREDDO'}</text>`;
-    body += `<rect x="${cx - 34}" y="${96 - Math.round(indLift * 0.4)}" width="68" height="44" rx="8" fill="${cBrass}" stroke="${cBrassDark}" stroke-width="1.6"/>`;
+    body += `<rect x="${cx - 39}" y="${96 - Math.round(indLift * 0.4)}" width="78" height="44" rx="8" fill="${cBrass}" stroke="${cBrassDark}" stroke-width="1.6"/>`;
     body += `<text class="svg-label svg-title" x="${cx}" y="${122 - Math.round(indLift * 0.4)}" font-size="11" text-anchor="middle">${open ? 'Cera dilatata' : 'Cera fredda'}</text>`;
     body += `<path d="M${cx - 56} 138l12 7l-12 7l12 7l-12 7M${cx + 56} 138l-12 7l12 7l-12 7l12 7" fill="none" stroke="var(--cp-border-strong)" stroke-width="2.2"/>`;
     body += `<rect x="${cx - 54}" y="182" width="108" height="18" rx="4" fill="var(--cp-text)"/>`;
@@ -4730,7 +4767,7 @@ function localizeDiagram(svg, lang = 'it') {
     body += `<rect class="machine-sub" x="356" y="268" width="104" height="38" rx="7"/>`;
     body += `<circle cx="384" cy="287" r="10" fill="none" stroke="var(--cp-accent)" stroke-width="2.4"/>`;
     body += `<circle cx="432" cy="287" r="10" fill="none" stroke="var(--cp-accent)" stroke-width="2.4"/>`;
-    body += `<text class="svg-label svg-temp" x="278" y="291" font-size="10.8" text-anchor="middle">2 Bobine L1/L2</text>`;
+    body += `<text class="svg-label svg-temp" x="250" y="291" font-size="10.8" text-anchor="middle">2 Bobine L1/L2</text>`;
 
     // Unità elettronica integratore Apator ELF 2
     body += `<rect class="machine-card" x="260" y="130" width="320" height="122" rx="42"/>`;
@@ -4764,14 +4801,14 @@ function localizeDiagram(svg, lang = 'it') {
       body += `<rect x="148" y="138" width="576" height="32" rx="6" fill="var(--cp-text)" fill-opacity=".86"/>`;
       body += `<rect x="102" y="134" width="44" height="40" rx="6" fill="var(--cp-surface-soft)" stroke="var(--cp-border-strong)" stroke-width="2"/>`;
       body += `<rect x="108" y="114" width="32" height="14" rx="4" fill="var(--cp-link)"/>`;
-      body += `<text class="svg-label svg-temp" x="80" y="158" font-size="11.5" text-anchor="middle">RITORNO</text>`;
+      body += `<text class="svg-label svg-temp" x="78" y="140" font-size="11.5" text-anchor="middle">RITORNO</text>`;
       body += pipe([[102, 154], [22, 154]], isSummer ? 'warning' : 'link', isSummer ? 'warning' : 'link', { thin: true, marker: true });
 
       // BARRA INFERIORE = MANDATA (Valvola ROSSA a sinistra + 7 flussometri trasparenti sopra!)
       body += `<rect x="148" y="328" width="576" height="32" rx="6" fill="var(--cp-text)" fill-opacity=".86"/>`;
       body += `<rect x="102" y="324" width="44" height="40" rx="6" fill="var(--cp-surface-soft)" stroke="var(--cp-border-strong)" stroke-width="2"/>`;
       body += `<rect x="108" y="304" width="32" height="14" rx="4" fill="var(--cp-danger)"/>`;
-      body += `<text class="svg-label svg-temp" x="80" y="348" font-size="11.5" text-anchor="middle">MANDATA</text>`;
+      body += `<text class="svg-label svg-temp" x="78" y="330" font-size="11.5" text-anchor="middle">MANDATA</text>`;
       body += pipe([[22, 344], [102, 344]], isSummer ? 'link' : 'danger', isSummer ? 'link' : 'danger', { thin: true, marker: true });
 
       // Gruppi sfiato aria + scarico a destra
@@ -4813,7 +4850,7 @@ function localizeDiagram(svg, lang = 'it') {
 
       focus += organBox(0, 96, 260, 634, 108) + organBox(1, 96, 128, 634, 52) +
         organBox(2, 162, 56, 540, 76) + organBox(3, 722, 104, 42, 278) + organBox(4, 158, 366, 548, 74);
-      pins += pin(0, 124, 382) + pin(1, 124, 192) + pin(2, 152, 88) + pin(3, 742, 240) + pin(4, 440, 418);
+      pins += pin(0, 124, 382) + pin(1, 124, 192) + pin(2, 152, 88) + pin(3, 742, 212) + pin(4, 440, 418);
     } else {
       // Modo 3: Sezione interna completa di Barra Ritorno + Testina RBM 306 (sx) e Barra Mandata + Flussometro 0–4 L/min (dx)
       body += `<rect class="machine-card" x="34" y="22" width="388" height="416" rx="16"/>`;
@@ -4821,7 +4858,7 @@ function localizeDiagram(svg, lang = 'it') {
 
       // Testina RBM 306 sezionata sopra la barra polimerica
       body += `<rect class="machine-sub" x="152" y="64" width="152" height="148" rx="14"/>`;
-      body += `<rect x="186" y="76" width="84" height="22" rx="5" fill="var(--cp-danger)" fill-opacity=".26" stroke="var(--cp-danger)"/>`;
+      body += `<rect x="166" y="76" width="124" height="22" rx="5" fill="var(--cp-danger)" fill-opacity=".26" stroke="var(--cp-danger)"/>`;
       body += `<text class="svg-label svg-temp" x="228" y="91" font-size="10.8" text-anchor="middle">PTC 230 V · 2,5 W</text>`;
       body += `<rect x="160" y="122" width="20" height="24" rx="3" fill="var(--cp-surface)" stroke="var(--cp-border-strong)"/>`;
       body += `<rect x="163" y="125" width="14" height="9" rx="2" fill="var(--cp-danger)"/>`;
@@ -4946,21 +4983,19 @@ function localizeDiagram(svg, lang = 'it') {
 
     // Cassa orizzontale da controsoffitto RNW 411
     body += `<rect class="machine-card" x="78" y="48" width="724" height="310" rx="18"/>`;
-    body += `<text class="svg-label svg-title" x="440" y="74" font-size="14.5" text-anchor="middle">RDZ RNW 411 · Unità Orizzontale Controsoffitto (${isInt ? '300 m³/h · Integrazione' : '200 m³/h · Ricircolo'})</text>`;
 
     // Flusso ARIA da sinistra (ripresa 26 °C 65% UR) a destra (mandata bocchette)
     const airOutTone = isInt ? 'link' : (isIso ? 'success' : 'warning');
     body += pipe([[16, 188], [864, 188]], 'warning', airOutTone, { kind: 'air', speed: isInt ? 78 : 50, marker: true });
-    body += `<text class="svg-label svg-temp" x="52" y="152" font-size="12" text-anchor="middle">Ripresa</text>`;
-    body += `<text class="svg-label svg-temp" x="52" y="168" font-size="11.5" text-anchor="middle">26° · 65%</text>`;
-    body += `<text class="svg-label svg-temp" x="832" y="152" font-size="12" text-anchor="middle">${isInt ? 'Aria ~19 °C' : (isIso ? 'Aria ~26 °C' : 'Solo vent.')}</text>`;
-    body += `<text class="svg-label svg-temp" x="832" y="168" font-size="11.5" text-anchor="middle">${compOn ? '~38% UR' : '65% UR'}</text>`;
+    body += `<text class="svg-label svg-temp" x="41" y="152" font-size="12" text-anchor="middle">Ripresa</text>`;
+    body += `<text class="svg-label svg-temp" x="41" y="168" font-size="11.5" text-anchor="middle">26° · 65%</text>`;
+    body += `<text class="svg-label svg-temp" x="842" y="152" font-size="12" text-anchor="middle">${isInt ? 'Aria ~19 °C' : (isIso ? 'Aria ~26 °C' : 'Solo vent.')}</text>`;
+    body += `<text class="svg-label svg-temp" x="842" y="168" font-size="11.5" text-anchor="middle">${compOn ? '~38% UR' : '65% UR'}</text>`;
 
     // 1) Filtro aria + Batteria acqua Pre-trattamento (2 ranghi)
     body += `<rect class="plate-pack" x="104" y="108" width="24" height="160" rx="5"/>`;
     body += `<text class="svg-label svg-sub" x="116" y="98" font-size="10.5" text-anchor="middle">Filtro</text>`;
     body += `<rect class="plate-pack" x="158" y="108" width="48" height="160" rx="7"/>`;
-    body += `<text class="svg-label svg-temp" x="182" y="98" font-size="11" text-anchor="middle">Pre H₂O</text>`;
 
     // 2) Evaporatore frigorifero + Vaschetta gocce condensa
     body += `<rect x="256" y="108" width="56" height="160" rx="7" fill="var(--cp-${isDefrost ? 'warning' : 'link'})" fill-opacity=".22" stroke="var(--cp-${compOn ? 'link' : 'border-strong'})" stroke-width="2"/>`;
@@ -4985,7 +5020,6 @@ function localizeDiagram(svg, lang = 'it') {
 
     // 4) Batteria acqua Post-trattamento / Integrazione + Ventilatore centrifugo
     body += `<rect class="plate-pack" x="498" y="108" width="52" height="160" rx="7"/>`;
-    body += `<text class="svg-label svg-temp" x="524" y="98" font-size="11" text-anchor="middle">Post H₂O</text>`;
     body += `<circle class="machine-card" cx="654" cy="188" r="48"/>`;
     body += impeller(654, 188, 34, fanRpm);
     body += `<text class="svg-label svg-temp" x="654" y="254" font-size="11.5" text-anchor="middle">${isInt ? 'Tap 2 · 300 m³/h' : 'Tap 5 · 200 m³/h'}</text>`;
@@ -4998,6 +5032,11 @@ function localizeDiagram(svg, lang = 'it') {
     body += pipe([[182, 54], [524, 54], [524, 120], [540, 120], [540, 164], [508, 164], [508, 208], [540, 208], [540, 252], [524, 252], [524, 396], [182, 396]],
       wTone, 'warning', { thin: true, animated: isInt, dim: !isInt, exchangeIdx: [2, 9] });
     body += `<text class="svg-label svg-temp" x="358" y="34" font-size="12" text-anchor="middle">${isWarmWater ? '⚠ Acqua 25,5 °C (>24 °C: blocco comp.!)' : (isInt ? 'Acqua ~15 °C · 2650 W tot.' : 'Acqua ~15 °C · ~240 l/h (1350 W)')}</text>`;
+
+    // Titolo ed etichette dopo i tubi, con alone, per restare leggibili dove l'acqua li attraversa
+    body += `<text class="svg-label svg-title" x="440" y="74" font-size="14.5" text-anchor="middle" style="paint-order:stroke;stroke:var(--cp-surface);stroke-width:6px;stroke-linejoin:round">RDZ RNW 411 · Unità Orizzontale Controsoffitto (${isInt ? '300 m³/h · Integrazione' : '200 m³/h · Ricircolo'})</text>`;
+    body += `<text class="svg-label svg-temp" x="182" y="98" font-size="11" text-anchor="middle" style="paint-order:stroke;stroke:var(--cp-surface);stroke-width:6px;stroke-linejoin:round">Pre H₂O</text>`;
+    body += `<text class="svg-label svg-temp" x="524" y="98" font-size="11" text-anchor="middle" style="paint-order:stroke;stroke:var(--cp-surface);stroke-width:6px;stroke-linejoin:round">Post H₂O</text>`;
 
     // 5) Scarico condensa Ø14 con Sifone ad U verso PP32
     body += pipe([[284, 296], [284, 418], [326, 418], [326, 386], [368, 386], [368, 426], [568, 426]], 'link', 'link', { kind: 'condensate', animated: compOn || isDefrost, dim: !compOn && !isDefrost });
@@ -5041,7 +5080,7 @@ function localizeDiagram(svg, lang = 'it') {
     body += `<text class="svg-label svg-sub" x="158" y="334" font-size="11" text-anchor="middle">Contatti puliti da PLC</text>`;
 
     // 3) Sonde NTC S1-S4 in alto a destra (Giallo acqua, Verde evaporatore)
-    body += `<rect x="524" y="68" width="166" height="54" rx="7" fill="var(--cp-success)" fill-opacity=".22" stroke="var(--cp-success)" stroke-width="1.8"/>`;
+    body += `<rect x="512" y="68" width="190" height="54" rx="7" fill="var(--cp-success)" fill-opacity=".22" stroke="var(--cp-success)" stroke-width="1.8"/>`;
     body += `<text class="svg-label svg-temp" x="607" y="90" font-size="11" text-anchor="middle">NTC Acqua (Giallo): ${isFault ? '25,5 °C!' : '15,0 °C'}</text>`;
     body += `<text class="svg-label svg-temp" x="607" y="109" font-size="11" text-anchor="middle">NTC Evap. (Verde): ${isFault ? 'Allarme' : '6,5 °C OK'}</text>`;
 
@@ -5054,7 +5093,7 @@ function localizeDiagram(svg, lang = 'it') {
     body += `<text class="svg-label svg-sub" x="658" y="190" font-size="10.5" text-anchor="middle">${isInt ? 'Tap 2' : 'Tap 5'}</text>`;
 
     // Autotrasformatore a 6 prese sotto la scheda
-    body += `<rect class="machine-card" x="454" y="334" width="268" height="96" rx="14"/>`;
+    body += `<rect class="machine-card" x="454" y="334" width="268" height="108" rx="14"/>`;
     body += `<text class="svg-label svg-title" x="588" y="358" font-size="13" text-anchor="middle">Autotrasformatore Ventilatore (Prese 1–6)</text>`;
     for (let t = 1; t <= 6; t++) {
       const tx = 482 + (t - 1) * 42;
@@ -5062,7 +5101,8 @@ function localizeDiagram(svg, lang = 'it') {
       body += `<rect x="${tx - 13}" y="374" width="26" height="24" rx="4" fill="var(--cp-${sel ? 'accent' : 'surface-soft'})" stroke="var(--cp-border-strong)"/>`;
       body += `<text class="svg-label" x="${tx}" y="390" font-size="11" font-weight="700" style="fill:var(--cp-${sel ? 'accent-fg' : 'text'})" text-anchor="middle">${t}</text>`;
     }
-    body += `<text class="svg-label svg-temp" x="588" y="418" font-size="11" text-anchor="middle">Tap 5 (rosso) = 200 m³/h · Tap 2 (nero) = 300 m³/h · C = 3,5 µF</text>`;
+    body += `<text class="svg-label svg-temp" x="588" y="415" font-size="9.4" text-anchor="middle">Tap 5 (rosso) = 200 m³/h · Tap 2 (nero) = 300 m³/h</text>`;
+    body += `<text class="svg-label svg-sub" x="588" y="431" font-size="10" text-anchor="middle">Condensatore C = 3,5 µF</text>`;
     body += pipe([[658, 204], [658, 334]], 'danger', 'danger', { kind: 'power', thin: true });
     body += pipe([[722, 382], [818, 382]], 'success', 'success', { kind: 'power', thin: true, marker: true });
     body += impeller(834, 382, 22, isInt ? 2.8 : 1.7);
@@ -5079,7 +5119,7 @@ function localizeDiagram(svg, lang = 'it') {
     body += `<text class="svg-label svg-sub" x="445" y="198" font-size="10" text-anchor="middle">${isFault ? 'L.G rapido / Allarme M' : 'L.G fisso: Comp. ON'}</text>`;
 
     focus += organBox(0, 188, 64, 168, 72) + organBox(1, 188, 212, 252, 70) +
-      organBox(2, 518, 62, 178, 66) + organBox(3, 448, 140, 280, 296) + organBox(4, 372, 132, 146, 80);
+      organBox(2, 508, 62, 198, 66) + organBox(3, 448, 140, 280, 308) + organBox(4, 372, 132, 146, 80);
     pins += pin(0, 180, 134) + pin(1, 180, 246) + pin(2, 706, 95) + pin(3, 738, 344) + pin(4, 445, 118);
   }
 
@@ -5196,8 +5236,8 @@ function localizeDiagram(svg, lang = 'it') {
     body += `<text class="svg-label svg-temp" x="654" y="296" font-size="11.5" text-anchor="middle">Reg. 1023 = Punto di Rugiada calcolato</text>`;
 
     // Dorsali CAN e RS-485 in basso verso i due PLC
-    body += pipe([[231, 334], [231, 418], [440, 418]], 'accent', 'accent', { kind: 'bus', animated: !isModbus, marker: true });
-    body += pipe([[654, 334], [654, 418], [468, 418]], 'link', 'link', { kind: 'bus', animated: true, marker: true });
+    body += pipe([[231, 334], [231, 418], [372, 418]], 'accent', 'accent', { kind: 'bus', animated: !isModbus, marker: true });
+    body += pipe([[654, 334], [654, 418], [536, 418]], 'link', 'link', { kind: 'bus', animated: true, marker: true });
     body += badge(454, 418, 'PLC P13 + PLC P14', 'accent', 156);
 
     focus += organBox(0, 56, 56, 350, 232) + organBox(1, 56, 288, 350, 52) +
@@ -5670,7 +5710,9 @@ function localizeDiagram(svg, lang = 'it') {
   }
   function placeLanguageSelector() {
     const slot = $($('photo-dialog').open ? 'photo-lang' : $('popup').open ? 'popup-lang' : state.activeMachine && !portraitNotice.matches ? 'machine-lang' : 'map-lang');
-    if ($('site-language').parentElement !== slot) slot.append($('site-language'));
+    if ($('site-language').parentElement === slot) return;
+    slot.append($('site-language'));
+    if (slot.id === 'map-lang') fitHeader();
   }
   const MACRO_STEPS = PROFILE === 'single'
     ? ['insieme', 'cavedio', 'piano', 'controllo']
@@ -5723,20 +5765,44 @@ function localizeDiagram(svg, lang = 'it') {
   let opener = null;
   let suppressClickUntil = 0;
 
-  function goToStepById(stepId, pushHist = true) {
+  function saveHistory(method, entry, hash = '') {
+    try {
+      if (location.protocol.startsWith('http')) {
+        history[method]({ stepIdx: state.step, ...entry }, '', location.pathname + location.search + hash);
+      }
+    } catch {}
+  }
+
+  function restoreHistory(entry) {
+    const step = CONTENT.steps[entry?.stepIdx] ? entry.stepIdx : 0;
+    if (step !== state.step) state.highlightTag = null;
+    state.step = step;
+    state.board = location.hash === '#foto' ? (photoBoards[entry?.board] ? entry.board : 'flow') : null;
+    const machine = CONTENT.machines[entry?.machineSite] ? entry.machineSite : null;
+    if (machine && machine !== state.activeMachine) {
+      state.machineMode = 0;
+      state.machinePart = 0;
+      state.msTab = 'organs';
+    }
+    state.activeMachine = machine;
+    if (!machine) $('ms-canvas').replaceChildren();
+    render();
+  }
+
+  function goToStepById(stepId, method = 'pushState') {
     const idx = CONTENT.steps.findIndex(s => s.id === stepId);
     if (idx < 0) return;
     state.step = idx;
     state.board = null;
+    state.activeMachine = null;
     state.highlightTag = null;
-    if (pushHist) {
-      try {
-        if (window.location.protocol.startsWith('http')) {
-          history.pushState({ stepIdx: idx }, '', location.pathname + location.search);
-        }
-      } catch {}
-    }
+    saveHistory(method);
     render();
+  }
+
+  function moveStep(delta) {
+    const next = CONTENT.steps[state.step + delta];
+    if (next) goToStepById(next.id, 'replaceState');
   }
 
   function activeCam() {
@@ -5870,11 +5936,12 @@ function localizeDiagram(svg, lang = 'it') {
       on => {
         $('chapter-tab').textContent = `📷 ${on ? '' : `${MACRO_STEPS.length + 1} · `}${tr('photos')}`;
         for (let i = 0; i < MACRO_STEPS.length; i++) $(`step-tab-${i}`).textContent = on ? U.stepTabsCompact[i] : U.stepTabs[i];
-      }
+      },
+      on => { if (on) for (const id of ['sim-btn', 'tags-btn']) $(id).textContent = $(id).textContent.split(' ')[0]; }
     ];
     const fits = () => header.scrollWidth <= header.clientWidth + 1 &&
       $('theme-btn').getBoundingClientRect().right <= header.getBoundingClientRect().right + 1;
-    groups.forEach(apply => apply(compact));
+    groups.forEach((apply, i) => apply(compact && i < groups.length - 1));
     for (const apply of groups) {
       if (fits()) break;
       apply(true);
@@ -5931,6 +5998,7 @@ function localizeDiagram(svg, lang = 'it') {
       $(id).title = label;
       $(id).setAttribute('aria-label', label);
     }
+    placeLanguageSelector();
     fitHeader();
 
     $('main-layout').classList.toggle('map-expanded', state.mapExpanded);
@@ -5980,7 +6048,6 @@ function localizeDiagram(svg, lang = 'it') {
 
     $('machine-site').hidden = !state.activeMachine;
     $('pz-hud').hidden = Boolean(state.activeMachine);
-    placeLanguageSelector();
     if (state.activeMachine) renderMachineSite();
     else animator.refresh($('viewport'));
     if ($('popup').open) renderModal();
@@ -6078,22 +6145,17 @@ function localizeDiagram(svg, lang = 'it') {
     state.machineMode = modeIdx;
     state.machinePart = 0;
     state.msTab = 'organs';
-    try {
-      if (window.location.protocol.startsWith('http') && !history.state?.machineSite) {
-        history.pushState({ machineSite: mId }, '');
-      }
-    } catch {}
+    state.board = null;
+    saveHistory(history.state?.machineSite ? 'replaceState' : 'pushState', { machineSite: mId });
     render();
     $('ms-to-map').focus({ preventScroll: true });
   }
 
-  function closeMachineToMap(fromPop = false) {
+  function closeMachineToMap() {
     if (!state.activeMachine) return;
     state.activeMachine = null;
     $('ms-canvas').replaceChildren();
-    if (!fromPop) {
-      try { if (history.state?.machineSite) history.back(); } catch {}
-    }
+    if (history.state?.machineSite) history.back();
     render();
     if (opener?.isConnected) opener.focus({ preventScroll: true });
   }
@@ -6127,7 +6189,7 @@ function localizeDiagram(svg, lang = 'it') {
 
     // RDZ On-board protection check (water <= 23/24 °C)
     const waterTooWarm = !isWin && s.tWaterIn > 24.0;
-    const p14OnlyCoolWarning = !isWin && (rnw14_1Deum || rnw14_2Deum) && !rnw13Deum;
+    const p14OnlyCoolWarning = !isWin && (rnw14_1Deum || rnw14_2Deum) && !rnw13Deum && !rnw13Int;
 
     const p13Ports = [
       [1, tr('taco'), anyRadOn],
@@ -6184,7 +6246,7 @@ function localizeDiagram(svg, lang = 'it') {
         `<div class="port-item${on ? ' on' : ''}"><span>OUT${num} · ${esc(label)}</span><span class="port-state">${tr(on ? 'closed' : 'open')}</span></div>`).join('')}</div>`;
 
     return experimentLinks() + `<div class="preset-bar">` +
-      CONTENT.simulatorPresets.map(pr => `<button type="button" data-sim-preset="${esc(pr.id)}">${esc(pr.label)}</button>`).join('') +
+      CONTENT.simulatorPresets.map(pr => `<button type="button" data-sim-preset="${esc(pr.id)}" aria-pressed="${Object.keys(pr).every(k => k === 'label' || pr[k] === s[k])}">${esc(pr.label)}</button>`).join('') +
       `</div><div class="sim-grid">` +
       `<div class="sim-controls">` +
       `<div class="cat-bar"><button type="button" data-sim-season="winter" aria-pressed="${isWin}">${tr('winter')}</button><button type="button" data-sim-season="summer" aria-pressed="${!isWin}">${tr('summer')}</button></div>` +
@@ -6353,7 +6415,7 @@ function localizeDiagram(svg, lang = 'it') {
     }
     const drillEl = e.target.closest('[data-drill-step]');
     if (drillEl) {
-      goToStepById(drillEl.dataset.drillStep, true);
+      goToStepById(drillEl.dataset.drillStep);
       $('side-guide').scrollTop = 0;
       return;
     }
@@ -6389,7 +6451,6 @@ function localizeDiagram(svg, lang = 'it') {
     }
     const openTag = e.target.closest('[data-open-tag]');
     if (openTag) {
-      if (state.activeMachine) closeMachineToMap();
       state.tagCat = 'all';
       state.selectedTag = openTag.dataset.openTag;
       openModal('tags', openTag);
@@ -6404,11 +6465,10 @@ function localizeDiagram(svg, lang = 'it') {
       const code = locBtn.dataset.locateTag;
       const targetStep = CONTENT.tags[code]?.step || 'cavedio';
       if (targetStep === 'controllo' && ['QE-A','TR3'].includes(code)) $('with-power').checked = true;
-      const idx = CONTENT.steps.findIndex(s => s.id === targetStep);
-      state.step = idx >= 0 ? idx : 1;
-      state.highlightTag = code;
       $('popup').close();
-      render();
+      goToStepById(targetStep);
+      state.highlightTag = code;
+      highlightSvgByTag(code);
       focusHighlightedOnMap();
       return;
     }
@@ -6430,9 +6490,12 @@ function localizeDiagram(svg, lang = 'it') {
     const rng = e.target.closest('input[data-sim-key]');
     if (rng && state.modalKind === 'sim') {
       state.sim[rng.dataset.simKey] = Number(rng.value);
-      renderModal();
-      const restored = $('popup-body').querySelector(`input[data-sim-key="${rng.dataset.simKey}"]`);
-      if (restored) restored.focus({ preventScroll: true });
+      // Replacing the slider itself would interrupt the drag in progress.
+      const next = document.createElement('div');
+      next.innerHTML = renderSimulatorBody();
+      for (const part of ['.preset-bar', '.sim-outputs', `label[for="${rng.id}"]`]) {
+        $('popup-body').querySelector(part).replaceWith(next.querySelector(part));
+      }
     }
   });
 
@@ -6445,6 +6508,7 @@ function localizeDiagram(svg, lang = 'it') {
   });
 
   document.addEventListener('keydown', e => {
+    if (e.ctrlKey || e.altKey || e.metaKey) return;
     if ($('photo-dialog').open) {
       const photos = CONTENT.machines[state.activeMachine]?.photos || [];
       if (e.key === 'ArrowRight' && photos.length > 1) {
@@ -6473,7 +6537,7 @@ function localizeDiagram(svg, lang = 'it') {
     }
     if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('g[data-drill-step]')) {
       e.preventDefault();
-      goToStepById(e.target.dataset.drillStep, true);
+      goToStepById(e.target.dataset.drillStep);
       return;
     }
     if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('g[data-open-machine]')) {
@@ -6497,11 +6561,11 @@ function localizeDiagram(svg, lang = 'it') {
         if (e.key === 'Escape' && state.step > 0) {
           e.preventDefault();
           const parentId = CONTENT.steps[state.step]?.parentStep || 'insieme';
-          goToStepById(parentId, true);
+          goToStepById(parentId);
           return;
         }
-        if (e.key === 'ArrowRight' && state.step < CONTENT.steps.length - 1) { state.step++; state.highlightTag = null; render(); }
-        if (e.key === 'ArrowLeft' && state.step > 0) { state.step--; state.highlightTag = null; render(); }
+        if (e.key === 'ArrowRight') moveStep(1);
+        if (e.key === 'ArrowLeft') moveStep(-1);
         if (e.key === '+' || e.key === '=') { e.preventDefault(); zoomAroundPoint(1.25); }
         if (e.key === '-' || e.key === '_') { e.preventDefault(); zoomAroundPoint(1 / 1.25); }
         if (e.key === '0') {
@@ -6516,9 +6580,7 @@ function localizeDiagram(svg, lang = 'it') {
   function showBoard(board) {
     const entering = !state.board;
     state.board = board;
-    if (location.protocol.startsWith('http')) {
-      history[entering ? 'pushState' : 'replaceState']({ stepIdx: state.step, board }, '', '#foto');
-    }
+    saveHistory(entering ? 'pushState' : 'replaceState', { board }, '#foto');
     render();
     if (entering) $('gallery-title').focus();
   }
@@ -6556,13 +6618,13 @@ function localizeDiagram(svg, lang = 'it') {
   });
   for (let i = 0; i < MACRO_STEPS.length; i++) {
     $(`step-tab-${i}`).addEventListener('click', () => {
-      goToStepById(MACRO_STEPS[i], true);
+      goToStepById(MACRO_STEPS[i]);
       $('side-guide').scrollTop = 0;
     });
   }
   $('sg-back-overview').addEventListener('click', () => {
     const parentId = CONTENT.steps[state.step]?.parentStep || 'insieme';
-    goToStepById(parentId, true);
+    goToStepById(parentId);
     $('side-guide').scrollTop = 0;
   });
   $('toggle-guide-btn').addEventListener('click', () => { state.mapExpanded = !state.mapExpanded; render(); });
@@ -6646,6 +6708,10 @@ function localizeDiagram(svg, lang = 'it') {
       if (pointers.size === 0) {
         dragStart = null;
         vp.classList.remove('is-panning');
+      } else if (pointers.size === 1) {
+        const [p] = pointers.values();
+        const c = activeCam();
+        dragStart = { ...p, camX: c.x, camY: c.y, moved: true };
       }
     };
     window.addEventListener('pointerup', endPointer);
@@ -6663,15 +6729,17 @@ function localizeDiagram(svg, lang = 'it') {
   const toggleTheme = () => {
     const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
     document.documentElement.setAttribute('data-theme', next);
+    try { localStorage.setItem('site-theme', next); } catch {}
   };
   $('theme-btn').addEventListener('click', toggleTheme);
   $('ms-theme').addEventListener('click', toggleTheme);
 
-  $('ms-to-map').addEventListener('click', () => closeMachineToMap(false));
+  $('ms-to-map').addEventListener('click', closeMachineToMap);
   $('ms-select').addEventListener('change', e => {
     state.activeMachine = e.target.value;
     state.machineMode = 0;
     state.machinePart = 0;
+    saveHistory('replaceState', { machineSite: state.activeMachine });
     renderMachineSite();
   });
 
@@ -6727,18 +6795,8 @@ function localizeDiagram(svg, lang = 'it') {
   });
 
   window.addEventListener('popstate', e => {
-    if ($('board-viewer').open) $('board-viewer').close();
-    if (state.activeMachine) { closeMachineToMap(true); return; }
-    state.board = location.hash === '#foto' ? e.state?.board || 'flow' : null;
-    if (typeof e.state?.stepIdx === 'number') {
-      state.step = e.state.stepIdx;
-      state.highlightTag = null;
-      render();
-    } else {
-      state.step = 0;
-      state.highlightTag = null;
-      render();
-    }
+    for (const id of ['board-viewer', 'photo-dialog', 'popup']) if ($(id).open) $(id).close();
+    restoreHistory(e.state);
   });
   window.matchMedia('(max-width: 1260px)').addEventListener('change', render);
   window.addEventListener('resize', fitHeader);
@@ -6755,7 +6813,7 @@ function localizeDiagram(svg, lang = 'it') {
     render();
   });
   applyLanguage();
-  render();
+  restoreHistory(history.state);
 })();
 </script>
 </body>

@@ -844,10 +844,16 @@ set('collettore_rbm.whereInHome', L(
   '📍 走廊墙内嵌一个镀锌金属箱：下方为带红色阀和透明流量计的供水集管；上方为带蓝色阀和白色「△rbm」执行器的回水集管；蓝管通往地板。'
 ));
 set('collettore_rbm.modes.0.label', L('1 · Apertura Zona (es. Sala OUT8 → 4 testine)', '1 · Zone opening (living room: OUT8 → four heads)', '1 · 分区开启（客厅：OUT8 → 四个阀头）'));
+set('collettore_rbm.modes.1.label', L('2 · Estate con Blocco Bagno (OUT9 OFF)', '2 · Summer bathroom lockout (OUT9 off)', '2 · 卫生间夏季闭锁（OUT9 断开）'));
 set('collettore_rbm.modes.1.summary', L(
   "In raffrescamento estivo Domo inibisce l'uscita del Bagno (OUT9): la relativa testina resta fredda e chiusa (0 L/min), mentre aprono solo Sala e Camera.",
   'Domo disables the bathroom output OUT9 in cooling. Its head stays cold and closed (0 L/min); only the living room and bedroom may open.',
   '制冷时 Domo 禁用卫生间输出 OUT9；其阀头不发热并关闭（0 L/min）。仅客厅和卧室可开启。'
+));
+set('collettore_rbm.parts.0.desc', L(
+  "La MANDATA è la barra INFERIORE, al contrario di molti schemi didattici: l'acqua spinta dalla pompa attraversa i misuratori trasparenti trascinando verso il basso l'indicatore rosso contro una molla tarata; ruotando la ghiera bianca si bilancia la portata di ciascun anello.",
+  'Supply is the lower rail. Flow through the clear meters pushes the red indicator down against a calibrated spring. A white ring balances each loop.',
+  '供水为下排集管。水流克服标定弹簧，使透明管内红色指示片下移；白色调节环用于各路平衡。'
 ));
 set('collettore_rbm.parts.4.name', L('Ripartizione dei 7 circuiti sulle 3 uscite', 'Allocation of the 7 loops to the 3 outputs', '7 个回路在 3 路输出上的分配'));
 set('collettore_rbm.parts.4.desc', L(
@@ -924,6 +930,7 @@ set('plc_evco.modes.0.summary', L(
   '上部双排 NO1–NO14：OUT1 水泵（60 秒）、2 冷水阀、3 RNW1 除湿、4 RNW2 除湿、5 RNW2 补充、8 客厅四阀头、9 卫生间一阀头、10 RNW1 补充、11 卧室两阀头。A1/B1 为从站 62。'
 ));
 drop('plc_evco.modes.1');
+set('plc_evco.modes.2.label', L('2 · Algoritmi Firmware Domo (Inverno vs Estate)', '2 · Domo firmware logic (winter / summer)', '2 · Domo 固件逻辑（冬／夏）'));
 set('plc_evco.modes.2.summary', L(
   'Combina fasce orarie dei gruppi (Giorno/Notte/Ferie), isteresi 1 °C sulle stanze, curva climatica invernale 42→30 °C, taglio estivo del bagno, limite anticondensa da rugiada e doppio consenso indipendente (UR + Temp) verso i 2 RNW.',
   'Combines day/night/holiday schedules, 1 °C zone hysteresis, a 42→30 °C winter curve, summer bathroom lockout, dew-point protection and independent RH/temperature requests for the two RNW units.',
@@ -972,6 +979,7 @@ set('pannello_epj_sonde.whereInHome', L(
   '📍 The living room has the blue-backlit EPJgraph on the wall. The bedroom and bathroom have a vented black module in a BTicino Living Now plate.',
   '📍 客厅墙上为蓝色背光 EPJgraph。卧室和卫生间在 BTicino Living Now 面板内装有带通风孔的黑色模块。'
 ));
+set('pannello_epj_sonde.modes.0.label', L('1 · Pannello EPJgraph su CANbus', '1 · EPJgraph on CAN', '1 · CAN 上的 EPJgraph'));
 set('pannello_epj_sonde.modes.0.summary', L(
   "Il display grafico in Sala (nodo CAN 99) si collega via CAN+/CAN- al PLC: mostra l'interfaccia completa dell'impianto e invia sempre T e UR della Sala.",
   'The living-room display (CAN node 99) links to the PLC via CAN+/CAN−. It shows the full system interface and keeps reporting living-room temperature/RH.',

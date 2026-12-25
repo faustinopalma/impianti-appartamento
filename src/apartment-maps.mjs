@@ -572,10 +572,10 @@ export function renderApartmentMap(stepKey, season = 'summer', prefix = 'map', p
 
     nodes += wrapNode('pompa_taco', 0, 'TACO MOD', 'Circolatore Taco ES2 sulla mandata miscelata ai pannelli',
       `<rect class="machine-card" x="358" y="444" width="196" height="154" rx="14"/>` +
-      `${rotor(394, 496, 19, 1.9)}` +
-      `<text class="svg-label svg-title" x="476" y="478" font-size="13.8" text-anchor="middle">Pompa Taco ES2</text>` +
-      `<text class="svg-label svg-temp" x="476" y="499" font-size="10.8" text-anchor="middle">P13·OUT1 (ritardo 60 s)</text>` +
-      `<text class="svg-label svg-sub" x="476" y="518" font-size="10.2" text-anchor="middle">Mandata ai pannelli P13+P14</text>` +
+      `${rotor(456, 545, 18, 1.9)}` +
+      `<text class="svg-label svg-title" x="456" y="478" font-size="13.8" text-anchor="middle">Pompa Taco ES2</text>` +
+      `<text class="svg-label svg-temp" x="456" y="499" font-size="10.8" text-anchor="middle">P13·OUT1 (ritardo 60 s)</text>` +
+      `<text class="svg-label svg-sub" x="456" y="518" font-size="10.2" text-anchor="middle">Mandata ai pannelli P13+P14</text>` +
       `<text class="svg-label svg-temp" x="456" y="576" font-size="11" style="fill:var(--cp-${supT})" text-anchor="middle">Miscelata · ${isWinter ? '38,6 °C' : '19,0 °C'}</text>`
     );
 
@@ -597,7 +597,6 @@ export function renderApartmentMap(stepKey, season = 'summer', prefix = 'map', p
     for (const bp of bottomPorts) {
       zones += `<rect x="${bp.cx - 14}" y="684" width="28" height="36" rx="4" fill="var(--cp-warning)" fill-opacity=".45" stroke="var(--cp-border-strong)" stroke-width="1.4"/>`;
       zones += `<rect x="${bp.cx - 6}" y="688" width="12" height="34" rx="4" fill="var(--cp-danger)"/>`;
-      zones += `<rect x="${bp.cx + 22}" y="668" width="26" height="54" rx="3" fill="var(--cp-surface)" stroke="var(--cp-border)" stroke-width="1"/>`;
       nodes += wrapDrill(bp.target, 'MOD', `${bp.num} — ${bp.dest}`,
         `<rect class="drill-frame" x="${bp.cx - 102}" y="744" width="204" height="72" rx="11"/>` +
         `<text class="svg-label svg-title" x="${bp.cx}" y="766" font-size="11.6" text-anchor="middle">${esc(bp.num)}</text>` +

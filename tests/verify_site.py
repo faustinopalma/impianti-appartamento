@@ -1,4 +1,7 @@
+import functools
+import http.server
 import sys
+import threading
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
@@ -242,6 +245,80 @@ def check_single_atlas(page, browser):
     page.set_viewport_size({'width': 780, 'height': 390})
     assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth + 1')
     page.set_viewport_size({'width': 1440, 'height': 900})
+
+
+def check_http_behaviour(browser):
+    """Bandiere, cronologia, tema e cursori: servono via http perché la cronologia non è attiva su file://."""
+    class Quiet(http.server.SimpleHTTPRequestHandler):
+        def log_message(self, *args): pass
+
+    server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Quiet, directory=str(ROOT / 'docs')))
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    root = f'http://127.0.0.1:{server.server_port}/'
+    heading = lambda page: page.locator('#step-heading').inner_text()
+    for path in ['', 'interna/']:
+        context = browser.new_context(viewport={'width': 1024, 'height': 768})
+        def fresh():
+            page = context.new_page()
+            page.goto(root + path)
+            return page
+
+        page = fresh()
+        flags = set()
+        for lang in ['it', 'en', 'zh-CN']:
+            page.select_option('#site-language', lang)
+            page.wait_for_function("getComputedStyle(document.querySelector('#site-language')).backgroundImage.startsWith('url(')")
+            flag = page.locator('#site-language').evaluate('el => getComputedStyle(el).backgroundImage')
+            assert flag.startswith('url('), (path, lang, flag)
+            flags.add(flag)
+            assert page.evaluate("""() => [...document.querySelectorAll('header button, header a, header select')]
+                .filter(el => el.offsetWidth).every(el => { const r = el.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth + 1; })"""), (path, lang, 'testata fuori schermo')
+        assert len(flags) == 3, (path, flags)
+        page.set_viewport_size({'width': 900, 'height': 800})
+        page.wait_for_function("(() => { const h = document.querySelector('header'); return h.scrollWidth <= h.clientWidth + 1; })()")
+        page.select_option('#site-language', 'it')
+
+        page.locator('#sim-btn').click()
+        slider = page.locator('#slider-p13Temp')
+        slider.scroll_into_view_if_needed()
+        box, start = slider.bounding_box(), float(slider.input_value())
+        x, y = box['x'] + 8 + (box['width'] - 16) * (start - 18) / 14, box['y'] + box['height'] / 2
+        page.mouse.move(x, y)
+        page.mouse.down()
+        page.mouse.move(x - 60, y, steps=10)
+        page.mouse.up()
+        expected = max(18, start - 60 / (box['width'] - 16) * 14)
+        assert abs(float(slider.input_value()) - expected) < .6, (path, start, slider.input_value(), expected)
+        page.close()
+
+        page = fresh()
+        page.locator('#step-tab-1').click()
+        view = heading(page)
+        page.locator('#sg-drill [data-open-machine]').first.click()
+        page.go_back()
+        page.locator('#machine-site').wait_for(state='hidden')
+        assert heading(page) == view, (path, heading(page))
+        page.go_forward()
+        page.locator('#machine-site').wait_for(state='visible')
+        page.reload()
+        page.locator('#machine-site').wait_for(state='visible')
+        page.locator('#ms-to-map').click()
+        page.locator('#machine-site').wait_for(state='hidden')
+        assert heading(page) == view, (path, heading(page))
+        page.close()
+
+        page = fresh()
+        page.locator('#chapter-tab').click()
+        page.locator('#tags-btn').click()
+        page.locator('[data-locate-tag]').click()
+        page.locator('#viewport').wait_for(state='visible')
+        page.locator('#theme-btn').click()
+        theme = page.evaluate('document.documentElement.dataset.theme')
+        page.locator('#profile-single' if path else '#profile-attico').click()
+        page.wait_for_load_state()
+        assert page.evaluate('document.documentElement.dataset.theme') == theme, path
+        context.close()
+    server.shutdown()
 
 
 def main():
@@ -550,7 +627,7 @@ def main():
         page.locator('#board-to-map').click()
         assert page.locator('#orientation').is_visible()
         page.set_viewport_size({'width': 1440, 'height': 900})
-        assert page.locator('#chapter-tab').inner_text() == '📷 6 · Foto'
+        page.wait_for_function("document.querySelector('#chapter-tab').innerText === '📷 6 · Foto'")
         for kind in ['collettore', 'plc']:
             for floor in [13, 14]:
                 board = f'{kind}-p{floor}'
@@ -563,6 +640,7 @@ def main():
                 page.locator('#board-to-map').click()
                 assert page.locator(f'#viewport svg[data-diagram="piano{floor}"]').is_visible()
 
+        check_http_behaviour(browser)
         assert not errors, f'Errori JS rilevati: {errors}'
         print('VERIFICA COMPLETA MS EDGE SUPERATA: 5 Viste Drill-Down (Insieme, Cavedio, P13, P14, Controllo), 12 spaccati interni, 0 incroci e 0 sovrapposizioni OK!', flush=True)
         page.close()
