@@ -1,6 +1,7 @@
 # Guida agli impianti degli appartamenti
 
 - **Applicazione interattiva pubblicata (GitHub Pages):** <https://faustinopalma.github.io/impianti-appartamento/>
+- **Video su come funziona l’impianto:** [italiano](https://youtu.be/xxt-tX1yKvs) · [cinese](https://youtu.be/PQAzHjAoquI). I link sono anche nella vista Insieme, nella guida 📘 e nella schermata per telefono in verticale.
 - **Anteprima locale offline:** apri `docs/index.html` in Microsoft Edge (rigenerabile con `npm run build`).
 - **Atlante principale (`docs/index.html`):** esempio completo di appartamento su un solo piano con un collettore, un PLC EVCO e due deumidificatori RNW 411. È la configurazione più diffusa nel condominio.
 - **Atlante dell’attico (`docs/interna/index.html`):** il caso reale su due piani, con due collettori, due PLC e tre deumidificatori, pubblicato su <https://faustinopalma.github.io/impianti-appartamento/interna/>. Il branch `archivio/attico-completo` conserva la precedente versione di `main` al commit `1c65e02`.

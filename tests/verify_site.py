@@ -271,9 +271,16 @@ def check_http_behaviour(browser):
             flag = page.locator('#site-language').evaluate('el => getComputedStyle(el).backgroundImage')
             assert flag.startswith('url('), (path, lang, flag)
             flags.add(flag)
+            videos = page.locator('#sg-videos a').evaluate_all('els => els.map(a => a.href)')
+            assert set(videos) == {'https://youtu.be/xxt-tX1yKvs', 'https://youtu.be/PQAzHjAoquI'}, (path, lang, videos)
+            assert videos[0].endswith('PQAzHjAoquI' if lang == 'zh-CN' else 'xxt-tX1yKvs'), (path, lang, videos)
             assert page.evaluate("""() => [...document.querySelectorAll('header button, header a, header select')]
                 .filter(el => el.offsetWidth).every(el => { const r = el.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth + 1; })"""), (path, lang, 'testata fuori schermo')
         assert len(flags) == 3, (path, flags)
+        assert page.locator('#sg-videos').is_visible(), path
+        page.locator('#step-tab-1').click()
+        assert not page.locator('#sg-videos').is_visible(), path
+        page.locator('#step-tab-0').click()
         page.set_viewport_size({'width': 900, 'height': 800})
         page.wait_for_function("(() => { const h = document.querySelector('header'); return h.scrollWidth <= h.clientWidth + 1; })()")
         page.select_option('#site-language', 'it')
